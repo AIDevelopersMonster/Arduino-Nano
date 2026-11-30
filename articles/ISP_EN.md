@@ -2,6 +2,8 @@
 
 *KONTAKTS engineering and education series. Arduino Nano and the AVR architecture. Edition 1.0, 1 December 2026.*
 
+**DOI:** [10.5281/zenodo.24698554](https://doi.org/10.5281/zenodo.24698554)
+
 **Abstract.** This article explains how a microcontroller is programmed while installed in an electronic device: from electrical connections and entry through RESET to the ISP protocol, Flash organization, Fuse Bits and interactions with bootloaders. The practical examples concern the classic Arduino Nano with the ATmega328P and compatible boards with the ATmega328PB.
 
 ## 1. What is ISP?
