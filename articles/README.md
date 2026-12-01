@@ -1,0 +1,11 @@
+# Инженерно-учебные статьи / Engineering and educational articles
+
+Автор / Author: A. A. Malachevsky · [ORCID](https://orcid.org/0009-0008-6009-3196)
+
+| Публикация / Publication | RU | EN | DOI / Video |
+|---|---|---|---|
+| ISP — In-System Programming | [RU](ISP_RU.md) | [EN](ISP_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24698554) |
+| AVR-07 — AVR 8-bit GNU Toolchain 4.0.0 | [RU](AVR_Toolchain_4_RU.md) | [EN](AVR_Toolchain_4_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24703519) |
+| AVR-08 — Microchip MPLAB for VS Code, OpenAI Codex and AVR GNU Toolchain 4.0.0 | [RU](AVR_MPLAB_Codex_RU.md) | [EN](AVR_MPLAB_Codex_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24710114) · [Video](https://youtu.be/GC1nk4ypmdc) |
+
+[AVR-08 practical supplement](../labs/AVR-08-MPLAB/README.md).

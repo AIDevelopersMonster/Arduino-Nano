@@ -1,0 +1,3 @@
+# Codex task — AVR-08
+
+Work in the existing MPLAB project AVR08-Blink. Target microcontroller: ATmega328P, AVR-GCC 15.1.0, clock frequency 16 MHz. Implement continuous blinking of PB5 in `main.c`: on for 100 ms, off for 900 ms, direct control of DDRB and PORTB through `avr/io.h` and `util/delay.h`, without Arduino Core. Ensure that F_CPU is defined correctly. Use the existing MPLAB/CMake/Ninja infrastructure. Build the project, check the size of the ELF sections, and disassemble `main`. Do not install additional tools, modify the MPLAB configuration or other projects, or program the microcontroller. Report the build result, the actual compilation parameters, and a brief analysis of the machine code.

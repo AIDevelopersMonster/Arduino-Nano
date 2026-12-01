@@ -59,3 +59,10 @@ arduino-cli upload -p COM4 --fqbn arduino:avr:nano:cpu=atmega328 'C:\GitHub\Ardu
 ```
 
 Для старого профиля уточнить `cpu=atmega328old` через board details; для PB использовать проверенный FQBN MiniCore. CLI-команды здесь — справочная процедура, не отдельное подтверждение испытания в текущем курсе.
+
+## Современный AVR GNU Toolchain и MPLAB for VS Code
+
+- AVR-07: [автономная установка AVR GNU Toolchain 4.0.0](../articles/AVR_Toolchain_4_RU.md) (GCC 15.1.0).
+- AVR-08: [подключение GCC 15.1.0 к MPLAB for VS Code и работа с Codex](../articles/AVR_MPLAB_Codex_RU.md). [Практическое приложение](../labs/AVR-08-MPLAB/README.md) и [видеолаборатория](https://youtu.be/GC1nk4ypmdc).
+
+Для ATmega328P в AVR-08 подтверждена сборка через CMake 4.5.1 / Ninja 1.13.2 и ATmega_DFP 3.6.299. Секция `.text` (176 байт) имеет тот же SHA-256, что и при автономной сборке AVR-07. Аппаратные испытания не проводились.

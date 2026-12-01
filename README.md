@@ -19,3 +19,10 @@
 - [Blink на C](examples/Blink_C/main.c)
 - [Дополнительные утилиты](tools/README.md)
 
+## Инженерно-учебные статьи и лаборатории
+
+- ISP — [RU](articles/ISP_RU.md) | [EN](articles/ISP_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24698554).
+- AVR-07 — AVR GNU Toolchain 4.0.0: [RU](articles/AVR_Toolchain_4_RU.md) | [EN](articles/AVR_Toolchain_4_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24703519).
+- AVR-08 — MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain 4.0.0: [RU](articles/AVR_MPLAB_Codex_RU.md) | [EN](articles/AVR_MPLAB_Codex_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24710114) | [Видео](https://youtu.be/GC1nk4ypmdc) | [Практическое приложение](labs/AVR-08-MPLAB/README.md).
+
+[Оглавление статей](articles/README.md).
