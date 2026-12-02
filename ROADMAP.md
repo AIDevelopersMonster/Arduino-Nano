@@ -24,4 +24,4 @@
 |---|---|---|
 | AVR-07 | [Автономный AVR GNU Toolchain 4.0.0](articles/AVR_Toolchain_4_RU.md) | Установка и ручная сборка ATmega328P/PB подтверждены |
 | AVR-08 | [MPLAB for VS Code + OpenAI Codex](labs/AVR-08-MPLAB/README.md) | SOFTWARE PASS: совпадение SHA-256 секций `.text` для Blink; [видео](https://youtu.be/GC1nk4ypmdc) |
-| AVR-09 | Программирование и аппаратные испытания ATmega328P | Запланировано |
+| AVR-09 | [ATmega328PB: MPLAB, Codex, Urboot и аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) | BOARD PASS: UART, PB5, Timer1, запись и verify через VS Code; [протокол](labs/AVR-09-MPLAB-PB/RESULTS.md) |

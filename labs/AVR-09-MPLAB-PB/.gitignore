@@ -1,0 +1,9 @@
+_build/
+build/
+cmake/
+out/
+*.elf
+*.hex
+*.bin
+*.map
+*.lss

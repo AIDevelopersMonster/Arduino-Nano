@@ -23,7 +23,7 @@
 
 [Плейлист AVR на YouTube](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje) · [вводный обзор Arduino Nano на ATmega328PB](https://www.youtube.com/watch?v=5P_xeyfU9lI) (2:16).
 
-### Лабораторные работы AVR-01–AVR-08
+### Лабораторные работы AVR-01–AVR-09
 
 1. [AVR-01: USBasp, переход с libusbK на WinUSB через Zadig](https://www.youtube.com/watch?v=MNa_KX2bzEg) · 21:55.
 2. [AVR-02: AVRDUDESS 2.20, чтение Flash, EEPROM, fuse- и lock-битов](https://www.youtube.com/watch?v=i0PSwz7ZnX0) · 47:03.
@@ -39,6 +39,8 @@
 
 - [ISP: как на самом деле программируется микроконтроллер](https://www.youtube.com/watch?v=kAfE_9nGTjk) · 25:05. Вводная лекция перед AVR-01.
 - [AVR GNU Toolchain 4.0.0: разработка без привязки к IDE](https://www.youtube.com/watch?v=ku94obj75CE) · 27:16. Теория перед лабораторной AVR-07.
+
+10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) · BOARD PASS.
 
 ## Инженерно-учебные статьи и лаборатории
 

@@ -1,0 +1,32 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "id": "conf1",
+            "device": "ATmega328PB",
+            "imagePath": "./out/AVR09-Blink-PB/default.elf",
+            "packs": [
+                {"name": "ATmega_DFP", "vendor": "Microchip", "version": "3.6.299"}
+            ],
+            "fileSet": "default",
+            "toolchain": "default-AVR-GCC"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-AVR-GCC",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:avr-gcc@15.1.0",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "default",
+            "files": [
+                {"include": "**/*", "exclude": "**/@(build|_build|out|cmake|.vscode)/**/*"}
+            ]
+        }
+    ]
+}
