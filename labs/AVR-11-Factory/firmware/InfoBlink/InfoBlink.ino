@@ -1,5 +1,5 @@
 /*
- * KONTAKTS Nano PB | InfoBlink 1.0 | AVR-11B candidate
+ * KONTAKTS Nano PB | InfoBlink 1.1 | AVR-11B candidate
  * Arduino IDE + MiniCore 3.1.3, ATmega328PB, external 16 MHz, UART0 Urboot.
  * No external libraries. No EEPROM/fuse writes. PE0..PE3 are INPUT only.
  * Sources: Microchip AT15007 section 2.6; ATmega328PB port multiplexing;
@@ -140,7 +140,7 @@ static void printPassport() {
 
   Serial.println();
   Serial.println(F("========================================"));
-  Serial.println(F("KONTAKTS NANO PB | InfoBlink 1.0"));
+  Serial.println(F("KONTAKTS NANO PB | InfoBlink 1.1"));
   Serial.println(F("AVR-11B | Arduino IDE / MiniCore"));
   Serial.println(F("========================================"));
   Serial.println(F("--- READ FROM THIS DEVICE ---"));
@@ -183,7 +183,7 @@ static void printPassport() {
   Serial.println(F("PE2: ADC6/SS1/ICP3/PCINT26 | PE3: ADC7/MOSI1/T3/PCINT27"));
   Serial.println(F("Additional peripheral functions are not electrically tested."));
   Serial.println(F("--- LIVE DIAGNOSTICS ---"));
-  Serial.println(F("PB5/D13 LED: 100 ms ON, 900 ms OFF requested."));
+  Serial.println(F("PB5/D13 LED: 100 ms ON, 900 ms OFF requested. Five startup reports only."));
   Serial.println(F("Observe LED visually. UART RX: send INFO or PE."));
   Serial.println(F("INFO=passport | PE=rescan | HELP=commands"));
   Serial.println(F("READY"));
@@ -221,9 +221,15 @@ void loop() {
   if (now - lastCycle >= 1000UL) {
     lastCycle = now;
     digitalWrite(LED_BUILTIN, HIGH); ledOn = true;
-    Serial.print(F("ALIVE | UID=")); printUID();
-    Serial.print(F(" | Cycle=")); Serial.print(++cycle);
-    Serial.print(F(" | BOARD_HINT=")); Serial.println(boardHint());
+    if (cycle < 5) {
+      Serial.print(F("ALIVE | UID=")); printUID();
+      Serial.print(F(" | Cycle=")); Serial.print(++cycle);
+      Serial.print(F(" | BOARD_HINT=")); Serial.println(boardHint());
+      if (cycle == 5) {
+        Serial.println(F("Startup check complete. LED continues blinking."));
+        Serial.println(F("INFO=passport | PE=rescan | HELP=commands"));
+      }
+    }
   }
   if (ledOn && now - lastCycle >= 100UL) {
     digitalWrite(LED_BUILTIN, LOW); ledOn = false;
