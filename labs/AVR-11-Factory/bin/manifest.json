@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "profile": "nano-pb-16mhz-urboot",
+  "state": "IMAGE_PENDING",
+  "signature": "1E9516",
+  "flashBytes": 32768,
+  "bootStart": "0x7E80",
+  "bootBytes": 384,
+  "fuses": {
+    "LFUSE": "FF",
+    "HFUSE": "D7",
+    "EFUSE": "F5",
+    "LOCK": "FF"
+  },
+  "uart": {
+    "baud": 115200,
+    "port": 0
+  },
+  "firmware": {
+    "path": "factory.bin",
+    "sha256": null,
+    "hardwareStatus": "NOT_TESTED",
+    "source": "../firmware/FactoryNanoPB/FactoryNanoPB.ino"
+  },
+  "historicalAVR06": {
+    "sha256": "CC614222ED560EDFF8DB2D9B6CA5052FF53566C67AA0EF54FA6473260204A4EE",
+    "status": "DOCUMENTED_HARDWARE_PASS_BINARY_NOT_FOUND"
+  },
+  "uid": {
+    "source": "CPU Signature Row via UART diagnostic sketch",
+    "addresses": "0x0E-0x17",
+    "length": 10,
+    "ispStatus": "NOT_TESTED"
+  }
+}
