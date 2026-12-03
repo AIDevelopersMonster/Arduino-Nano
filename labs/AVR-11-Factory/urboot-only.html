@@ -1,0 +1,134 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AVR-11A — Urboot only</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}#go{background:#164f83;color:white;font-size:22px;font-weight:bold;width:100%;padding:20px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}#image{overflow-wrap:anywhere}label{display:block;margin:16px 0}</style><main><h1>AVR-11A — чистый Urboot</h1><p>Первое аппаратное испытание записи WebUSB, v0.1. Только подготовленная ATmega328PB с fuse/lock FF D7 F5 FF.</p><p id="image">Проверка образа…</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><p>SCK: как настроен USBasp. EEPROM сохраняется; fuse не меняются.</p><label><input id="arm" type="checkbox"> Разрешаю стирание Flash этой испытательной платы (приложение будет удалено).</label><button id="go" disabled>Записать чистый Urboot</button><div id="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Не отключать питание. Не запускать Arduino IDE / AVRDUDE одновременно. Использовать один источник питания. Чистый образ содержит FF в RESET и не является загрузочным тестом UART. После ISP PASS требуется независимый ISP readback. При FAIL не повторять автоматически.</p></main><script>"use strict";
+const VERSION="AVR-11A-Urboot-only-v0.1";
+const EXPECTED="055163c1ad03c2cd10c31ca142f1b6e3a1f8ec23253850a23efe32edfa955a90";
+const SIZE=32768, BOOT=0x7e80, PAGE=128;
+const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,"0")).join("");
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const blank=a=>a.every(v=>v===255);
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function sha(b){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",b)));}
+async function validate(b,hash=sha){
+ if(!(b instanceof Uint8Array)||b.length!==SIZE||!blank(b.subarray(0,BOOT))||hex(b.subarray(BOOT,BOOT+16))!=="112424b614be80e079d021feebc08ee0"||hex(b.subarray(0x7ffa))!=="0319cdcfe740"||await hash(b)!==EXPECTED)throw Error("Wrong Urboot-only image");
+}
+class USBasp{
+ constructor(d,log,wait=delay){this.d=d;this.log=log;this.wait=wait;this.claimed=false;this.connected=false;}
+ async rx(request,value=0,index=0,length=4,exact=null){
+  if(![1,2,3,4,5,7,9].includes(request))throw Error("Request not permitted");
+  let r;try{r=await this.d.controlTransferIn({requestType:"vendor",recipient:"device",request,value,index},length);}
+  catch(e){throw Error("USB IN "+request+" value=0x"+value.toString(16)+": "+e.message);}
+  if(r.status!=="ok"||!r.data)throw Error("USB IN "+request+": "+r.status);
+  const a=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
+  if(exact!==null&&a.length!==exact)throw Error("USB IN "+request+" length "+a.length+" expected "+exact);
+  return a;
+ }
+ async spi(v,i=0){
+  // Read signature, read fuse/lock, chip erase ONLY. No fuse/EEPROM writes.
+  if(![0x0030,0x0050,0x0858,0x0850,0x0058,0x80ac].includes(v))throw Error("SPI opcode not permitted");
+  return (await this.rx(3,v,i,4,4))[3];
+ }
+ async identify(){
+  const s=hex(Uint8Array.of(await this.spi(0x0030,0),await this.spi(0x0030,1),await this.spi(0x0030,2)));
+  if(s!=="1e9516")throw Error("Wrong signature "+s);
+  return s.toUpperCase();
+ }
+ async fuses(){return Uint8Array.of(await this.spi(0x0050),await this.spi(0x0858),await this.spi(0x0850),await this.spi(0x0058));}
+ async enter(){
+  this.connected=true;
+  const r=await this.rx(1);this.log("CONNECT: "+r.length+" B");
+  await this.wait(100);
+  if((await this.rx(5,0,0,4,1))[0]!==0)throw Error("ENABLEPROG failed");
+  this.log("ENABLEPROG: PASS");
+  await this.identify();
+ }
+ async open(){
+  if(this.d.vendorId!==0x16c0||this.d.productId!==0x05dc)throw Error("Wrong USB programmer");
+  await this.d.open();
+  if(!this.d.configuration)await this.d.selectConfiguration(1);
+  if(this.d.configuration.configurationValue!==1)throw Error("Unexpected configuration");
+  await this.d.claimInterface(0);this.claimed=true;
+  this.log("USB open/configuration 1/interface 0: PASS; existing SCK");
+  await this.enter();
+ }
+ async read(request,n,stage){
+  if(!((request===4&&n===SIZE)||(request===7&&n===1024)))throw Error("Invalid read");
+  const out=new Uint8Array(n);
+  for(let addr=0;addr<n;addr+=PAGE){
+   await this.rx(9,addr);
+   out.set(await this.rx(request,addr,0,PAGE,PAGE),addr);
+   if((addr+PAGE)%4096===0||addr+PAGE===n)this.log(stage+" "+(addr+PAGE)+"/"+n);
+  }
+  return out;
+ }
+ async erase(){
+  await this.identify();
+  await this.spi(0x80ac);
+  await this.wait(30);
+  await this.enter();
+ }
+ async writePage(addr,data){
+  if(![BOOT,BOOT+PAGE,BOOT+2*PAGE].includes(addr)||data.length!==PAGE)throw Error("Only three boot pages allowed");
+  await this.rx(9,addr);
+  const r=await this.d.controlTransferOut({requestType:"vendor",recipient:"device",request:6,value:addr,index:0x0180},data);
+  if(r.status!=="ok"||r.bytesWritten!==PAGE)throw Error("WRITEFLASH failure 0x"+addr.toString(16));
+  this.log("WRITEFLASH 0x"+addr.toString(16).toUpperCase()+": 128 B");
+ }
+ async close(){
+  let e=null;
+  if(this.connected)try{await this.rx(2);}catch(x){e=x;}
+  if(this.claimed)try{await this.d.releaseInterface(0);}catch(x){e??=x;}
+  if(this.d.opened)try{await this.d.close();}catch(x){e??=x;}
+  if(e)throw e;
+ }
+}
+async function run(d,image,log=()=>{},hash=sha,wait=delay){
+ await validate(image,hash);
+ const a=new USBasp(d,log,wait),start=Date.now();
+ let modified=false,primary=null;
+ try{
+  await a.open();
+  const sig=await a.identify(),before=await a.fuses();
+  log("Signature "+sig+"; fuses "+hex(before).toUpperCase());
+  if(!same(before,Uint8Array.of(0xff,0xd7,0xf5,0xff)))throw Error("Required already prepared FF D7 F5 FF; no fuse changes in this test");
+  const eeBefore=await a.read(7,1024,"EEPROM before");
+  modified=true;log("CHIP ERASE");await a.erase();
+  const erased=await a.read(4,SIZE,"Erase verify");
+  if(!blank(erased))throw Error("Erase verify failed at 0x"+erased.findIndex(x=>x!==255).toString(16));
+  log("ERASE VERIFY PASS");
+  for(let addr=BOOT;addr<SIZE;addr+=PAGE)await a.writePage(addr,image.subarray(addr,addr+PAGE));
+  const readback=await a.read(4,SIZE,"Flash verify");
+  if(!same(readback,image))throw Error("Flash verify failed at 0x"+readback.findIndex((v,i)=>v!==image[i]).toString(16));
+  const actualHash=await hash(readback);
+  if(actualHash!==EXPECTED)throw Error("Readback SHA256 mismatch");
+  const eeAfter=await a.read(7,1024,"EEPROM after");
+  if(!same(eeBefore,eeAfter))throw Error("EEPROM changed");
+  const after=await a.fuses();if(!same(before,after))throw Error("Fuses/lock changed");
+  await a.identify();
+  log("FLASH VERIFY PASS; EEPROM UNCHANGED; FUSES UNCHANGED");
+  return {version:VERSION,status:"ISP_PASS",time:new Date().toISOString(),signature:sig,eraseVerified:true,pagesWritten:3,bootBytes:384,flashBytes:SIZE,sha256:actualHash.toUpperCase(),fuses:hex(after).toUpperCase(),eepromUnchanged:true,elapsedMs:Date.now()-start};
+ }catch(e){primary=e;throw Error((modified?"FAIL AFTER ERASE MAY HAVE OCCURRED; isolate board. ":"STOP BEFORE ERASE. ")+e.message);}
+ finally{try{await a.close();}catch(e){log("Cleanup error: "+e.message);if(!primary)throw Error("USB release failed; no PASS");}}
+}
+
+
+const el=id=>document.getElementById(id);
+let dev=null,image=null,busy=false,result=null;
+const log=s=>{el("log").textContent+=s+"\n";el("log").scrollTop=el("log").scrollHeight;};
+function refresh(){el("go").disabled=busy||!dev||!image||!el("arm").checked;el("choose").disabled=busy||!navigator.usb;el("arm").disabled=busy;}
+function status(s){el("status").textContent=s;}
+async function load(){
+ try{const r=await fetch("./bin/urboot-only.bin",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
+ const a=new Uint8Array(await r.arrayBuffer());await validate(a);image=a;el("image").textContent="IMAGE SHA-256 PASS: "+EXPECTED.toUpperCase();}
+ catch(e){el("image").textContent="IMAGE FAIL: "+e.message;}refresh();
+}
+el("arm").onchange=refresh;
+el("choose").onclick=async()=>{busy=true;dev=null;refresh();try{dev=await navigator.usb.requestDevice({filters:[{vendorId:0x16c0,productId:0x05dc}]});el("device").textContent=dev.productName||"USBasp";}catch(e){status(e.message);}finally{busy=false;refresh();}};
+el("go").onclick=async()=>{if(busy||!dev||!image||!el("arm").checked)return;busy=true;refresh();el("log").textContent="";result=null;status("PROGRAMMING...");
+ try{result=await run(dev,image,log);log(JSON.stringify(result,null,2));status("ISP PASS — "+(result.elapsedMs/1000).toFixed(2)+" s");}
+ catch(e){result={version:VERSION,status:"FAIL",time:new Date().toISOString(),error:e.message};log(e.message);status("FAIL — STOP");}
+ finally{el("arm").checked=false;busy=false;refresh();}
+};
+el("save").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({result,log:el("log").textContent},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="AVR11A-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+if(navigator.usb)navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;el("arm").checked=false;el("device").textContent="Disconnected";refresh();}});
+else status("WebUSB unavailable: use Chrome or Edge on localhost");
+refresh();load();
+</script></html>
