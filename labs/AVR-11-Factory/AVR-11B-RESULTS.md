@@ -14,3 +14,20 @@ BOARD_HINT=EXTENDED_CANDIDATE
 This is a successful passive read on the observed extended-layout board. The routing confirmation is the operator's observation, not an electrical continuity measurement. HIGH with pull-up does not prove a free pin. Active GPIO tests and a corresponding classic-layout test are pending. Full InfoBlink passport and independent Flash readback have not yet been supplied.
 
 InfoBlink 1.2 simplifies presentation without changing the input-only sampling algorithm. It retains a warning about possible PE0/GND and PE1/VCC connections and the five-line startup heartbeat. Version 1.2 still requires a board test.
+
+
+## 2026-12-03 — captured reference and WebUSB v0.2
+
+Operator reports InfoBlink and AVR-11A CMD launcher working with both board variants. Raw logs for both variants not supplied. Captured full Flash from a working board using AVRDUDE ISP read-only. Reported serial number 50513239424D6901102D.
+
+- Reference: bin/urboot-infoblink.bin, 32768 bytes.
+- SHA-256: F80828324D92FB34726809FAB014B62E9B4E929AE1EE6CAF2AA5813468066E84.
+- Boot-only SHA-256: 055163C1AD03C2CD10C31CA142F1B6E3A1F8EC23253850A23EFE32EDFA955A90.
+- Both images retrieved from GitHub and independently hashed in software; boot regions identical.
+- RESET 3F CF A3 04; relocated vector at 0x0064: 0C 94 A3 04.
+- Application: 59 nonblank pages. Boot: 3 pages.
+- Archive commit: ac53b360bec2458289da24fdea0b300aca8c8dc5.
+- WebUSB v0.2 commit: db711aff4a79df64c672fd2a59b35ce8d61ea773.
+- Mock USBasp tests: 10 PASS with actual images and computed SHA-256: boot, application (RESET page last; no erase or boot writes), nonblank app, wrong boot, wrong signature, wrong fuses, corrupt write, short write, corrupt image, changed EEPROM.
+- Start-AVR11B.cmd and start_avr11b.py published; launcher derived from AVR-11A, checks both images, loopback only, ports 8778–8788. Windows execution not yet tested.
+- Hardware WebUSB v0.2 and application-only ISP mode remain pending. Only prepared FF D7 F5 FF boards supported; no fuse migration. Do not equate mock PASS with hardware PASS.
