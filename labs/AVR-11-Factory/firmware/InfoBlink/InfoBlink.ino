@@ -1,5 +1,5 @@
 /*
- * KONTAKTS Nano PB | InfoBlink 1.1 | AVR-11B candidate
+ * KONTAKTS Nano PB | InfoBlink 1.2 | AVR-11B candidate
  * Arduino IDE + MiniCore 3.1.3, ATmega328PB, external 16 MHz, UART0 Urboot.
  * No external libraries. No EEPROM/fuse writes. PE0..PE3 are INPUT only.
  * Sources: Microchip AT15007 section 2.6; ATmega328PB port multiplexing;
@@ -98,35 +98,36 @@ static void scanPE() {
   PORTE &= (uint8_t)~PE_MASK; // leave all four pins high impedance
   if (oldPUD) MCUCR |= _BV(PUD);
 }
-static const __FlashStringHelper* boardHint() {
-  if (pullUp[1] != SAMPLES) return F("UNKNOWN");
-  if (pullUp[0] == 0) return F("CLASSIC_CANDIDATE");
-  if (pullUp[0] == SAMPLES) return F("EXTENDED_CANDIDATE");
-  return F("UNKNOWN");
-}
 static void printLevel(uint8_t n) {
-  if (n == 0) Serial.print(F("LOW"));
+  if (n == 0) Serial.print(F("LOW "));
   else if (n == SAMPLES) Serial.print(F("HIGH"));
   else Serial.print(F("MIXED"));
-  Serial.print('('); Serial.print(n);
-  Serial.print('/'); Serial.print(SAMPLES); Serial.print(')');
 }
 static void printPE() {
   scanPE();
-  Serial.println(F("--- AUTOMATIC PORT E CHECK ---"));
-  Serial.println(F("PIN  INPUT (HIGH samples)  INPUT_PULLUP (HIGH samples)"));
+  Serial.println(F("--- PORT E CHECK ---"));
+  Serial.println(F("PIN    INPUT    PULLUP"));
   for (uint8_t i = 0; i < 4; ++i) {
-    Serial.print(F("PE")); Serial.print(i); Serial.print(F("  "));
-    printLevel(noPull[i]); Serial.print(F("  "));
+    Serial.print(F("PE")); Serial.print(i); Serial.print(F("    "));
+    printLevel(noPull[i]); Serial.print(F("     "));
     printLevel(pullUp[i]); Serial.println();
   }
-  Serial.print(F("BOARD_HINT=")); Serial.println(boardHint());
-  Serial.println(F("WARNING: automatic input-only test, not PCB routing proof."));
-  Serial.println(F("PE0/PE1 may be hardwired to GND/VCC."));
-  Serial.println(F("HIGH with pull-up does not prove a free pin."));
-  Serial.println(F("Verify board routing before using PE0/PE1 or TWI1."));
-  Serial.println(F("Remove external wiring for board classification."));
-  Serial.println(F("PE0..PE3 left INPUT, pull-ups OFF."));
+  Serial.println();
+  if (pullUp[0] == 0) {
+    Serial.println(F("PE0: Possible GND connection."));
+    if (pullUp[1] == SAMPLES)
+      Serial.println(F("PE1: Possible VCC connection."));
+    else
+      Serial.println(F("PE1: Uncertain input state."));
+  } else if (pullUp[0] == SAMPLES && pullUp[1] == SAMPLES) {
+    Serial.println(F("PE0/PE1: Possibly available as GPIO."));
+  } else {
+    Serial.println(F("PE0/PE1: Uncertain; check board wiring."));
+  }
+  Serial.println(F("PE2/PE3: A6/A7 digital and analog pins."));
+  Serial.println(F("WARNING: Check PE0/PE1 before using as outputs."));
+  Serial.println(F("Some Nano boards connect PE0 to GND and PE1 to VCC."));
+  Serial.println(F("Automatic input test only. Test without external wiring."));
 }
 static void printPassport() {
   readIdentity();
@@ -140,7 +141,7 @@ static void printPassport() {
 
   Serial.println();
   Serial.println(F("========================================"));
-  Serial.println(F("KONTAKTS NANO PB | InfoBlink 1.1"));
+  Serial.println(F("KONTAKTS NANO PB | InfoBlink 1.2"));
   Serial.println(F("AVR-11B | Arduino IDE / MiniCore"));
   Serial.println(F("========================================"));
   Serial.println(F("--- READ FROM THIS DEVICE ---"));
@@ -223,8 +224,7 @@ void loop() {
     digitalWrite(LED_BUILTIN, HIGH); ledOn = true;
     if (cycle < 5) {
       Serial.print(F("ALIVE | UID=")); printUID();
-      Serial.print(F(" | Cycle=")); Serial.print(++cycle);
-      Serial.print(F(" | BOARD_HINT=")); Serial.println(boardHint());
+      Serial.print(F(" | Cycle=")); Serial.println(++cycle);
       if (cycle == 5) {
         Serial.println(F("Startup check complete. LED continues blinking."));
         Serial.println(F("INFO=passport | PE=rescan | HELP=commands"));
