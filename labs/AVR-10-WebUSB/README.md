@@ -1,5 +1,5 @@
 # AVR-10 — USBasp через WebUSB (READ ONLY)
-Статус: SOFTWARE MOCK PASS (6 сценариев); BOARD TEST PENDING. 03.12.2026.
+Статус: WEBUSB ISP IDENTIFICATION PASS (v0.3); полное чтение Flash и запись ещё не испытаны. 03.12.2026.
 
 ## Запуск (Windows, Edge / Chrome)
 Скачайте index.html из этого каталога. Откройте PowerShell в каталоге файла:
@@ -19,7 +19,17 @@ Get-FileHash .\AVR10-flash.bin, .\AVR10-reference.bin -Algorithm SHA256
 Размеры обоих файлов 32768. Сравнить fuse и сигнатуру с выводом AVRDUDE. При совпадении зафиксировать время и SCK, повторить на нескольких платах. Не использовать UART urclock как эталон неизменяющего чтения (AVR-09). При ошибке SCK не обновлять прошивку USBasp автоматически. ISP временно удерживает RESET.
 
 ## Источники и ограничения
-[AVR ISP Web Programmer](https://github.com/wagiminator/wagiminator.github.io/tree/main/apps/avrisp), [AVRDUDE 8.3](https://github.com/avrdudes/avrdude/tree/v8.3). Проверены код USBasp, таблица ATmega328PB, сигнатура, страницы Flash. Сторонний интерфейс поддерживает запись Flash/fuse, но не полный экспорт Flash и не EEPROM. Наш стенд допускает только известные запросы чтения и управления ISP. Сценарии макета: идентификация, полное чтение с проверкой байтов, неверная сигнатура, короткий ответ, lock-защита, ошибка ISP enable. Физических испытаний ещё нет. GPL-2.0-or-later.
+[AVR ISP Web Programmer](https://github.com/wagiminator/wagiminator.github.io/tree/main/apps/avrisp), [AVRDUDE 8.3](https://github.com/avrdudes/avrdude/tree/v8.3). Проверены код USBasp, таблица ATmega328PB, сигнатура, страницы Flash. Сторонний интерфейс поддерживает запись Flash/fuse, но не полный экспорт Flash и не EEPROM. Наш стенд допускает только известные запросы чтения и управления ISP. Сценарии макета: идентификация, полное чтение с проверкой байтов, неверная сигнатура, короткий ответ, lock-защита, ошибка ISP enable. Аппаратная идентификация и чтение конфигурации подтверждены (см. протокол ниже); полное чтение Flash и запись ещё не испытаны. GPL-2.0-or-later.
 
 ## Целевой производственный режим (не реализован)
 Открывается вкладка Перепрошивка. Профиль KONTAKTS-NANO-328PB-URBOOT: внешний 16 MHz, UART0 115200, LFUSE FF HFUSE D7 EFUSE F5 LOCK FF, 384 B Urboot. Значения из AVR-09; образ и SHA256 ещё подлежат утверждению. Резервирование и сохранение EEPROM — независимые флажки, оба выключены по умолчанию. Одна кнопка на плату; серийный режим без повторных диалогов после явного включения; обязательные сигнатура, проверка образа, Flash и fuse, PASS/FAIL, счётчик и время. При выключенном сохранении EEPROM требуется контролируемая очистка независимо от исходного EESAVE. Flash, EEPROM, Fuse & Lock, исследования, UART — отдельные вкладки. Не активировать запись до испытаний и утверждения образа.
+
+## AVR-10.4 — протокол аппаратной идентификации (03.12.2026)
+
+- USBasp 16C0:05DC, USB device version 1.0.4 (поле дескриптора, не идентификатор версии исходников прошивки).
+- WebUSB v0.3, совместимый режим (GETCAPABILITIES и SETISPSCK пропущены; частота ISP не измерена).
+- Первоначально v0.1/v0.2: ошибка USB controlTransferIn. AVRDUDE 8.3 также не смог выполнить GETCAPABILITIES, SETISPSCK, CONNECT, ENABLEPROG, DISCONNECT. После физического переподключения USBasp нативная работа восстановилась. Причина отказа не установлена.
+- A: AVRDUDE 8.3, usbasp-clone, m328pb, -n -v: сигнатура 1E 95 16, PASS.
+- B: 2026-12-03T03:02:10.493Z, WebUSB v0.3: open/configuration 1/claim interface 0 PASS; CONNECT 0 B, ENABLEPROG 1 B 00, TRANSMIT 4 B, DISCONNECT 0 B. Сигнатура 1E 95 16; LFUSE FF, HFUSE DA, EFUSE FD, LOCK CF; elapsedMs 117 (по таймеру страницы, без оценки физической SCK). READ PASS.
+- C: AVRDUDE 8.3, usbasp-clone, m328pb, -n -v после WebUSB, без физического переподключения по процедуре испытания: сигнатура 1E 95 16, PASS.
+- Вывод: прямая идентификация и чтение fuse/lock через WebUSB подтверждены на одной плате. Никаких операций записи. Полная Flash, EEPROM, стирание, запись и производственный режим не сертифицированы.
