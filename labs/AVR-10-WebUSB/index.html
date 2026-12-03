@@ -1,30 +1,37 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KONTAKTS AVR-10 — USBasp READ ONLY</title>
 <style>body{font:16px system-ui,sans-serif;background:#f4f6f9;color:#182538;max-width:900px;margin:32px auto;padding:0 16px}main{background:white;border:1px solid #d5dce5;border-radius:12px;padding:24px}button,select{font:inherit;padding:12px;margin:4px 8px 4px 0;border-radius:7px;border:1px solid #8192aa}button{background:#e8eef5;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}#identify{background:#174d83;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f6;padding:14px;min-height:110px}#status{font-size:24px;font-weight:bold}.note{font-size:14px;color:#516174}h1{font-size:26px}</style></head>
-<body><main><h1>KONTAKTS AVR-10 · USBasp</h1><p><strong>READ ONLY / v0.1</strong> · ATmega328PB · WebUSB</p><p>Испытание связи. Команд стирания, записи Flash, EEPROM и fuse нет. ISP временно удерживает RESET; это не наблюдение работающего приложения.</p>
+<body><main><h1>KONTAKTS AVR-10 · USBasp</h1><p><strong>READ ONLY / v0.2</strong> · ATmega328PB · WebUSB</p><p>Испытание связи. Команд стирания, записи Flash, EEPROM и fuse нет. ISP временно удерживает RESET; это не наблюдение работающего приложения.</p>
 <p><button id="choose">Выбрать USBasp</button><span id="device">Не выбран</span></p>
-<label>ISP SCK <select id="speed"><option value="8">93.75 kHz (начальная)</option><option value="0">Auto (прошивка USBasp)</option><option value="10">375 kHz</option><option value="11">750 kHz</option><option value="12">1.5 MHz</option></select></label>
-<p><button id="identify" disabled>Сигнатура и Fuse</button><button id="flash" disabled>Прочитать Flash (32 КБ)</button></p><p id="status" role="status">Ожидание</p><pre id="result">Выберите USBasp 16C0:05DC. Закройте AVRDUDE и IDE.</pre><p><button id="save" disabled>Скачать Flash BIN</button><button id="report" disabled>Скачать JSON</button></p><p class="note">Файлы сохраняются только по нажатию. READ PASS означает успешную передачу, а не аппаратную сертификацию: сравните SHA-256 с AVRDUDE через ISP. Не подключайте одновременно два источника питания. Если RESET остался активным после ошибки, безопасно отключите питание и переподключите.</p><p class="note">Протокол: USBasp / AVRDUDE 8.3, проверен по <a href="https://github.com/wagiminator/wagiminator.github.io/tree/main/apps/avrisp">wagiminator AVR ISP</a>. Исходный код стенда GPL-2.0-or-later; <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">текст лицензии</a>.</p></main>
+<label>ISP SCK <select id="speed"><option value="-1">Как настроен USBasp (совместимый режим)</option><option value="8">93.75 kHz</option><option value="0">Auto (прошивка USBasp)</option><option value="10">375 kHz</option><option value="11">750 kHz</option><option value="12">1.5 MHz</option></select></label>
+<p><button id="identify" disabled>Сигнатура и Fuse</button><button id="flash" disabled>Прочитать Flash (32 КБ)</button></p><p id="status" role="status">Ожидание</p><pre id="result">Выберите USBasp 16C0:05DC. Закройте AVRDUDE и IDE.</pre><p><button id="save" disabled>Скачать Flash BIN</button><button id="report" disabled>Скачать JSON</button><button id="logsave">Скачать журнал TXT</button></p><p class="note">Файлы сохраняются только по нажатию. READ PASS означает успешную передачу, а не аппаратную сертификацию: сравните SHA-256 с AVRDUDE через ISP. Не подключайте одновременно два источника питания. Если RESET остался активным после ошибки, безопасно отключите питание и переподключите.</p><p class="note">Протокол: USBasp / AVRDUDE 8.3, проверен по <a href="https://github.com/wagiminator/wagiminator.github.io/tree/main/apps/avrisp">wagiminator AVR ISP</a>. Исходный код стенда GPL-2.0-or-later; <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">текст лицензии</a>.</p></main>
 <script>
 "use strict";
 async function probe(device, options={}, progress=()=>{}) {
-  const expect=[0x1e,0x95,0x16], speed=options.speed??8;
+  const expect=[0x1e,0x95,0x16], speed=options.speed??-1;
   if(device.vendorId!==0x16c0||device.productId!==0x05dc)throw Error("Unsupported programmer VID/PID");
-  if(![0,8,10,11,12].includes(speed))throw Error("Unsupported SCK setting");
+  if(![-1,0,8,10,11,12].includes(speed))throw Error("Unsupported SCK setting");
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let connected=false, claimed=false;
   async function input(request,value=0,index=0,length=4,exact=null){
-    if(![1,2,3,4,5,9,10].includes(request))throw Error("USB request not allowed");
+    if(![1,2,3,4,5,9,10,127].includes(request))throw Error("USB request not allowed");
     if(request===3 && !(
       (value===0x0030 && [0,1,2].includes(index)) ||
       ([0x0050,0x0858,0x0850,0x0058].includes(value)&&index===0)
     ))throw Error("SPI command not allowed");
     if(request===4&&(value+length>32768||index!==0||length>128))throw Error("Flash range rejected");
     if(request===9&&(value>=32768||index!==0))throw Error("Address rejected");
-    const result=await device.controlTransferIn({requestType:"vendor",recipient:"device",request,value,index},length);
-    if(result.status!=="ok"||!result.data)throw Error(`USB request ${request}: ${result.status}`);
+    const names={1:"CONNECT",2:"DISCONNECT",3:"TRANSMIT",4:"READFLASH",5:"ENABLEPROG",9:"SETLONGADDRESS",10:"SETISPSCK",127:"GETCAPABILITIES"};
+    const label=names[request]+" ["+request+"] value=0x"+value.toString(16).padStart(4,"0")+" index=0x"+index.toString(16).padStart(4,"0")+" len="+length;
+    const verbose=request!==4&&request!==9;
+    if(verbose)progress("> "+label);
+    let result;
+    try{result=await device.controlTransferIn({requestType:"vendor",recipient:"device",request,value,index},length);}
+    catch(e){throw Error(label+": "+(e.name||"USB error")+": "+e.message);}
+    if(result.status!=="ok"||!result.data)throw Error(label+": "+result.status);
     const b=new Uint8Array(result.data.buffer,result.data.byteOffset,result.data.byteLength);
-    if(exact!==null&&b.length!==exact)throw Error(`USB request ${request}: expected ${exact} bytes, got ${b.length}`);
+    if(exact!==null&&b.length!==exact)throw Error(label+": expected "+exact+" bytes, got "+b.length);
+    if(verbose)progress("< "+b.length+" B "+Array.from(b,x=>x.toString(16).padStart(2,"0")).join(" ").toUpperCase());
     return b;
   }
   async function signature(){
@@ -40,11 +47,19 @@ async function probe(device, options={}, progress=()=>{}) {
   const start=Date.now();
   let primary=null;
   try {
+    progress("USB open");
     await device.open();
-    if(!device.configuration)await device.selectConfiguration(1);
-    try{await device.claimInterface(0);claimed=true;}catch(e){progress("Interface claim unavailable; trying device control transfers.");}
-    const s=await input(10,speed,0,4,1);
-    if(s[0]!==0)throw Error("USBasp refused requested SCK");
+    progress("USB open OK; firmware device version "+device.deviceVersionMajor+"."+device.deviceVersionMinor+"."+device.deviceVersionSubminor);
+    if(!device.configuration){progress("Select configuration 1");await device.selectConfiguration(1);}
+    progress("Configuration "+device.configuration.configurationValue);
+    try{await device.claimInterface(0);claimed=true;progress("Claim interface 0 OK");}catch(e){progress("Claim interface 0 failed: "+e.message+"; trying device control transfers.");}
+    if(speed===-1){
+      progress("Compatibility mode: GETCAPABILITIES and SETISPSCK skipped; current hardware/firmware SCK unchanged.");
+    }else{
+      try{await input(127,0,0,4,4);}catch(e){progress("Optional capabilities query failed: "+e.message);}
+      try{const s=await input(10,speed,0,4,1);if(s[0]!==0)throw Error("USBasp refused requested SCK");}
+      catch(e){progress("SETISPSCK failed; requested frequency NOT confirmed: "+e.message);progress("Continuing read-only test using existing/unknown SCK.");}
+    }
     connected=true;
     await input(1);
     await wait(100);
@@ -59,7 +74,7 @@ async function probe(device, options={}, progress=()=>{}) {
       if((config.LOCK&3)!==3)throw Error("Flash lock mode not unrestricted; full read not certified");
       flash=new Uint8Array(32768);
       for(let pos=0;pos<flash.length;pos+=128){
-        await input(9,pos,0,4);
+        // 32 KiB fits in the 16-bit address field. No optional long-address command is required.
         flash.set(await input(4,pos,0,128,128),pos);
         if(pos%2048===0||pos+128===flash.length)progress("Flash "+(pos+128)+"/32768");
       }
@@ -82,7 +97,8 @@ function refresh(){el("choose").disabled=busy||!navigator.usb;el("identify").dis
 function log(s){el("result").textContent+="\n"+s;}
 function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 el("choose").onclick=async()=>{if(busy)return;busy=true;last=null;dev=null;el("device").textContent="Не выбран";refresh();try{dev=await navigator.usb.requestDevice({filters:[{vendorId:0x16c0,productId:0x05dc}]});el("device").textContent=(dev.productName||"USBasp")+" / 16C0:05DC";el("status").textContent="USBasp выбран";}catch(e){el("status").textContent="Нет подключения";log(e.message);}finally{busy=false;refresh();}};
-async function run(flash){if(busy||!dev)return;busy=true;last=null;refresh();el("status").textContent="Чтение…";el("result").textContent=new Date().toISOString();try{const speed=Number(el("speed").value),r=await probe(dev,{flash,speed},log);const sha256=r.flash?hex(new Uint8Array(await crypto.subtle.digest("SHA-256",r.flash))).replaceAll(" ",""):null;last={flash:r.flash,report:{version:"AVR-10-read-only-v0.1",time:new Date().toISOString(),programmer:"16C0:05DC",sckOption:speed,signature:hex(r.signature),fuses:Object.fromEntries(Object.entries(r.fuses).map(([k,v])=>[k,hex([v])])),flashBytes:r.flash?.length??0,sha256,elapsedMs:r.elapsedMs,status:"READ_PASS_NOT_BOARD_PASS"}};log(JSON.stringify(last.report,null,2));el("status").textContent="READ PASS";}catch(e){el("status").textContent="FAIL";log(e.message||String(e));}finally{busy=false;refresh();}}
+async function run(flash){if(busy||!dev)return;busy=true;last=null;refresh();el("status").textContent="Чтение…";el("result").textContent=new Date().toISOString();try{const speed=Number(el("speed").value),r=await probe(dev,{flash,speed},log);const sha256=r.flash?hex(new Uint8Array(await crypto.subtle.digest("SHA-256",r.flash))).replaceAll(" ",""):null;last={flash:r.flash,report:{version:"AVR-10-read-only-v0.2",time:new Date().toISOString(),programmer:"16C0:05DC",sckRequestedOption:speed,sckActualHz:null,signature:hex(r.signature),fuses:Object.fromEntries(Object.entries(r.fuses).map(([k,v])=>[k,hex([v])])),flashBytes:r.flash?.length??0,sha256,elapsedMs:r.elapsedMs,status:"READ_PASS_NOT_BOARD_PASS"}};log(JSON.stringify(last.report,null,2));el("status").textContent="READ PASS";}catch(e){el("status").textContent="FAIL";log(e.message||String(e));}finally{busy=false;refresh();}}
+el("logsave").onclick=()=>download(el("result").textContent,"AVR10-log.txt","text/plain");
 el("identify").onclick=()=>run(false);el("flash").onclick=()=>run(true);el("save").onclick=()=>{if(last?.flash)download(last.flash,"AVR10-flash.bin","application/octet-stream");};el("report").onclick=()=>{if(last)download(JSON.stringify(last.report,null,2),"AVR10-report.json","application/json");};
 if(!navigator.usb){el("status").textContent="WebUSB недоступен";log("Откройте Chrome или Edge через http://localhost либо HTTPS.");}else navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;last=null;el("device").textContent="Отключён";refresh();}});refresh();
 </script></body></html>
