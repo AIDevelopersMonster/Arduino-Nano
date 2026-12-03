@@ -1,5 +1,5 @@
 # AVR-10 — USBasp через WebUSB (READ ONLY)
-Статус: WEBUSB ISP IDENTIFICATION PASS (v0.3); полное чтение Flash и запись ещё не испытаны. 03.12.2026.
+Статус: WEBUSB ISP IDENTIFICATION PASS (v0.3), FULL FLASH READ VERIFY PASS (v0.1); запись ещё не испытана. 03.12.2026.
 
 ## Запуск (Windows, Edge / Chrome)
 Скачайте index.html из этого каталога. Откройте PowerShell в каталоге файла:
@@ -33,3 +33,12 @@ Get-FileHash .\AVR10-flash.bin, .\AVR10-reference.bin -Algorithm SHA256
 - B: 2026-12-03T03:02:10.493Z, WebUSB v0.3: open/configuration 1/claim interface 0 PASS; CONNECT 0 B, ENABLEPROG 1 B 00, TRANSMIT 4 B, DISCONNECT 0 B. Сигнатура 1E 95 16; LFUSE FF, HFUSE DA, EFUSE FD, LOCK CF; elapsedMs 117 (по таймеру страницы, без оценки физической SCK). READ PASS.
 - C: AVRDUDE 8.3, usbasp-clone, m328pb, -n -v после WebUSB, без физического переподключения по процедуре испытания: сигнатура 1E 95 16, PASS.
 - Вывод: прямая идентификация и чтение fuse/lock через WebUSB подтверждены на одной плате. Никаких операций записи. Полная Flash, EEPROM, стирание, запись и производственный режим не сертифицированы.
+
+## AVR-10.5 — проверка полной Flash (03.12.2026)
+
+- WebUSB v0.1, SCK option 8 (номинально 93.75 kHz, физическая SCK не измерена), начало 2026-12-03T03:05:44.140Z.
+- Сигнатура 1E 95 16; LFUSE FF HFUSE DA EFUSE FD LOCK CF.
+- 32768 B, elapsedMs 14375, SHA-256 47BDC6A76E071BF2F7B02FE493CACE72B8EC19788CAEC54D3F192B9F7B3FF367.
+- Контроль AVRDUDE 8.3: avrdude -c usbasp-clone -p m328pb -n -A -U flash:r:AVR10-reference.bin:r; Reading 6.94 s; файл 32768 B; SHA-256 совпал.
+- FLASH VERIFY PASS. Протокол чтения полной Flash подтверждён на v0.1 (не на v0.3); разница измеряемых интервалов не является чистым измерением скорости шины.
+- Запись, EEPROM, стирание и новый профиль Urboot пока не проверены. Резервирование в производственном режиме не обязательно.
