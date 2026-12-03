@@ -88,3 +88,7 @@ pwsh -NoProfile -File .\scripts\Compare-Flash.ps1 -Before <path-to-before> -Afte
 **Не использовать UART-чтение urclock 8.3 как гарантированно неизменяющее Flash.** После установки Urboot и до загрузки приложения чтение `avrdude -c urclock -p m328pb -P COM3 -b 115200 -n -A -U flash:r:flash-uart.bin:r` на испытанном устройстве физически изменило четыре байта reset vector. Драйвер напечатал `En passant forcing reset vector to point to vector bootloader`. Повторный ISP-дамп совпал с UART-дампом, а не с исходным ISP. Исходный код [AVRDUDE v8.3 urclock.c](https://github.com/avrdudes/avrdude/blob/v8.3/src/urclock.c) содержит запись страницы в ветви чтения. Для повторения эксперимента требуется отдельная согласованная операция с уже сохранённым ISP-дампом; не выполнять на ценной или неизвестной прошивке. Это условное поведение данной версии/конфигурации, не утверждение о всех Urboot или всех версиях AVRDUDE. EEPROM сравнивалась только для конкретного считанного содержимого.
 
 Ссылки: [MiniCore](https://github.com/MCUdude/MiniCore), [Urboot](https://github.com/stefanrueger/urboot), [AVRDUDE](https://github.com/avrdudes/avrdude), [Arduino AVR Core](https://github.com/arduino/ArduinoCore-avr), [MPLAB for VS Code](https://www.microchip.com/en-us/tools-resources/develop/mplab-extensions-for-vs-code).
+
+## Теоретическое сопровождение
+
+ATmega328PB — архитектура, память и периферия; включая разбор аномалии сигнатуры и чтения Flash в AVR-09: [DOI](https://doi.org/10.5281/zenodo.24746544) · [Видео / Video](https://youtu.be/02j07lSs8nQ).
