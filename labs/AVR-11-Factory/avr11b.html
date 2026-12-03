@@ -1,7 +1,7 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11B</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.action{background:#164f83;color:white;font-size:20px;font-weight:bold;width:100%;padding:16px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:16px 0}section{border-top:1px solid #ccd5e1;padding:12px 0}</style><main><h1>KONTAKTS Nano PB — AVR-11B</h1><p>Кандидат v0.1. Подготовленные платы ATmega328PB, FF D7 F5 FF. Без записи fuse и EEPROM.</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><label><input id="arm" type="checkbox"> Разрешаю выбранную операцию записи на испытательной плате.</label><section><h2>1. Загрузчик Urboot</h2><p id="bootStatus">Проверка…</p><p>Стирает всю Flash и записывает чистый Urboot (384 байта). Старое приложение удаляется.</p><button class="action" id="goBoot" disabled>Записать Urboot</button></section><section><h2>2. Приложение InfoBlink</h2><p id="appStatus">Проверка…</p><p>Только пустая область приложения при точном совпадении Urboot. Не стирает Flash и не перезаписывает загрузчик.</p><button class="action" id="goApp" disabled>Записать InfoBlink</button></section><div id="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Обе операции проверяют всю Flash, EEPROM и fuse. Один источник питания; закрыть IDE/AVRDUDE. При FAIL остановиться. ISP PASS не заменяет проверку UART и LED.</p></main><script>"use strict";
-const VERSION="AVR-11B-WebUSB-v0.1";
-// Set only after independently captured and verified full InfoBlink image is archived.
-const INFOBLINK_SHA=null;
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11B</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.action{background:#164f83;color:white;font-size:20px;font-weight:bold;width:100%;padding:16px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:16px 0}section{border-top:1px solid #ccd5e1;padding:12px 0}</style><main><h1>KONTAKTS Nano PB — AVR-11B</h1><p>v0.2 — аппаратное испытание предстоит. Подготовленные платы ATmega328PB, FF D7 F5 FF. Без записи fuse и EEPROM.</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><label><input id="arm" type="checkbox"> Разрешаю выбранную операцию записи на испытательной плате.</label><section><h2>1. Загрузчик Urboot</h2><p id="bootStatus">Проверка…</p><p>Стирает всю Flash и записывает чистый Urboot (384 байта). Старое приложение удаляется. Без приложения RESET-вектор остаётся пустым.</p><button class="action" id="goBoot" disabled>Записать Urboot</button></section><section><h2>2. Приложение InfoBlink</h2><p id="appStatus">Проверка…</p><p>Только пустая область приложения при точном совпадении Urboot. Не стирает Flash и не перезаписывает загрузчик. Страница RESET записывается последней.</p><button class="action" id="goApp" disabled>Записать InfoBlink</button></section><div id="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Обе операции проверяют всю Flash, EEPROM и fuse. Один источник питания; закрыть IDE/AVRDUDE. При FAIL остановиться. ISP PASS не заменяет проверку UART и LED.</p></main><script>"use strict";
+const VERSION="AVR-11B-WebUSB-v0.2";
+// Exact reference captured from operator's prepared board.
+const INFOBLINK_SHA="f80828324d92fb34726809fab014b62e9b4e929ae1ee6caf2aa5813468066e84";
 const EXPECTED="055163c1ad03c2cd10c31ca142f1b6e3a1f8ec23253850a23efe32edfa955a90";
 const SIZE=32768, BOOT=0x7e80, PAGE=128;
 const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,"0")).join("");
@@ -88,7 +88,7 @@ async function validateApplication(image,bootImage,expected=INFOBLINK_SHA,hash=s
  if(typeof expected!=="string"||!/^[a-f0-9]{64}$/.test(expected))throw Error("InfoBlink reference not registered");
  if(!(image instanceof Uint8Array)||image.length!==SIZE)throw Error("Invalid InfoBlink image size");
  if(!same(image.subarray(BOOT),bootImage.subarray(BOOT)))throw Error("InfoBlink Urboot region differs from reference");
- if(hex(image.subarray(0,4))!=="3fcf7572"||hex(image.subarray(0x64,0x66))!=="0c94")throw Error("Unexpected Urboot reset/SPM vectors");
+ if(hex(image.subarray(0,4))!=="3fcfa304"||hex(image.subarray(0x64,0x68))!=="0c94a304")throw Error("Unexpected Urboot reset/SPM vectors");
  if(await hash(image)!==expected)throw Error("InfoBlink SHA-256 mismatch");
 }
 async function run(d,mode,bootImage,appImage,log=()=>{},expected=INFOBLINK_SHA,hash=sha,wait=delay){
@@ -116,10 +116,12 @@ async function run(d,mode,bootImage,appImage,log=()=>{},expected=INFOBLINK_SHA,h
    if(!same(current.subarray(BOOT),bootImage.subarray(BOOT)))throw Error("Urboot differs: first use Write Urboot");
    if(!blank(current.subarray(0,BOOT)))throw Error("Application area not blank: first use Write Urboot (erases Flash)");
    log("Urboot exact match; application area blank; NO CHIP ERASE");
-   for(let addr=0;addr<BOOT;addr+=PAGE){
+   // Write page zero last; includes RESET and relocated application vector.
+   for(let addr=PAGE;addr<BOOT;addr+=PAGE){
     const data=desired.subarray(addr,addr+PAGE);
     if(!blank(data)){modified=true;await a.writePage(addr,data);pages++;}
    }
+   modified=true;await a.writePage(0,desired.subarray(0,PAGE));pages++;
    bootPreserved=true;
   }
   const readback=await a.read(4,SIZE,"Flash verify");
@@ -150,14 +152,14 @@ async function load(){
   const r=await fetch("./bin/urboot-only.bin",{cache:"no-store"});
   if(!r.ok)throw Error("HTTP "+r.status);
   const a=new Uint8Array(await r.arrayBuffer());await validate(a);boot=a;
-  el("bootStatus").textContent="SHA-256 PASS";
+  el("bootStatus").textContent="Urboot 384 B — SHA-256 PASS";
  }catch(e){el("bootStatus").textContent="FAIL: "+e.message;}
  if(INFOBLINK_SHA===null){el("appStatus").textContent="Reference image pending — disabled";refresh();return;}
  try{
   const r=await fetch("./bin/urboot-infoblink.bin",{cache:"no-store"});
   if(!r.ok)throw Error("HTTP "+r.status);
   const a=new Uint8Array(await r.arrayBuffer());await validateApplication(a,boot);app=a;
-  el("appStatus").textContent="SHA-256 PASS";
+  el("appStatus").textContent="InfoBlink v1.2 — SHA-256 PASS";
  }catch(e){el("appStatus").textContent="FAIL: "+e.message;}
  refresh();
 }
@@ -172,7 +174,7 @@ async function go(mode){
 }
 el("goBoot").onclick=()=>go("boot");
 el("goApp").onclick=()=>go("app");
-el("save").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({result,log:el("log").textContent},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="AVR11B-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+el("save").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({result,log:el("log").textContent},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="AVR11B-"+(result?.mode||"log")+"-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 if(navigator.usb)navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;el("arm").checked=false;el("device").textContent="Disconnected";refresh();}});
 else el("status").textContent="WebUSB unavailable: use Chrome or Edge on localhost";
 refresh();load();
