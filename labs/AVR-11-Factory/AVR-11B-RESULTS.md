@@ -31,3 +31,7 @@ Operator reports InfoBlink and AVR-11A CMD launcher working with both board vari
 - Mock USBasp tests: 10 PASS with actual images and computed SHA-256: boot, application (RESET page last; no erase or boot writes), nonblank app, wrong boot, wrong signature, wrong fuses, corrupt write, short write, corrupt image, changed EEPROM.
 - Start-AVR11B.cmd and start_avr11b.py published; launcher derived from AVR-11A, checks both images, loopback only, ports 8778–8788. Windows execution not yet tested.
 - Hardware WebUSB v0.2 and application-only ISP mode remain pending. Only prepared FF D7 F5 FF boards supported; no fuse migration. Do not equate mock PASS with hardware PASS.
+
+## WebUSB v0.3 — full image mode
+
+Commit 54396b908400205af8478e457a2836aeacd60801. Primary full mode: one chip erase, blank check, 3 boot pages, 59 application pages (page zero last), full Flash verification and EEPROM/fuse comparison. Separate modes retained under collapsed details. 13 mock tests PASS using exact archived bytes and an equality-based hash oracle; deployed WebCrypto SHA-256 unchanged. Test harness EEPROM corruption injection corrected to persistent corruption before final pass. Hardware tests pending for all v0.3 modes. No fuse migration; prepared FF D7 F5 FF only. Existing AVR-11B launcher unchanged.
