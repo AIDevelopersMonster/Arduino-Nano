@@ -40,6 +40,8 @@
 - [ISP: как на самом деле программируется микроконтроллер](https://www.youtube.com/watch?v=kAfE_9nGTjk) · 25:05. Вводная лекция перед AVR-01.
 - [AVR GNU Toolchain 4.0.0: разработка без привязки к IDE](https://www.youtube.com/watch?v=ku94obj75CE) · 27:16. Теория перед лабораторной AVR-07.
 
+- [ATmega328PB: архитектура, память и аппаратная периферия](https://youtu.be/02j07lSs8nQ) — теоретическая лекция, [статья и материалы](articles/README.md).
+
 10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) · BOARD PASS.
 
 ## Инженерно-учебные статьи и лаборатории
@@ -47,5 +49,7 @@
 - ISP — [RU](articles/ISP_RU.md) | [EN](articles/ISP_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24698554).
 - AVR-07 — AVR GNU Toolchain 4.0.0: [RU](articles/AVR_Toolchain_4_RU.md) | [EN](articles/AVR_Toolchain_4_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24703519).
 - AVR-08 — MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain 4.0.0: [RU](articles/AVR_MPLAB_Codex_RU.md) | [EN](articles/AVR_MPLAB_Codex_EN.md) | [DOI](https://doi.org/10.5281/zenodo.24710114) | [Видео](https://youtu.be/GC1nk4ypmdc) | [Практическое приложение](labs/AVR-08-MPLAB/README.md).
+
+- ATmega328PB — архитектура, память и периферия: [DOI](https://doi.org/10.5281/zenodo.24746544) · [Видео / Video](https://youtu.be/02j07lSs8nQ).
 
 [Оглавление статей](articles/README.md).
