@@ -53,3 +53,7 @@
 - ATmega328PB — архитектура, память и периферия: [DOI](https://doi.org/10.5281/zenodo.24746544) · [Видео / Video](https://youtu.be/02j07lSs8nQ).
 
 [Оглавление статей](articles/README.md).
+
+## AVR-10 — WebUSB / USBasp
+
+[Стенд чтения и инструкция](labs/AVR-10-WebUSB/README.md) — SOFTWARE MOCK PASS; аппаратная проверка ожидается. Подготовка производственного программатора Urboot.
