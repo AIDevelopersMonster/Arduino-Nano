@@ -1,0 +1,144 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11</title><style>body{font:16px system-ui;background:#f1f4f8;color:#182538;max-width:900px;margin:28px auto;padding:0 12px}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button,select{font:inherit;padding:12px;border:1px solid #8192aa;border-radius:7px;margin:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}#go{background:#164f83;color:white;font-size:23px;width:98%;font-weight:700;padding:20px}#status{font-size:28px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:10px 0}.note{font-size:14px;color:#516174}.ok{color:#14744c}.bad{color:#ac2525}</style></head><body><main><h1>KONTAKTS AVR Programmer</h1><p>Перепрошивка · AVR-11 v0.1 · КАНДИДАТ, аппаратная запись ещё не испытана</p><p id="image">Проверка образа AVR-06…</p><p><input type="file" id="file" accept=".bin,application/octet-stream"></p><button id="choose">Выбрать USBasp</button><span id="device">Не выбран</span><label>ISP SCK <select id="speed"><option value="-1">Как настроен USBasp</option><option value="8">93.75 kHz</option><option value="10">375 kHz (опыт)</option><option value="11">750 kHz (опыт)</option><option value="12">1.5 MHz (опыт)</option></select></label><label><input id="backup" type="checkbox"> Резервировать исходную Flash, EEPROM и fuse в JSON</label><label><input id="keep" type="checkbox"> Сохранить EEPROM в изделии</label><label><input id="arm" type="checkbox"> Разрешаю стирание подключённых Nano ATmega328PB (16 МГц). Серийный режим только для плат, предназначенных для перепрошивки.</label><button id="go" disabled>Перепрошить плату</button><div id="status" role="status">Ожидание</div><p id="count">ISP PASS: 0 · FAIL: 0</p><pre id="log"></pre><button id="save">Скачать журнал</button><p class="note">ISP PASS подтверждает Flash, EEPROM, fuse/lock, не тест UART или светодиода. Не отключать питание во время цикла, менять плату только после завершения. При ошибке после начала записи изолировать изделие. Закрыть AVRDUDE/IDE. Не соединять два источника питания. Резервирование использует выбор файла и завершает его сохранение до записи. Исследовательский стенд AVR-10 остаётся отдельным.</p></main><script>/* KONTAKTS AVR-11 factory candidate. Protocol reference: AVRDUDE 8.3,
+ * src/usbasp.c and usbasp.h (GPL-2.0-or-later). This implementation uses only
+ * the fixed ATmega328PB production profile. No arbitrary SPI UI.
+ */
+"use strict";
+const PROFILE=Object.freeze({id:"AVR06-verified-Urboot",sha:"cc614222ed560edff8db2d9b6ca5052ff53566c67aa0ef54fa6473260204a4ee",size:32768});
+const SPEC={LFUSE:{r:0x0050,w:0xa0ac,m:255},HFUSE:{r:0x0858,w:0xa8ac,m:255},EFUSE:{r:0x0850,w:0xa4ac,m:15},LOCK:{r:0x0058,m:63}};
+const TARGET={LFUSE:255,HFUSE:215,EFUSE:245,LOCK:255};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+const blank=a=>a.every(x=>x===255);
+async function sha(a){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",a)));}
+async function validateImage(a,hashFn=sha){
+  if(!(a instanceof Uint8Array)||a.length!==PROFILE.size)throw Error("Wrong image size");
+  if(hex(a.subarray(0,4))!=="3fcf7572"||hex(a.subarray(0x64,0x66))!=="0c94"||
+     hex(a.subarray(0x7e80,0x7e90))!=="112424b614be80e079d021feebc08ee0"||
+     hex(a.subarray(0x7ffa))!=="0319cdcfe740")throw Error("Unexpected vectors or Urboot");
+  if(await hashFn(a)!==PROFILE.sha)throw Error("SHA-256 does not match the previously verified AVR-06 image");
+}
+class Asp {
+  constructor(d,speed,log){this.d=d;this.speed=speed;this.log=log;this.claimed=false;this.connected=false;}
+  async rx(request,value=0,index=0,length=4,exact=null){
+    if(![1,2,3,4,5,7,9,10].includes(request))throw Error("Unsupported request");
+    let r;try{r=await this.d.controlTransferIn({requestType:"vendor",recipient:"device",request,value,index},length);}
+    catch(e){throw Error("USB IN "+request+" at 0x"+value.toString(16)+": "+e.message);}
+    if(r.status!=="ok"||!r.data)throw Error("USB IN "+request+": "+r.status);
+    const b=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
+    if(exact!==null&&b.length!==exact)throw Error("USB IN "+request+" short read");
+    return b;
+  }
+  async spi(v,i=0){return (await this.rx(3,v,i,4,4))[3];}
+  async identify(){
+    const a=Uint8Array.of(await this.spi(0x0030,0),await this.spi(0x0030,1),await this.spi(0x0030,2));
+    if(hex(a)!=="1e9516")throw Error("Wrong target signature: "+hex(a));
+  }
+  async enter(){
+    this.connected=true;await this.rx(1);await sleep(100);
+    if((await this.rx(5,0,0,4,1))[0]!==0)throw Error("ISP enable failed");
+    await this.identify();
+  }
+  async open(){
+    if(this.d.vendorId!==0x16c0||this.d.productId!==0x05dc)throw Error("Wrong programmer");
+    if(![-1,8,10,11,12].includes(this.speed))throw Error("Invalid SCK");
+    await this.d.open();if(!this.d.configuration)await this.d.selectConfiguration(1);
+    await this.d.claimInterface(0);this.claimed=true;
+    if(this.speed!==-1&&(await this.rx(10,this.speed,0,4,1))[0]!==0)throw Error("SCK not accepted");
+    await this.enter();
+  }
+  async fuses(){const a={};for(const k of Object.keys(SPEC))a[k]=await this.spi(SPEC[k].r);return a;}
+  async fuse(k,v){
+    if(!((k==="HFUSE"&&[0xd7,0xdf].includes(v))||(k==="EFUSE"&&v===0xf5)||(k==="LFUSE"&&v===0xff)))throw Error("Fuse write refused");
+    const s=SPEC[k];if(((await this.spi(s.r))&s.m)===(v&s.m))return;
+    await this.spi(s.w,v<<8);await sleep(15);
+    if(((await this.spi(s.r))&s.m)!==(v&s.m))throw Error(k+" verify failed");
+  }
+  async erase(){
+    await this.identify();await this.spi(0x80ac);await sleep(25);await this.enter();
+    if(((await this.spi(SPEC.LOCK.r))&63)!==63)throw Error("Erase did not clear lock bits");
+  }
+  async read(request,n,progress=()=>{}){
+    if(!((request===4&&n===32768)||(request===7&&n===1024)))throw Error("Bad read size");
+    const out=new Uint8Array(n);
+    for(let addr=0;addr<n;addr+=128){
+      await this.rx(9,addr,0,4);out.set(await this.rx(request,addr,0,128,128),addr);
+      if(addr%2048===0||addr+128===n)progress(addr+128,n);
+    }
+    return out;
+  }
+  async writePage(addr,bytes){
+    if(addr%128||addr<0||addr+128>32768||bytes.length!==128)throw Error("Invalid Flash page");
+    await this.rx(9,addr,0,4);
+    const r=await this.d.controlTransferOut({requestType:"vendor",recipient:"device",request:6,value:addr,index:0x0180},bytes);
+    if(r.status!=="ok"||r.bytesWritten!==128)throw Error("Flash page write failed at 0x"+addr.toString(16));
+  }
+  async close(){
+    let error=null;
+    if(this.connected)try{await this.rx(2);}catch(e){error=e;}
+    if(this.claimed)try{await this.d.releaseInterface(0);}catch(e){error??=e;}
+    if(this.d.opened)try{await this.d.close();}catch(e){error??=e;}
+    if(error)throw error;
+  }
+}
+function checkInitial(f){
+  // Restrict initial products to the observed old/new/recovery clock and fuse states.
+  if(f.LFUSE!==255||![0xda,0xd7,0xdf].includes(f.HFUSE)||![0x0d,0x05].includes(f.EFUSE&15))throw Error("Unrecognised initial fuse configuration; use research mode");
+  if((f.LOCK&3)!==3)throw Error("Read/write lock active; factory mode refuses");
+}
+function checkFinal(f){for(const k of Object.keys(TARGET))if((f[k]&SPEC[k].m)!==(TARGET[k]&SPEC[k].m))throw Error(k+" final verify failed");}
+async function factory(dev,image,opts,log=()=>{},backupWriter=null,hashFn=sha){
+  await validateImage(image,hashFn);
+  if(opts.backup&&typeof backupWriter!=="function")throw Error("Backup destination required");
+  const a=new Asp(dev,opts.speed,log);let primary=null,modified=false;
+  const start=Date.now();
+  const result={profile:PROFILE.id,imageSha256:PROFILE.sha,time:new Date().toISOString()};
+  try{
+    await a.open();const before=await a.fuses();checkInitial(before);result.before=before;
+    log("ISP: 1E 95 16; "+JSON.stringify(before));
+    let oldEE=null;
+    if(opts.backup||opts.keep){log("Read original EEPROM");oldEE=await a.read(7,1024);}
+    if(opts.backup){
+      log("Read original Flash for backup");const oldFlash=await a.read(4,32768,(n,t)=>log("Backup "+n+"/"+t));
+      await backupWriter({format:"KONTAKTS-AVR11-backup-1",time:result.time,signature:"1E9516",fuses:before,flashHex:hex(oldFlash),eepromHex:hex(oldEE),flashSha256:await hashFn(oldFlash),eepromSha256:await hashFn(oldEE)});
+      log("Backup file closed successfully");
+    }
+    // AVR-06 proved HFUSE D7 before erase retains EEPROM. When clearing,
+    // a previously configured D7 needs EESAVE disabled (DF) before erase.
+    await a.identify();
+    if(opts.keep&&(before.HFUSE&8)){modified=true;log("Enable EESAVE before erase (D7)");await a.fuse("HFUSE",0xd7);}
+    if(!opts.keep&&!(before.HFUSE&8)){modified=true;log("Disable EESAVE before erase (DF)");await a.fuse("HFUSE",0xdf);}
+    modified=true;log("Chip erase");await a.erase();
+    // Program complete non-FF pages; erase is checked by full Flash verification.
+    let pages=0;
+    for(let addr=0;addr<32768;addr+=128){const page=image.subarray(addr,addr+128);if(!blank(page)){await a.writePage(addr,page);pages++;}}
+    result.pagesWritten=pages;log("Written pages: "+pages);
+    await a.fuse("LFUSE",TARGET.LFUSE);await a.fuse("HFUSE",TARGET.HFUSE);await a.fuse("EFUSE",TARGET.EFUSE);
+    log("Verify all Flash bytes");const actual=await a.read(4,32768,(n,t)=>log("Verify "+n+"/"+t));
+    if(!same(actual,image))throw Error("Full Flash comparison failed at 0x"+actual.findIndex((v,i)=>v!==image[i]).toString(16));
+    log("Verify EEPROM");const ee=await a.read(7,1024);
+    if(opts.keep?!same(ee,oldEE):!blank(ee))throw Error("EEPROM verification failed");
+    await a.identify();const after=await a.fuses();checkFinal(after);
+    result.after=after;result.flashSha256=await hashFn(actual);result.eepromSha256=await hashFn(ee);
+    result.eepromPolicy=opts.keep?"preserved":"blank";result.backup=!!opts.backup;
+    result.elapsedMs=Date.now()-start;return result;
+  }catch(e){primary=e;throw Error((modified?"FAIL AFTER WRITE/ERASE MAY HAVE OCCURRED; isolate board. ":"STOP BEFORE WRITE. ")+e.message);}
+  finally{try{await a.close();}catch(e){log("USB cleanup failed: "+e.message);if(!primary)throw Error("Verification finished but USB release failed; isolate board.");}}
+}
+
+const el=id=>document.getElementById(id);let dev=null,image=null,busy=false,pass=0,fail=0,records=[];
+function log(s){el("log").textContent+=s+"\n";el("log").scrollTop=el("log").scrollHeight;}
+function refresh(){for(const id of ["choose","file","speed","backup","keep","arm"])el(id).disabled=busy;el("choose").disabled=busy||!navigator.usb;el("go").disabled=busy||!dev||!image||!el("arm").checked;}
+function status(s,c=""){el("status").textContent=s;el("status").className=c;}
+async function load(buf){const a=new Uint8Array(buf);await validateImage(a);image=a;el("image").textContent="AVR-06 образ SHA-256 PASS: "+PROFILE.sha;refresh();}
+(async()=>{try{const r=await fetch("./factory.bin",{cache:"no-store"});if(!r.ok)throw Error("factory.bin отсутствует");await load(await r.arrayBuffer());}catch(e){image=null;el("image").textContent=e.message+" — выберите проверенный combined.bin AVR-06.";refresh();}})();
+el("file").onchange=async()=>{if(busy)return;image=null;refresh();try{await load(await el("file").files[0].arrayBuffer());}catch(e){el("image").textContent=e.message;}refresh();};
+el("arm").onchange=refresh;
+el("choose").onclick=async()=>{busy=true;dev=null;refresh();try{dev=await navigator.usb.requestDevice({filters:[{vendorId:0x16c0,productId:0x05dc}]});el("device").textContent=dev.productName||"USBasp";}catch(e){status(e.message,"bad");}finally{busy=false;refresh();}};
+el("go").onclick=async()=>{if(busy||!dev||!image||!el("arm").checked)return;busy=true;refresh();el("log").textContent="";status("Работа…");let handle=null;const opts={speed:Number(el("speed").value),backup:el("backup").checked,keep:el("keep").checked};
+try{if(opts.backup){if(!window.showSaveFilePicker)throw Error("Backup needs Chrome/Edge file picker");handle=await showSaveFilePicker({suggestedName:"avr11-backup-"+Date.now()+".json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]});}
+const result=await factory(dev,image,opts,log,async data=>{const w=await handle.createWritable();try{await w.write(JSON.stringify(data));await w.close();}catch(e){try{await w.abort();}catch(_){}throw e;}});
+pass++;records.push({status:"ISP PASS",...result});log(JSON.stringify(result,null,2));status("ISP PASS · "+(result.elapsedMs/1000).toFixed(2)+" с","ok");}
+catch(e){fail++;records.push({status:"FAIL",time:new Date().toISOString(),error:e.message,log:el("log").textContent});log(e.message);status("FAIL — проверить плату","bad");el("arm").checked=false;}finally{busy=false;el("count").textContent="ISP PASS: "+pass+" · FAIL: "+fail;refresh();}};
+el("save").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({records,currentLog:el("log").textContent},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="AVR11-journal.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+if(navigator.usb)navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;el("arm").checked=false;el("device").textContent="Отключён";refresh();}});else status("WebUSB недоступен","bad");refresh();</script></body></html>
