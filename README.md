@@ -35,10 +35,11 @@
 8. [AVR-07: AVR GNU Toolchain 4.0.0, установка GCC 15.1.0 и первая компиляция](https://www.youtube.com/watch?v=aU1K_TE_uRo) · 12:39.
 9. [AVR-08: MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain](https://www.youtube.com/watch?v=GC1nk4ypmdc) · 44:07.
 
-10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) · BOARD PASS. Прямая ссылка на видео пока не внесена.
-11. [AVR-10: чтение сигнатуры, fuse и Flash через USBasp и WebUSB](labs/AVR-10-WebUSB/README.md) · Аппаратное чтение подтверждено; ссылка на видео пока не внесена.
+10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](https://youtu.be/9TX7789VWbs) · BOARD PASS. [Лабораторная работа](labs/AVR-09-MPLAB-PB/README.md).
+11. [AVR-10: чтение сигнатуры, fuse и Flash через USBasp и WebUSB](https://youtube.com/shorts/Rq0T9VrpL5s) · Shorts. [Лабораторная работа](labs/AVR-10-WebUSB/README.md).
 12. [AVR-11A: запись чистого Urboot через WebUSB](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · HARDWARE ISP PASS; ссылка на видео пока не внесена.
-13. [AVR-11B: собственный локальный WebUSB-программатор Arduino Nano ATmega328PB — Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw) · Три режима записи: чистый Urboot, отдельно InfoBlink, полный образ. [Лабораторная работа](labs/AVR-11-Factory/AVR-11B-README.md).
+13. [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk) · [InfoBlink и документация AVR-11](labs/AVR-11-Factory/AVR-11B-README.md).
+14. [AVR-11B: собственный локальный WebUSB-программатор Arduino Nano ATmega328PB — Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw) · Три режима записи: чистый Urboot, отдельно InfoBlink, полный образ. [Лабораторная работа](labs/AVR-11-Factory/AVR-11B-README.md).
 
 ### Лекции по AVR
 
@@ -64,5 +65,6 @@
 ## AVR-11 — Urboot + InfoBlink / WebUSB
 
 - [AVR-11A: протокол записи чистого Urboot](labs/AVR-11-Factory/AVR-11A-RESULTS.md).
+- [AVR-11A: Urboot + InfoBlink — электронный паспорт](https://youtu.be/GYJGBoo96Qk).
 - [AVR-11B: локальные веб-программаторы и запуск Windows](labs/AVR-11-Factory/AVR-11B-README.md) · [Видео](https://www.youtube.com/watch?v=F8H0DrCYYZw).
 - [Протокол испытаний AVR-11B](labs/AVR-11-Factory/AVR-11B-RESULTS.md).

@@ -1,6 +1,8 @@
 # AVR-10 — USBasp через WebUSB (READ ONLY)
 Статус: WEBUSB ISP IDENTIFICATION PASS (v0.3), FULL FLASH READ VERIFY PASS (v0.1); запись ещё не испытана. 03.12.2026.
 
+Видео лабораторной работы: [AVR-10 — USBasp через WebUSB (Shorts)](https://youtube.com/shorts/Rq0T9VrpL5s).
+
 ## Запуск (Windows, Edge / Chrome)
 Скачайте index.html из этого каталога. Откройте PowerShell в каталоге файла:
 ```powershell
