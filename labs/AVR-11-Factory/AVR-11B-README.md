@@ -8,6 +8,13 @@ AVR-11A programmer and pure Urboot image unchanged. AVR-11B v0.4 provides two in
 
 - [AVR-11B — Собственный WebUSB-программатор Arduino Nano ATmega328PB: Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw). Демонстрация записи чистого Urboot, отдельной записи InfoBlink и полной прошивки одним действием.
 
+## Запуск онлайн (GitHub Pages)
+
+- **[Открыть полную прошивку Urboot + InfoBlink](https://aidevelopersmonster.github.io/Arduino-Nano/labs/AVR-11-Factory/avr11b.html)**
+- **[Открыть раздельную запись Urboot и InfoBlink](https://aidevelopersmonster.github.io/Arduino-Nano/labs/AVR-11-Factory/avr11b-separate.html)**
+
+Для онлайн-запуска нужен Chrome/Edge с WebUSB и USBasp с WinUSB; Python не требуется. Те же требования к плате и подтверждению операции записи. Вариант локального запуска сохранён ниже.
+
 ## AVR-11B v0.4 — локальный запуск
 
 - [Полный программатор](avr11b.html) — [Start-AVR11B.cmd](Start-AVR11B.cmd).

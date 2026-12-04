@@ -2,6 +2,22 @@
 
 Редакция 0.1. Классические платы Nano с ATmega328P и ATmega328PB. Windows, Arduino IDE, Microchip Studio, USBasp и AVRDUDE.
 
+## Веб-программаторы KONTAKTS — запуск онлайн
+
+Откройте один из программаторов в Chrome или Edge. Подключение USBasp выполняется непосредственно из браузера через WebUSB; устанавливать Python и запускать локальный сервер не нужно.
+
+### [▶ Запустить полную прошивку Urboot + InfoBlink](https://aidevelopersmonster.github.io/Arduino-Nano/labs/AVR-11-Factory/avr11b.html)
+
+**AVR-11B Full** — основной режим: загрузчик и приложение за одну операцию.
+
+### [▶ Запустить раздельный программатор Urboot / InfoBlink](https://aidevelopersmonster.github.io/Arduino-Nano/labs/AVR-11-Factory/avr11b-separate.html)
+
+**AVR-11B Separate** — две отдельные операции для лабораторных испытаний.
+
+Требования: USBasp с WinUSB, ATmega328PB с подготовленными fuse/lock FF D7 F5 FF. Полная запись и запись чистого Urboot стирают старое приложение. Не подключайте два источника питания. Используйте один программатор за раз.
+
+[Инструкция и исходники AVR-11B](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/main/labs/AVR-11-Factory) · [Видео демонстрации](https://youtu.be/F8H0DrCYYZw)
+
 ## С чего начать
 
 1. [Определить плату и подключение](hardware/README.md).
