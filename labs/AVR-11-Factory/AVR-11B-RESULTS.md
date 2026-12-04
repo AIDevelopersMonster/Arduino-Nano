@@ -44,3 +44,24 @@ Commit 54396b908400205af8478e457a2836aeacd60801. Primary full mode: one chip era
 - v0.3 preserved in commit 54396b908400205af8478e457a2836aeacd60801.
 - 24 automated mock checks PASS, including actual UI-script clicks with a simulated DOM and WebUSB, disallowed modes, reference byte equality, write order, failure paths and confirmation reset. Real browser uses unchanged WebCrypto SHA-256; tests inject byte-equality oracle.
 - Windows launch and hardware tests pending. Prepared FF D7 F5 FF boards only. Use one programmer window at a time.
+
+
+## Independent ISP readback — operator log
+
+The supplied PowerShell transcript shows downloading the v0.2 files from commit 136318ec3e6631e014906de91226c7ac0a1919a3, then reading the entire Flash via AVRDUDE and USBasp:
+
+```powershell
+avrdude -c usbasp-clone -p m328pb -n -A -U flash:r:avr11b-readback.bin:r
+Get-FileHash .\urboot-infoblink.bin, .\avr11b-readback.bin -Algorithm SHA256
+```
+
+```text
+Reading | ################################################## | 100% 6.74 s
+Writing 32768 bytes to output file avr11b-readback.bin
+Avrdude done. Thank you.
+
+SHA256 F80828324D92FB34726809FAB014B62E9B4E929AE1EE6CAF2AA5813468066E84
+SHA256 F80828324D92FB34726809FAB014B62E9B4E929AE1EE6CAF2AA5813468066E84
+```
+
+**Independent full Flash readback: PASS (matching SHA-256).** The supplied transcript alone does not establish which operation wrote the image or provide the WebUSB programming journal. The readback occurred before downloading v0.3 and v0.4. Subsequent download of the five v0.4 files (commit 8447f2f2862fa3eb3f79cb1238a6df1c5e16b79a) completed without reported errors. Hardware tests of v0.4 and its CMD launchers remain pending.
