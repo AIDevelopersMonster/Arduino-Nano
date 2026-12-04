@@ -23,7 +23,7 @@
 
 [Плейлист AVR на YouTube](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje) · [вводный обзор Arduino Nano на ATmega328PB](https://www.youtube.com/watch?v=5P_xeyfU9lI) (2:16).
 
-### Лабораторные работы AVR-01–AVR-09
+### Лабораторные работы AVR-01–AVR-11
 
 1. [AVR-01: USBasp, переход с libusbK на WinUSB через Zadig](https://www.youtube.com/watch?v=MNa_KX2bzEg) · 21:55.
 2. [AVR-02: AVRDUDESS 2.20, чтение Flash, EEPROM, fuse- и lock-битов](https://www.youtube.com/watch?v=i0PSwz7ZnX0) · 47:03.
@@ -35,14 +35,17 @@
 8. [AVR-07: AVR GNU Toolchain 4.0.0, установка GCC 15.1.0 и первая компиляция](https://www.youtube.com/watch?v=aU1K_TE_uRo) · 12:39.
 9. [AVR-08: MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain](https://www.youtube.com/watch?v=GC1nk4ypmdc) · 44:07.
 
+10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) · BOARD PASS. Прямая ссылка на видео пока не внесена.
+11. [AVR-10: чтение сигнатуры, fuse и Flash через USBasp и WebUSB](labs/AVR-10-WebUSB/README.md) · Аппаратное чтение подтверждено; ссылка на видео пока не внесена.
+12. [AVR-11A: запись чистого Urboot через WebUSB](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · HARDWARE ISP PASS; ссылка на видео пока не внесена.
+13. [AVR-11B: собственный локальный WebUSB-программатор Arduino Nano ATmega328PB — Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw) · Три режима записи: чистый Urboot, отдельно InfoBlink, полный образ. [Лабораторная работа](labs/AVR-11-Factory/AVR-11B-README.md).
+
 ### Лекции по AVR
 
 - [ISP: как на самом деле программируется микроконтроллер](https://www.youtube.com/watch?v=kAfE_9nGTjk) · 25:05. Вводная лекция перед AVR-01.
 - [AVR GNU Toolchain 4.0.0: разработка без привязки к IDE](https://www.youtube.com/watch?v=ku94obj75CE) · 27:16. Теория перед лабораторной AVR-07.
 
 - [ATmega328PB: архитектура, память и аппаратная периферия](https://youtu.be/02j07lSs8nQ) — теоретическая лекция, [статья и материалы](articles/README.md).
-
-10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) · BOARD PASS.
 
 ## Инженерно-учебные статьи и лаборатории
 
@@ -56,4 +59,10 @@
 
 ## AVR-10 — WebUSB / USBasp
 
-[Стенд чтения и инструкция](labs/AVR-10-WebUSB/README.md) — SOFTWARE MOCK PASS; аппаратная проверка ожидается. Подготовка производственного программатора Urboot.
+[Стенд чтения и инструкция](labs/AVR-10-WebUSB/README.md) — аппаратная идентификация (v0.3) и полное чтение Flash с независимой проверкой AVRDUDE (v0.1) подтверждены.
+
+## AVR-11 — Urboot + InfoBlink / WebUSB
+
+- [AVR-11A: протокол записи чистого Urboot](labs/AVR-11-Factory/AVR-11A-RESULTS.md).
+- [AVR-11B: локальные веб-программаторы и запуск Windows](labs/AVR-11-Factory/AVR-11B-README.md) · [Видео](https://www.youtube.com/watch?v=F8H0DrCYYZw).
+- [Протокол испытаний AVR-11B](labs/AVR-11-Factory/AVR-11B-RESULTS.md).

@@ -1,6 +1,18 @@
-# AVR-11B — InfoBlink + AVR-11A launcher
+# AVR-11B — Urboot + InfoBlink: локальные WebUSB-программаторы
 
-Status: candidate application; Arduino compile and board tests pending. AVR-11A programmer and pure Urboot image unchanged.
+AVR-11A programmer and pure Urboot image unchanged. AVR-11B v0.4 provides two independent HTML pages. Independent ISP readback of the complete reference image passed; see the [test record](AVR-11B-RESULTS.md). The operator reports demonstrating all three programming modes in the video below. The exact build used in the recording and separate JSON programming logs have not been independently verified here.
+
+## Видео лабораторной работы
+
+- [AVR-11B — Собственный WebUSB-программатор Arduino Nano ATmega328PB: Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw). Демонстрация записи чистого Urboot, отдельной записи InfoBlink и полной прошивки одним действием.
+
+## AVR-11B v0.4 — локальный запуск
+
+- [Полный программатор](avr11b.html) — [Start-AVR11B.cmd](Start-AVR11B.cmd).
+- [Раздельный программатор](avr11b-separate.html) — [Start-AVR11B-Separate.cmd](Start-AVR11B-Separate.cmd).
+- [Общий запускатель Python](start_avr11b.py), [бинарные эталоны](bin/), [протокол испытаний](AVR-11B-RESULTS.md).
+
+Сохранить файлы в одном каталоге с подкаталогом bin и запустить соответствующий CMD (Python 3.8+, Chrome/Edge, WinUSB). Использовать одну страницу программатора за раз. Поддерживаются подготовленные ATmega328PB с fuse/lock FF D7 F5 FF; запись fuse не выполняется. Полная прошивка стирает старое приложение. Не подключать два источника питания.
 
 ## InfoBlink
 
@@ -14,6 +26,6 @@ Sources:
 - https://github.com/MCUdude/MiniCore/blob/v3.1.3/avr/variants/pb-variant/pins_arduino.h
 - [AVR-11A hardware results](AVR-11A-RESULTS.md)
 
-## Local launcher
+## AVR-11A historical local launcher
 
 Place Start-AVR11A.cmd, start_avr11a.py, urboot-only.html, and bin/urboot-only.bin in the same AVR-11A directory layout. Double-click Start-AVR11A.cmd. Python 3.8+ only, no pip packages. Checks exact image length and SHA-256; listens on 127.0.0.1, tries 8767 through 8777, serves only the programmer page and boot image. Opens Chrome or Edge when detected; otherwise default browser. Keep window open, Ctrl+C to stop. If port changes, WebUSB may ask for permission again. No automatic hardware permission, erase or write. The browser's USBasp selection and explicit erase confirmation remain mandatory. No change to hardware-tested HTML.
