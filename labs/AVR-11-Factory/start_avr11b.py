@@ -13,8 +13,9 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent
 EXPECTED = "055163c1ad03c2cd10c31ca142f1b6e3a1f8ec23253850a23efe32edfa955a90"
 PAGE = "avr11b.html"
+SEPARATE_PAGE = "avr11b-separate.html"
 APP_EXPECTED = "f80828324d92fb34726809fab014b62e9b4e929ae1ee6caf2aa5813468066e84"
-ALLOWED = {"/", "/" + PAGE, "/bin/urboot-only.bin", "/bin/urboot-infoblink.bin"}
+ALLOWED = {"/", "/" + PAGE, "/" + SEPARATE_PAGE, "/bin/urboot-only.bin", "/bin/urboot-infoblink.bin"}
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -37,9 +38,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-def check_files(root):
-    if not (root / PAGE).is_file():
-        raise RuntimeError("Missing " + PAGE)
+def check_files(root, page=PAGE):
+    if page not in (PAGE, SEPARATE_PAGE):
+        raise RuntimeError("Unknown page")
+    if not (root / page).is_file():
+        raise RuntimeError("Missing " + page)
     data = (root / "bin" / "urboot-only.bin").read_bytes()
     if len(data) != 32768 or hashlib.sha256(data).hexdigest() != EXPECTED:
         raise RuntimeError("Urboot image SHA-256/size mismatch; refusing to launch")
@@ -78,9 +81,13 @@ def make_server(root, ports=range(8778, 8789)):
     raise RuntimeError("No free local port in requested range") from last
 
 def main():
-    check_files(ROOT)
+    args = sys.argv[1:]
+    if args not in ([], ["--separate"]):
+        raise RuntimeError("Usage: start_avr11b.py [--separate]")
+    page = SEPARATE_PAGE if args else PAGE
+    check_files(ROOT, page)
     with make_server(ROOT) as server:
-        url = f"http://localhost:{server.server_port}/{PAGE}"
+        url = f"http://localhost:{server.server_port}/{page}"
         print("AVR-11B local server: " + url, flush=True)
         print("Keep this window open. Ctrl+C stops the server.", flush=True)
         try:

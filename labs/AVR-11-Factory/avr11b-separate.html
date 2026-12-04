@@ -1,0 +1,186 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11B | Separate</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:#176b3e!important;font-size:26px!important;padding:22px!important}.action{background:#164f83;color:white;font-size:20px;font-weight:bold;width:100%;padding:16px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:16px 0}section{border-top:1px solid #ccd5e1;padding:12px 0}</style><main><h1>KONTAKTS Nano PB — AVR-11B</h1><h2>Раздельное программирование</h2><p>v0.4 — раздельная запись. Аппаратное испытание предстоит. Подготовленные платы ATmega328PB, FF D7 F5 FF. Без записи fuse и EEPROM.</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><label><input id="arm" type="checkbox"> Разрешаю выбранную операцию записи на испытательной плате.</label><section><h2>1. Загрузчик Urboot</h2><p id="bootStatus">Проверка…</p><p>Стирает всю Flash и записывает чистый Urboot (384 байта). Старое приложение удаляется. Без приложения RESET-вектор остаётся пустым.</p><button class="action" id="goBoot" disabled>Записать Urboot</button></section><section><h2>2. Приложение InfoBlink</h2><p id="appStatus">Проверка…</p><p>Только пустая область приложения при точном совпадении Urboot. Не стирает Flash и не перезаписывает загрузчик. Страница RESET записывается последней.</p><button class="action" id="goApp" disabled>Записать InfoBlink</button></section><div id="status" role="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Все режимы проверяют всю Flash, EEPROM и fuse. Один источник питания; закрыть IDE/AVRDUDE. При FAIL остановиться. ISP PASS не заменяет проверку UART и LED.</p></main><script>"use strict";
+const VERSION="AVR-11B-Separate-v0.4";
+const MODES=Object.freeze(["boot","app"]);
+// Exact reference captured from operator's prepared board.
+const INFOBLINK_SHA="f80828324d92fb34726809fab014b62e9b4e929ae1ee6caf2aa5813468066e84";
+const EXPECTED="055163c1ad03c2cd10c31ca142f1b6e3a1f8ec23253850a23efe32edfa955a90";
+const SIZE=32768, BOOT=0x7e80, PAGE=128;
+const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,"0")).join("");
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const blank=a=>a.every(v=>v===255);
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function sha(b){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",b)));}
+async function validate(b,hash=sha){
+ if(!(b instanceof Uint8Array)||b.length!==SIZE||!blank(b.subarray(0,BOOT))||hex(b.subarray(BOOT,BOOT+16))!=="112424b614be80e079d021feebc08ee0"||hex(b.subarray(0x7ffa))!=="0319cdcfe740"||await hash(b)!==EXPECTED)throw Error("Wrong Urboot-only image");
+}
+class USBasp{
+ constructor(d,log,wait=delay){this.d=d;this.log=log;this.wait=wait;this.claimed=false;this.connected=false;}
+ async rx(request,value=0,index=0,length=4,exact=null){
+  if(![1,2,3,4,5,7,9].includes(request))throw Error("Request not permitted");
+  let r;try{r=await this.d.controlTransferIn({requestType:"vendor",recipient:"device",request,value,index},length);}
+  catch(e){throw Error("USB IN "+request+" value=0x"+value.toString(16)+": "+e.message);}
+  if(r.status!=="ok"||!r.data)throw Error("USB IN "+request+": "+r.status);
+  const a=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
+  if(exact!==null&&a.length!==exact)throw Error("USB IN "+request+" length "+a.length+" expected "+exact);
+  return a;
+ }
+ async spi(v,i=0){
+  // Read signature, read fuse/lock, chip erase ONLY. No fuse/EEPROM writes.
+  if(![0x0030,0x0050,0x0858,0x0850,0x0058,0x80ac].includes(v))throw Error("SPI opcode not permitted");
+  return (await this.rx(3,v,i,4,4))[3];
+ }
+ async identify(){
+  const s=hex(Uint8Array.of(await this.spi(0x0030,0),await this.spi(0x0030,1),await this.spi(0x0030,2)));
+  if(s!=="1e9516")throw Error("Wrong signature "+s);
+  return s.toUpperCase();
+ }
+ async fuses(){return Uint8Array.of(await this.spi(0x0050),await this.spi(0x0858),await this.spi(0x0850),await this.spi(0x0058));}
+ async enter(){
+  this.connected=true;
+  const r=await this.rx(1);this.log("CONNECT: "+r.length+" B");
+  await this.wait(100);
+  if((await this.rx(5,0,0,4,1))[0]!==0)throw Error("ENABLEPROG failed");
+  this.log("ENABLEPROG: PASS");
+  await this.identify();
+ }
+ async open(){
+  if(this.d.vendorId!==0x16c0||this.d.productId!==0x05dc)throw Error("Wrong USB programmer");
+  await this.d.open();
+  if(!this.d.configuration)await this.d.selectConfiguration(1);
+  if(this.d.configuration.configurationValue!==1)throw Error("Unexpected configuration");
+  await this.d.claimInterface(0);this.claimed=true;
+  this.log("USB open/configuration 1/interface 0: PASS; existing SCK");
+  await this.enter();
+ }
+ async read(request,n,stage){
+  if(!((request===4&&n===SIZE)||(request===7&&n===1024)))throw Error("Invalid read");
+  const out=new Uint8Array(n);
+  for(let addr=0;addr<n;addr+=PAGE){
+   await this.rx(9,addr);
+   out.set(await this.rx(request,addr,0,PAGE,PAGE),addr);
+   if((addr+PAGE)%4096===0||addr+PAGE===n)this.log(stage+" "+(addr+PAGE)+"/"+n);
+  }
+  return out;
+ }
+ async erase(){
+  await this.identify();
+  await this.spi(0x80ac);
+  await this.wait(30);
+  await this.enter();
+ }
+ async writePage(addr,data){
+  if(!Number.isInteger(addr)||addr<0||addr>=SIZE||addr%PAGE!==0||data.length!==PAGE)throw Error("Invalid page address/size");
+  await this.rx(9,addr);
+  const r=await this.d.controlTransferOut({requestType:"vendor",recipient:"device",request:6,value:addr,index:0x0180},data);
+  if(r.status!=="ok"||r.bytesWritten!==PAGE)throw Error("WRITEFLASH failure 0x"+addr.toString(16));
+  this.log("WRITEFLASH 0x"+addr.toString(16).toUpperCase()+": 128 B");
+ }
+ async close(){
+  let e=null;
+  if(this.connected)try{await this.rx(2);}catch(x){e=x;}
+  if(this.claimed)try{await this.d.releaseInterface(0);}catch(x){e??=x;}
+  if(this.d.opened)try{await this.d.close();}catch(x){e??=x;}
+  if(e)throw e;
+ }
+}
+
+async function validateApplication(image,bootImage,expected=INFOBLINK_SHA,hash=sha){
+ await validate(bootImage,hash);
+ if(typeof expected!=="string"||!/^[a-f0-9]{64}$/.test(expected))throw Error("InfoBlink reference not registered");
+ if(!(image instanceof Uint8Array)||image.length!==SIZE)throw Error("Invalid InfoBlink image size");
+ if(!same(image.subarray(BOOT),bootImage.subarray(BOOT)))throw Error("InfoBlink Urboot region differs from reference");
+ if(hex(image.subarray(0,4))!=="3fcfa304"||hex(image.subarray(0x64,0x68))!=="0c94a304")throw Error("Unexpected Urboot reset/SPM vectors");
+ if(await hash(image)!==expected)throw Error("InfoBlink SHA-256 mismatch");
+}
+async function run(d,mode,bootImage,appImage,log=()=>{},expected=INFOBLINK_SHA,hash=sha,wait=delay){
+ if(!MODES.includes(mode))throw Error("Invalid mode");
+ await validate(bootImage,hash);
+ if(mode!=="boot")await validateApplication(appImage,bootImage,expected,hash);
+ const desired=mode==="boot"?bootImage:appImage, targetHash=mode==="boot"?EXPECTED:expected;
+ const a=new USBasp(d,log,wait),start=Date.now();
+ let modified=false,primary=null;
+ try{
+  await a.open();
+  const sig=await a.identify(),before=await a.fuses();
+  log("Signature "+sig+"; fuses "+hex(before).toUpperCase());
+  if(!same(before,Uint8Array.of(0xff,0xd7,0xf5,0xff)))throw Error("Required already prepared FF D7 F5 FF; no fuse changes");
+  const eeBefore=await a.read(7,1024,"EEPROM before");
+  let pages=0,bootPages=0,appPages=0,eraseVerified=false,bootPreserved=false;
+  log("MODE: "+mode.toUpperCase());
+  if(mode!=="app"){
+   modified=true;log("CHIP ERASE");await a.erase();
+   const erased=await a.read(4,SIZE,"Erase verify");
+   if(!blank(erased))throw Error("Erase verify failed");
+   eraseVerified=true;log("ERASE VERIFY PASS");
+   for(let addr=BOOT;addr<SIZE;addr+=PAGE){await a.writePage(addr,desired.subarray(addr,addr+PAGE));pages++;bootPages++;}
+  }else{
+   const current=await a.read(4,SIZE,"Preflight Flash");
+   if(!same(current.subarray(BOOT),bootImage.subarray(BOOT)))throw Error("Urboot differs: first use Write Urboot");
+   if(!blank(current.subarray(0,BOOT)))throw Error("Application area not blank: first use Write Urboot (erases Flash)");
+   log("Urboot exact match; application area blank; NO CHIP ERASE");
+   bootPreserved=true;
+  }
+  if(mode!=="boot"){
+   // Write page zero last; includes RESET and relocated application vector.
+   for(let addr=PAGE;addr<BOOT;addr+=PAGE){
+    const data=desired.subarray(addr,addr+PAGE);
+    if(!blank(data)){modified=true;await a.writePage(addr,data);pages++;appPages++;}
+   }
+   modified=true;await a.writePage(0,desired.subarray(0,PAGE));pages++;appPages++;
+  }
+  const readback=await a.read(4,SIZE,"Flash verify");
+  if(!same(readback,desired))throw Error("Flash verify failed at 0x"+readback.findIndex((v,i)=>v!==desired[i]).toString(16));
+  const actualHash=await hash(readback);
+  if(actualHash!==targetHash)throw Error("Readback SHA256 mismatch");
+  const eeAfter=await a.read(7,1024,"EEPROM after");
+  if(!same(eeBefore,eeAfter))throw Error("EEPROM changed");
+  const after=await a.fuses();if(!same(before,after))throw Error("Fuses/lock changed");
+  await a.identify();
+  log("FLASH VERIFY PASS; EEPROM UNCHANGED; FUSES UNCHANGED");
+  return {version:VERSION,mode,status:"ISP_PASS",time:new Date().toISOString(),signature:sig,eraseVerified,bootPreserved,pagesWritten:pages,bootPagesWritten:bootPages,appPagesWritten:appPages,flashBytes:SIZE,sha256:actualHash.toUpperCase(),fuses:hex(after).toUpperCase(),eepromUnchanged:true,elapsedMs:Date.now()-start};
+ }catch(e){primary=e;throw Error((modified?"FAIL AFTER WRITE/ERASE MAY HAVE OCCURRED; isolate board. ":"STOP BEFORE WRITE. ")+e.message);}
+ finally{try{await a.close();}catch(e){log("Cleanup error: "+e.message);if(!primary)throw Error("USB release failed; no PASS");}}
+}
+
+
+const el=id=>document.getElementById(id);
+let dev=null,boot=null,app=null,busy=false,result=null;
+const log=s=>{el("log").textContent+=s+"\n";el("log").scrollTop=el("log").scrollHeight;};
+function refresh(){
+ el("goBoot").disabled=busy||!dev||!boot||!el("arm").checked;
+ el("goApp").disabled=busy||!dev||!boot||!app||!el("arm").checked;
+ el("choose").disabled=busy||!navigator.usb;el("arm").disabled=busy;
+}
+async function load(){
+ try{
+  const r=await fetch("./bin/urboot-only.bin",{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const a=new Uint8Array(await r.arrayBuffer());await validate(a);boot=a;
+  el("bootStatus").textContent="Urboot 384 B — SHA-256 PASS";
+ }catch(e){el("bootStatus").textContent="FAIL: "+e.message;}
+ if(INFOBLINK_SHA===null){el("appStatus").textContent="Reference image pending — disabled";refresh();return;}
+ try{
+  const r=await fetch("./bin/urboot-infoblink.bin",{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const a=new Uint8Array(await r.arrayBuffer());await validateApplication(a,boot);app=a;
+  el("appStatus").textContent="InfoBlink v1.2 — SHA-256 PASS";
+ }catch(e){el("appStatus").textContent="FAIL: "+e.message;}
+ refresh();
+}
+el("arm").onchange=refresh;
+el("choose").onclick=async()=>{busy=true;dev=null;el("device").textContent="Не выбран";refresh();try{dev=await navigator.usb.requestDevice({filters:[{vendorId:0x16c0,productId:0x05dc}]});el("device").textContent=dev.productName||"USBasp";}catch(e){el("status").textContent=e.message;}finally{busy=false;refresh();}};
+async function go(mode){
+ if(!MODES.includes(mode))return;
+ if(busy||!dev||!boot||!el("arm").checked||(mode!=="boot"&&!app))return;
+ busy=true;refresh();el("log").textContent="";result=null;el("status").textContent="PROGRAMMING...";
+ try{result=await run(dev,mode,boot,app,log);log(JSON.stringify(result,null,2));el("status").textContent="ISP PASS — "+(result.elapsedMs/1000).toFixed(2)+" s";}
+ catch(e){result={version:VERSION,mode,status:"FAIL",time:new Date().toISOString(),error:e.message};log(e.message);el("status").textContent="FAIL — STOP";}
+ finally{el("arm").checked=false;busy=false;refresh();}
+}
+el("goBoot").onclick=()=>go("boot");
+el("goApp").onclick=()=>go("app");
+el("save").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({result,log:el("log").textContent},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="AVR11B-Separate-"+(result?.mode||"log")+"-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+if(navigator.usb)navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;el("arm").checked=false;el("device").textContent="Disconnected";refresh();}});
+else el("status").textContent="WebUSB unavailable: use Chrome or Edge on localhost";
+refresh();load();
+</script></html>
