@@ -1,0 +1,92 @@
+[
+  {
+    "file": "evidence/stand.webp",
+    "original": "image-1796463598203.jpg",
+    "sha256": "5fc3151187d8123edd25dbd332e880fc85684990d6e2c15b5fda4922d1f2f7b9",
+    "bytes": 177294
+  },
+  {
+    "file": "evidence/01-digitalwrite-500.webp",
+    "original": "Снимок(9).webp",
+    "sha256": "3093ddbcf8a464e5cba268d581d61d3c88cfb33c15d4db93e8c5e97ff0dbd207",
+    "bytes": 18208
+  },
+  {
+    "file": "evidence/01-digitalwrite-0.webp",
+    "original": "Снимок(10).webp",
+    "sha256": "3143ff6fbcfe5f21379e0fd9c7f4361fb2037e696bc9874e4ccdd20d32a3ee1e",
+    "bytes": 32558
+  },
+  {
+    "file": "evidence/02-portb-500.webp",
+    "original": "Снимок(20261205-104100).webp",
+    "sha256": "6f490c45e661d8191045d8c334f46aab3978534b02d91a8afbe2086d80e2e262",
+    "bytes": 34174
+  },
+  {
+    "file": "evidence/02-portb-0-alias.webp",
+    "original": "Снимок(20261205-104745).webp",
+    "sha256": "68420156fe1d990c560570496f8a6f6960def76448f0ea7de35600934697738c",
+    "bytes": 34958
+  },
+  {
+    "file": "evidence/02-readtimeout.webp",
+    "original": "Снимок(20261205-105034).webp",
+    "sha256": "acdc1f3bb605c6a6695b053347e880f80c3760b01e7be0bc7d965564e725940b",
+    "bytes": 7260
+  },
+  {
+    "file": "evidence/03-pinb-500.webp",
+    "original": "Снимок1.webp",
+    "sha256": "bf0e7e33179d8f5bc4356481503bf4ea3d9bcebf00a00c0fe35115c02fa622ef",
+    "bytes": 30174
+  },
+  {
+    "file": "evidence/03-pinb-fast-alias.webp",
+    "original": "Снимок(20261205-105845).webp",
+    "sha256": "88341aadbf1eec7ca0d4b5fb7b8119873085788b54809a905558be5d20a2dd3d",
+    "bytes": 28480
+  },
+  {
+    "file": "evidence/04-sbi-cbi-500.webp",
+    "original": "Снимок(20261205-110356).webp",
+    "sha256": "cfbc9a6865dbafcc11f75264eeaa3b05ac5d4e6abd47166185aae41e22274c11",
+    "bytes": 35150
+  },
+  {
+    "file": "evidence/04-sbi-cbi-10.webp",
+    "original": "Снимок(20261205-110645).webp",
+    "sha256": "9bb7c5d1a73bb45e057c8f4b136798d18d9f3fa4b8e25a31004bcdc64ee67d8c",
+    "bytes": 37730
+  },
+  {
+    "file": "evidence/04-sbi-cbi-5.webp",
+    "original": "Снимок(20261205-110752).webp",
+    "sha256": "ef2ff7d3e391a86c7348fe764d3a7cc724ed5029676212f2e340633bba7fe00c",
+    "bytes": 36876
+  },
+  {
+    "file": "evidence/05-timer1-7999.webp",
+    "original": "Снимок(20261205-111240).webp",
+    "sha256": "e61108524b82e3bcfe99c1fefd84c90d5aafa7ba86f94fb8a32ed26bc5fc4d04",
+    "bytes": 35794
+  },
+  {
+    "file": "evidence/05-timer1-duplicate.webp",
+    "original": "Снимок(20261205-111419).webp",
+    "sha256": "e61108524b82e3bcfe99c1fefd84c90d5aafa7ba86f94fb8a32ed26bc5fc4d04",
+    "bytes": 35794
+  },
+  {
+    "file": "evidence/05-timer1-79.webp",
+    "original": "Снимок(20261205-111550).webp",
+    "sha256": "c370c96fda60b2ff4d04d780bfc0ff98541a3606abc6f614cd91c357b5259472",
+    "bytes": 31036
+  },
+  {
+    "file": "evidence/05-timer1-0-alias.webp",
+    "original": "Снимок(20261205-111845).webp",
+    "sha256": "3f78b0b4827b7e709215610d4ba109d9a15f75025e5dcc431d3498ac0b0ad6b1",
+    "bytes": 43580
+  }
+]

@@ -1,0 +1,15 @@
+test,method,half_delay_us,ocr1a,sample_rate_MSps,displayed_period_us,displayed_frequency_Hz,displayed_duty_pct,status,evidence,notes
+NANO-01.1,digitalWrite,500,,,1017,983.284,49.95,PASS_FUNCTIONAL,01-digitalwrite-500.webp,Single displayed period; sampling setting not visible
+NANO-01.1,digitalWrite,0,,,13,76923,,PASS_PRELIMINARY,01-digitalwrite-0.webp,Single displayed period; sampling setting not visible
+NANO-01.2,PORTB,500,,,1003,997.009,,PASS_FUNCTIONAL,02-portb-500.webp,One measured period
+NANO-01.2,PORTB,0,,1,2.016,500000,,INVALID_ALIAS,02-portb-0-alias.webp,Displayed values not true signal frequency; 24 MS/s retry ReadTimeout
+NANO-01.3,PINB,500,,2,1003.5,996.512,,PASS_FUNCTIONAL,03-pinb-500.webp,Frequency from complete cycle; selected region 1505.5 us is not period
+NANO-01.3,PINB,,,2,,,,INVALID_ALIAS,03-pinb-fast-alias.webp,Fast signal; exact delay unconfirmed; true frequency not determined
+NANO-01.4,SBI/CBI,500,,2,1003.5–1004,996.016–996.512,49.98,PASS_FUNCTIONAL,04-sbi-cbi-500.webp,Two displayed local periods
+NANO-01.4,SBI/CBI,10,,2,20.5,48780,,PASS_FUNCTIONAL,04-sbi-cbi-10.webp,Single measured period
+NANO-01.4,SBI/CBI,5,,2,10,100000,,PASS_FUNCTIONAL,04-sbi-cbi-5.webp,Single measured period; delay from operator
+NANO-01.4,SBI/CBI,1,,2,,,,DEFERRED,,Operator reports unstable display
+NANO-01.5,Timer1,,7999,2,1003.5,996.512,,PASS_FUNCTIONAL,05-timer1-7999.webp,Nominal 1000 Hz
+NANO-01.5,Timer1,,159,2,,,,OPERATOR_PASS,05-timer1-duplicate.webp,Operator reports all except OCR1A=0 OK; image duplicates OCR1A=7999; no numeric measurement
+NANO-01.5,Timer1,,79,2,10,100000,,PASS_FUNCTIONAL,05-timer1-79.webp,Nominal 100 kHz
+NANO-01.5,Timer1,,0,2,34,29412,,INVALID_ALIAS,05-timer1-0-alias.webp,Nominal 8 MHz; apparent 29.412 kHz not actual frequency
