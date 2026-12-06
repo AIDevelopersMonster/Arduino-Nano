@@ -41,6 +41,7 @@
 
 - NANO-01 — [GPIO и машинные команды AVR](labs/NANO-01-GPIO/README.md) · [результаты](labs/NANO-01-GPIO/RESULTS.md).
 - NANO-02 — [CLKPR и системное тактирование ATmega328PB — от Arduino IDE до CLI, API и MCP](https://youtu.be/275291BBSDU) · [пошаговые методические указания](labs/NANO-02-Clock/PRACTICAL-GUIDE.md) · [лабораторная работа и результаты](labs/NANO-02-Clock/README.md).
+  - Публикационные материалы: [DOI / Zenodo](https://doi.org/10.5281/zenodo.24885549) · [NotebookLM (презентационные материалы / presentation materials)](https://notebook.google.com/notebook/a5a4c17c-6777-4afd-9923-076e85ec39f4).
 
 
 ## Видеокурс AVR
