@@ -38,7 +38,7 @@ Download and open [index.html](index.html) locally. The simulator interface rema
 
 ## PDF laboratory guides / PDF guides (RU / EN)
 
-- [Russian guide (PDF)](NANO-03.3_Timer0_Laboratory_Guide_RU.pdf)
-- [English guide (PDF)](NANO-03.3_Timer0_Laboratory_Guide_EN.pdf)
+- [Russian guide (PDF)](pdf/NANO-03.3_Timer0_Laboratory_Guide_RU.pdf)
+- [English guide (PDF)](pdf/NANO-03.3_Timer0_Laboratory_Guide_EN.pdf)
 
 Both guides describe simulator Git blob SHA `2008930dd8567433573b139e421381b38f5d8808`. Hardware validation remains pending.
