@@ -35,6 +35,14 @@
 - [Blink на C](examples/Blink_C/main.c)
 - [Дополнительные утилиты](tools/README.md)
 
+## Видеокурс NANO — экспериментальная микроархитектура ATmega328PB
+
+Самостоятельный образовательный и исследовательский цикл KONTAKTS. [Программа курса NANO](docs/NANO-COURSE.md).
+
+- NANO-01 — [GPIO и машинные команды AVR](labs/NANO-01-GPIO/README.md) · [результаты](labs/NANO-01-GPIO/RESULTS.md).
+- NANO-02 — [CLKPR и системное тактирование ATmega328PB — от Arduino IDE до CLI, API и MCP](https://youtu.be/275291BBSDU) · [пошаговые методические указания](labs/NANO-02-Clock/PRACTICAL-GUIDE.md) · [лабораторная работа и результаты](labs/NANO-02-Clock/README.md).
+
+
 ## Видеокурс AVR
 
 [Плейлист AVR на YouTube](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje) · [вводный обзор Arduino Nano на ATmega328PB](https://www.youtube.com/watch?v=5P_xeyfU9lI) (2:16).
