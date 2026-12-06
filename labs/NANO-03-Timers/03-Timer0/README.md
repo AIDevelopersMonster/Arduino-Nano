@@ -35,3 +35,10 @@
 [Part I: Hardware architecture and simulator fidelity](01-THEORY-EN.md) · [Part II: Step-by-step exercises A–H](02-PRACTICE-EN.md)
 
 Download and open [index.html](index.html) locally. The simulator interface remains in Russian; the English guide includes the relevant original control labels. Total planned duration: up to 60 minutes. Hardware validation is pending.
+
+## PDF laboratory guides / PDF guides (RU / EN)
+
+- [Russian guide (PDF)](NANO-03.3_Timer0_Laboratory_Guide_RU.pdf)
+- [English guide (PDF)](NANO-03.3_Timer0_Laboratory_Guide_EN.pdf)
+
+Both guides describe simulator Git blob SHA `2008930dd8567433573b139e421381b38f5d8808`. Hardware validation remains pending.
