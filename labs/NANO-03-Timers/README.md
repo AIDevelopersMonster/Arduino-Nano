@@ -7,7 +7,7 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 ## Части цикла
 - [03.1 — Пять таймеров](01-Five-Timers/README.md): HARDWARE PASS для v1.1.
 - [03.2 — Автономность CPU](02-CPU-Autonomy/README.md): HARDWARE PASS.
-- 03.3 Timer0; 03.4 Timer1; 03.5 Timer2; 03.6 Timer3/4 — план, не выполнено. Каждая часть не более часа. IRQ и PWM отдельно в NANO-04/05.
+- [03.3 Timer0](03-Timer0/README.md) — HTML-модель опубликована, аппаратный опыт предстоит. 03.4 Timer1; 03.5 Timer2; 03.6 Timer3/4 — план. Каждая часть не более часа. IRQ и PWM отдельно в NANO-04/05.
 - [Анализ CSV](analyze.py), [протокол измерений](measurements.md).
 
 ## Стенд
