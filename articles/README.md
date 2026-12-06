@@ -10,4 +10,6 @@
 
 | ATmega328PB — Architecture, memory and peripherals | [RU/EN (Zenodo)](https://doi.org/10.5281/zenodo.24746544) | [RU/EN (Zenodo)](https://doi.org/10.5281/zenodo.24746544) | [DOI](https://doi.org/10.5281/zenodo.24746544) · [Видео / Video](https://youtu.be/02j07lSs8nQ) |
 
+| NANO-02 — CLKPR and system clock (ATmega328PB) | — | — | [DOI / Zenodo](https://doi.org/10.5281/zenodo.24885549) · [NotebookLM (презентационные материалы / presentation materials)](https://notebook.google.com/notebook/a5a4c17c-6777-4afd-9923-076e85ec39f4) · [Lab](../labs/NANO-02-Clock/README.md) |
+
 [AVR-08 practical supplement](../labs/AVR-08-MPLAB/README.md).
