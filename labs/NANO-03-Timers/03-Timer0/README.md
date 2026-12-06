@@ -1,6 +1,6 @@
 # NANO-03.3 — Timer/Counter0
 
-**Статус:** учебная HTML-модель опубликована; аппаратный эксперимент ещё не выполнен.
+**Статус:** учебная HTML-модель опубликована; **HARDWARE PASS** для 15 фаз v1.0 ([результаты](hardware/RESULTS.md)).
 
 [Интерактивная демонстрация (index.html)](index.html) · [Общий цикл](../README.md)
 
@@ -21,8 +21,8 @@
 
 Модель функциональная, не cycle-accurate; PWM и IRQ изучаются отдельно. Не считать модель аппаратным подтверждением. Браузерная проверка ещё не выполнена.
 
-## Аппаратная часть (план)
-До 55 минут. Одна прошивка, один захват. Сначала сборка и ISP, затем подключение анализатора. Timer4 — опорный сигнал. CH1 переносится с D9 на D5. Внешний T0 требует отдельной безопасной схемы, не подключать два активных выхода. [Методика аппаратной проверки и схемы подключения](hardware/README.md) · [Исходник C v1.0 (кандидат)](hardware/NANO-03.3H_Timer0_v1.0.c). Сборка и аппаратные результаты ещё не подтверждены.
+## Аппаратная часть
+До 55 минут. Одна прошивка, один захват. Сначала сборка и ISP, затем подключение анализатора. Timer4 — опорный сигнал. CH1 переносится с D9 на D5. Внешний T0 требует отдельной безопасной схемы, не подключать два активных выхода. [Методика аппаратной проверки и схемы подключения](hardware/README.md) · [Исходник C v1.0 (кандидат)](hardware/NANO-03.3H_Timer0_v1.0.c). Сборка и все 15 фаз проверены: [протокол измерений](hardware/RESULTS.md).
 
 ## Методические указания
 - [Часть I. Аппаратная архитектура, имитатор и ограничения](01-THEORY.md)
@@ -34,11 +34,11 @@
 
 [Part I: Hardware architecture and simulator fidelity](01-THEORY-EN.md) · [Part II: Step-by-step exercises A–H](02-PRACTICE-EN.md)
 
-Download and open [index.html](index.html) locally. The simulator interface remains in Russian; the English guide includes the relevant original control labels. Total planned duration: up to 60 minutes. Hardware validation is pending.
+Download and open [index.html](index.html) locally. The simulator interface remains in Russian; the English guide includes the relevant original control labels. Total planned duration: up to 60 minutes. Hardware validation of the 15 tested v1.0 phases is complete; see [results](hardware/RESULTS.md).
 
 ## PDF laboratory guides / PDF guides (RU / EN)
 
 - [Russian guide (PDF)](pdf/NANO-03.3_Timer0_Laboratory_Guide_RU.pdf)
 - [English guide (PDF)](pdf/NANO-03.3_Timer0_Laboratory_Guide_EN.pdf)
 
-Both guides describe simulator Git blob SHA `2008930dd8567433573b139e421381b38f5d8808`. Hardware validation remains pending.
+Both guides describe simulator Git blob SHA `2008930dd8567433573b139e421381b38f5d8808`. Hardware validation of the tested configurations is documented in [RESULTS.md](hardware/RESULTS.md). The PDFs retain their original publication status and limitations.
