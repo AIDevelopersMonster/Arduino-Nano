@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
+<title id="title">NANO-03.3H — подключение USBasp по ISP</title>
+<desc id="desc">Функциональное соединение MISO MOSI SCK RESET VCC GND. Не схема расположения контактов.</desc>
+<rect width="1000" height="500" fill="#f3f7fa"/>
+<g font-family="Arial, sans-serif" fill="#17344b">
+<text x="40" y="46" font-size="26" font-weight="bold">NANO-03.3H · Шаг 1 — программирование</text>
+<text x="40" y="76" font-size="16">Функциональная схема. Сверить маркировку разъёмов и ключ на конкретной плате.</text>
+<rect x="40" y="105" width="270" height="288" rx="12" fill="#dbeaf3" stroke="#68849b" stroke-width="2"/>
+<rect x="690" y="105" width="270" height="288" rx="12" fill="#dcefe9" stroke="#68849b" stroke-width="2"/>
+<text x="175" y="139" font-size="23" text-anchor="middle" font-weight="bold">USBasp</text>
+<text x="825" y="139" font-size="23" text-anchor="middle" font-weight="bold">Nano ATmega328PB</text>
+<text x="825" y="161" font-size="14" text-anchor="middle">ICSP</text>
+<text x="290" y="184" text-anchor="end" font-size="18">MOSI</text><text x="710" y="184" font-size="18">MOSI</text><line x1="310" y1="178" x2="690" y2="178" stroke="#337da6" stroke-width="3"/><circle cx="310" cy="178" r="5" fill="#17344b"/><circle cx="690" cy="178" r="5" fill="#17344b"/><text x="290" y="219" text-anchor="end" font-size="18">MISO</text><text x="710" y="219" font-size="18">MISO</text><line x1="310" y1="213" x2="690" y2="213" stroke="#337da6" stroke-width="3"/><circle cx="310" cy="213" r="5" fill="#17344b"/><circle cx="690" cy="213" r="5" fill="#17344b"/><text x="290" y="254" text-anchor="end" font-size="18">SCK</text><text x="710" y="254" font-size="18">SCK</text><line x1="310" y1="248" x2="690" y2="248" stroke="#337da6" stroke-width="3"/><circle cx="310" cy="248" r="5" fill="#17344b"/><circle cx="690" cy="248" r="5" fill="#17344b"/><text x="290" y="289" text-anchor="end" font-size="18">RESET</text><text x="710" y="289" font-size="18">RESET</text><line x1="310" y1="283" x2="690" y2="283" stroke="#337da6" stroke-width="3"/><circle cx="310" cy="283" r="5" fill="#17344b"/><circle cx="690" cy="283" r="5" fill="#17344b"/><text x="290" y="324" text-anchor="end" font-size="18">VCC*</text><text x="710" y="324" font-size="18">VCC*</text><line x1="310" y1="318" x2="690" y2="318" stroke="#c64c39" stroke-width="3"/><circle cx="310" cy="318" r="5" fill="#17344b"/><circle cx="690" cy="318" r="5" fill="#17344b"/><text x="290" y="359" text-anchor="end" font-size="18">GND</text><text x="710" y="359" font-size="18">GND</text><line x1="310" y1="353" x2="690" y2="353" stroke="#4a5662" stroke-width="3"/><circle cx="310" cy="353" r="5" fill="#17344b"/><circle cx="690" cy="353" r="5" fill="#17344b"/>
+<text x="40" y="425" font-size="16" font-weight="bold">* Только один источник питания; уровни сигналов должны быть совместимы.</text>
+<text x="40" y="450" font-size="16">USB Nano, анализатор и R1/R2 отключены. GND общий.</text>
+<text x="40" y="475" font-size="15">После записи и verify отключить питание и USBasp перед переходом к измерениям.</text>
+</g></svg>
