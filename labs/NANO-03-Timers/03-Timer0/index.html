@@ -3,6 +3,29 @@
 <style>
 :root{color-scheme:dark;--bg:#0e1726;--panel:#172437;--line:#34465e;--txt:#e8f0fa;--blue:#69baff;--green:#57dfab;--amber:#ffca78}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:clamp(25px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0}p{margin:8px 0 16px}.sub{color:#a7bad1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}section{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);margin:16px 0} .grid section{margin:0}label{display:block;margin:10px 0 4px}select,input,button{font:inherit;color:inherit;background:#0e1726;border:1px solid #536984;border-radius:6px;padding:8px}input[type=range]{width:100%;padding:0}input[type=checkbox]{accent-color:#69baff}button{cursor:pointer;margin:4px}button:hover{border-color:var(--blue)}.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0 12px}.bit{border:1px solid var(--line);padding:4px 1px;text-align:center;border-radius:5px;font:11px/1.3 monospace}.bit b{display:block;font-size:19px;color:var(--blue)}.bit.on{background:#23496a}.bit.off{color:#a7bad1}.num{font:600 25px monospace;color:var(--green)}code,pre{font:13px/1.5 monospace}pre{white-space:pre-wrap;background:#0e1726;padding:14px;border-radius:6px;overflow:auto}svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left}a{color:var(--blue)}.warn{color:var(--amber)}.status{display:flex;flex-wrap:wrap;gap:14px}.status div{flex:1;min-width:100px}.small{font-size:13px;color:#a7bad1}
+
+/* Wide desktop laboratory dashboard */
+main{max-width:none;width:100%;padding:16px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+main>.sub,main>h1,main>p,main>.grid{grid-column:1/-1;margin:0}
+main>h1{font-size:30px}
+main>.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+main>section{margin:0;min-width:0;padding:14px}
+main>section:nth-of-type(1){grid-column:1;grid-row:5}
+main>section:nth-of-type(3){grid-column:2;grid-row:5}
+main>section:nth-of-type(2){grid-column:1;grid-row:6}
+main>section:nth-of-type(4){grid-column:2;grid-row:6}
+.grid section{padding:12px;min-width:0}
+#outputControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#outputControls h3{margin:2px 0;font-size:15px}
+#outputControls .portGroup{min-width:0;border:1px solid var(--line);border-radius:6px;padding:8px}
+label{margin:5px 0 2px}
+select,input,button{padding:5px;font-size:14px}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:5px 0 8px}.small{font-size:12px}
+.status{gap:8px}.num{font-size:21px}
+main>section:nth-of-type(2)>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1100px){main{grid-template-columns:1fr;padding:12px}main>section:nth-of-type(n){grid-column:1;grid-row:auto}main>.grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+@media(max-width:520px){main>section:nth-of-type(2)>.grid,#outputControls{grid-template-columns:1fr}.bit{font-size:9px}}
 </style></head><body><main>
 <div class="sub">KONTAKTS · ATmega328PB · NANO-03.3</div><h1>Timer/Counter0 — от регистра к контакту</h1><p>Интерактивная учебная модель Normal и CTC. Один 8-битный счётчик, два компаратора, фиксированные выводы OC0A / D6 и OC0B / D5. Внешний вход T0 — D4.</p>
 <div class="grid"><section><h2>1. Тактирование и счётчик</h2><label for="cs">CS02:0 — источник</label><select id="cs"><option value="0">000 — остановка</option><option value="1">001 — clkI/O / 1</option><option value="2">010 — clkI/O / 8</option><option value="3" selected>011 — clkI/O / 64</option><option value="4">100 — clkI/O / 256</option><option value="5">101 — clkI/O / 1024</option><option value="6">110 — T0, спад</option><option value="7">111 — T0, фронт</option></select><label for="mode">WGM02:0</label><select id="mode"><option value="0">000 — Normal, TOP=255</option><option value="2" selected>010 — CTC, TOP=OCR0A</option></select><label for="ocrA">OCR0A = <b id="va">249</b></label><input id="ocrA" type="range" min="0" max="255" value="249"><label for="ocrB">OCR0B = <b id="vb">124</b></label><input id="ocrB" type="range" min="0" max="255" value="124"><label><input type="checkbox" id="pr"> PRR0.PRTIM0 — отключить тактирование</label><p class="small">clkI/O = 16 МГц. Скорость анимации условная.</p></section>
@@ -26,7 +49,7 @@ const hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
 const fmt=v=>Number.isFinite(v)?v.toLocaleString("ru-RU",{maximumFractionDigits:3}):"—";
 let count=0,oc=[0,0],flags=0,events=[0,0],history=[],running=false,clearPending=false;
 const names=["A","B"];
-$("outputControls").innerHTML=names.map((s,i)=>'<h3>OC0'+s+' / D'+(6-i)+'</h3><label for="com'+s+'">COM0'+s+'1:0</label><select id="com'+s+'"><option value="0">00 — GPIO</option><option value="1" selected>01 — Toggle</option><option value="2">10 — Clear</option><option value="3">11 — Set</option></select><label><input id="dd'+s+'" type="checkbox" checked> DDRD'+(6-i)+' = 1 (выход)</label><label><input id="port'+s+'" type="checkbox"> PORTD'+(6-i)+' = 1</label>').join("");
+$("outputControls").innerHTML=names.map((s,i)=>'<div class="portGroup"><h3>OC0'+s+' / D'+(6-i)+'</h3><label for="com'+s+'">COM0'+s+'1:0</label><select id="com'+s+'"><option value="0">00 — GPIO</option><option value="1" selected>01 — Toggle</option><option value="2">10 — Clear</option><option value="3">11 — Set</option></select><label><input id="dd'+s+'" type="checkbox" checked> DDRD'+(6-i)+' = 1 (выход)</label><label><input id="port'+s+'" type="checkbox"> PORTD'+(6-i)+' = 1</label></div>').join("");
 function pin(i){let s=names[i];return !ck("dd"+s)?(ck("port"+s)?"P":"X"):n("com"+s)===0?+ck("port"+s):oc[i]}
 function snap(){history.push([count,pin(0),pin(1)]);if(history.length>256)history.shift()}
 function tick(external=false){let cs=n("cs");if(ck("pr")||cs===0||(external?(cs<6||ck("t0out")):cs>=6)){snap();return}
