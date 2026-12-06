@@ -93,3 +93,10 @@
 - [AVR-11A: Urboot + InfoBlink — электронный паспорт](https://youtu.be/GYJGBoo96Qk).
 - [AVR-11B: локальные веб-программаторы и запуск Windows](labs/AVR-11-Factory/AVR-11B-README.md) · [Видео](https://www.youtube.com/watch?v=F8H0DrCYYZw).
 - [Протокол испытаний AVR-11B](labs/AVR-11-Factory/AVR-11B-RESULTS.md).
+
+
+### NANO-03 — аппаратные таймеры ATmega328PB
+
+- [Лабораторный цикл](labs/NANO-03-Timers/README.md)
+- [Видео NANO-03.1–03.2](https://youtu.be/20PJWRaTMWM)
+- 03.1 и 03.2: HARDWARE PASS; 03.3–03.6: план (Timer0, Timer1, Timer2, Timer3/4). Каждая часть до 60 минут.
