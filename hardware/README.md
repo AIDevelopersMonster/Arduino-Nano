@@ -45,3 +45,7 @@ Get-PnpDevice -PresentOnly -Class Ports
 Если порта нет, проверить кабель, USB-порт и драйвер реального USB-UART. Если порт есть, но загрузка не удаётся, проверить выбранную плату, тип загрузчика, скорость, RESET и отсутствие программы, занявшей COM. При необходимости определить MCU через [USBasp](../docs/USBasp.md).
 
 Документация: [Arduino Nano](https://docs.arduino.cc/hardware/nano/), [ATmega328P](https://www.microchip.com/en-us/product/ATmega328P), [ATmega328PB](https://www.microchip.com/en-us/product/ATmega328PB), [MiniCore](https://github.com/MCUdude/MiniCore).
+
+## Проверенные экземпляры плат
+
+- [Nano ATmega328PB + CH340C — фотографии, схемы и измерения цепей UART](Nano-ATmega328PB-CH340C/img/README.md).
