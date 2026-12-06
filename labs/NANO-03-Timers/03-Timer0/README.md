@@ -29,3 +29,9 @@
 - [Часть II. Пошаговый практикум A–H](02-PRACTICE.md)
 
 Общая продолжительность до 60 минут. Результаты тестов заполняются учащимся.
+
+## English — laboratory guide
+
+[Part I: Hardware architecture and simulator fidelity](01-THEORY-EN.md) · [Part II: Step-by-step exercises A–H](02-PRACTICE-EN.md)
+
+Download and open [index.html](index.html) locally. The simulator interface remains in Russian; the English guide includes the relevant original control labels. Total planned duration: up to 60 minutes. Hardware validation is pending.
