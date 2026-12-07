@@ -44,6 +44,7 @@ def preset_commands(timer, hz):
          f"W {a+(10 if wide else 4)} {p['top']//2}",
          f"C {0x35+n} {0x27 if wide else 7}",
          f"W {a} {com_toggle|(0 if wide else 2)}",
+         *([ "M 43 4 4" ] if n>=3 else []),
          f"M {pin_addr} {pin_mask} {pin_mask}",
          f"W {a+1} {p['cs']|(8 if wide else 0)}","L"]
     return p,cmd

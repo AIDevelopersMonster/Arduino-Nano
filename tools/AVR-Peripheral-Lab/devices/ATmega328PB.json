@@ -120,7 +120,7 @@
     {
       "id": 3,
       "width": 16,
-      "description": "16-битный Timer3: собственные TCNT3, OCR3A/B, ICR3, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T3 на PE3, ICP3 на PE2. OC3A делит D0 с UART0 RX; OC3B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4.",
+      "description": "16-битный Timer3: собственные TCNT3, OCR3A/B, ICR3, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T3 на PE3, ICP3 на PE2. OC3A делит D0 с UART0 RX; OC3B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4. Для независимой генерации OC3B требуется PORTD2=1 и DDRD2=1 (не только COM).",
       "pins": [
         "PD0/D0 (UART protected)",
         "PD2/D2",
@@ -142,7 +142,7 @@
     {
       "id": 4,
       "width": 16,
-      "description": "16-битный Timer4: собственные TCNT4, OCR4A/B, ICR4, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T4 на PE1, ICP4 на PE0. OC4A делит D1 с UART0 TX; OC4B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4.",
+      "description": "16-битный Timer4: собственные TCNT4, OCR4A/B, ICR4, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T4 на PE1, ICP4 на PE0. OC4A делит D1 с UART0 TX; OC4B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4. Для независимой генерации OC4B требуется PORTD2=1 и DDRD2=1 (не только COM).",
       "pins": [
         "PD1/D1 (UART protected)",
         "PD2/D2",

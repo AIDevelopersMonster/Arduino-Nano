@@ -50,3 +50,7 @@ G7: MCP/CLI с тем же эксклюзивным владельцем рес�
 - [Output Compare Modulator](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-4A539ADC-8217-432A-8269-CC4E339354C5.html)
 - [Saleae Automation API](https://docs.saleae.com/automation/guides/getting-started), [Manager](https://docs.saleae.com/automation/api/automation/Manager).
 - [NANO-03](../../../labs/NANO-03-Timers/README.md).
+
+## PD2: отдельный режим OC3B/OC4B
+
+Microchip [TCCR3A](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-B894C5E0-817A-468F-BC71-EBFAFBF82BB4.html): для отдельного OC3B или OC4B необходимо установить PORTD2=1 в дополнение к DDRD2=1. STOP сбрасывает PORTD2; каждый пресет Timer3/4 должен повторно установить его перед DDRD2 и L. Команда AVRPL/1: M 0x2B 0x04 0x04. Изменение только host preset; прошивка v0.1.1 уже поддерживает запись. Аппаратное подтверждение после исправления и запуск нового теста предстоят.

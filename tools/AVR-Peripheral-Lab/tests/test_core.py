@@ -13,6 +13,15 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(cmd[:2],["STOP","H 3"])
             self.assertEqual(cmd[-1],"L")
             self.assertEqual(p["output"],"B" if t>=3 else "A")
+    def test_shared_output_port_gate(self):
+        for timer in range(5):
+            _, commands=preset_commands(timer,1000)
+            if timer>=3:
+                self.assertIn("M 43 4 4",commands)
+                self.assertLess(commands.index("M 43 4 4"),commands.index("M 42 4 4"))
+                self.assertLess(commands.index("M 42 4 4"),commands.index("L"))
+            else:
+                self.assertNotIn("M 43 4 4",commands)
     def test_bad_frequency(self):
         for hz in (0, float("nan"), 100000, "1000"):
             with self.assertRaises(ValueError):choose_ctc(0,hz)
