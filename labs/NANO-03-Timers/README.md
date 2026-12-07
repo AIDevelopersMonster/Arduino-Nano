@@ -8,14 +8,29 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 - [03.1 — Пять таймеров](01-Five-Timers/README.md): HARDWARE PASS для v1.1.
 - [03.2 — Автономность CPU](02-CPU-Autonomy/README.md): HARDWARE PASS.
 - [03.3 Timer0](03-Timer0/README.md) — HTML-модель опубликована; **HARDWARE PASS** для 15 фаз v1.0 ([результаты](03-Timer0/hardware/RESULTS.md)). 
-- [03.4 — Timer1](04-Timer1/README.md) — имитатор и методички RU/EN опубликованы; 13/13 проверок ядра PASS; предыдущая аппаратная сессия PARTIAL ([архив](04-Timer1/hardware/PREVIOUS-SESSION.md)); единая прошивка v1.0 CANDIDATE, 13 фаз ([методика](04-Timer1/hardware/README.md)), ещё не испытана. 03.5 Timer2; 03.6 Timer3/4 — план. Каждая часть не более часа. IRQ и PWM отдельно в NANO-04/05.
+- [03.4 — Timer1](04-Timer1/README.md) — имитатор и методички RU/EN опубликованы; 13/13 проверок ядра PASS; предыдущая аппаратная сессия PARTIAL ([архив](04-Timer1/hardware/PREVIOUS-SESSION.md)); единая прошивка v1.0 CANDIDATE, 13 фаз ([методика](04-Timer1/hardware/README.md)), ещё не испытана.
+- 03.5 — Timer2: [HTML-имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-03-Timers/05-Timer2/index.html), [практика RU](05-Timer2/02-PRACTICE.md), [EN](05-Timer2/02-PRACTICE-EN.md), [пособие PDF](05-Timer2/NANO-03.5H_Timer2_C_ASM_RU.pdf), [прежняя аппаратная методика](05-Timer2/hardware/README.md). На универсальном стенде CTC 1 кГц визуально подтверждён.
+- [03.6 — Timer3](06-Timer3/README.md): самостоятельное пособие RU; CTC 1 кГц — VISUAL PASS.
+- [03.7 — Timer4](07-Timer4/README.md): самостоятельное пособие RU; CTC 1 кГц — VISUAL PASS.
+
+Каждая часть не более часа. Совместные режимы — отдельный этап. IRQ и PWM отдельно в NANO-04/05.
 - [Анализ CSV](analyze.py), [протокол измерений](measurements.md).
 
-## Стенд
+## Универсальный аппаратный стенд — с 07.12.2026
+
+**[KONTAKTS AVR Peripheral Lab](../../tools/AVR-Peripheral-Lab/README.md)**: одна резидентная прошивка Monitor v0.1.1 + Urboot, локальный GUI и управление всеми пятью таймерами через UART0. Первичная визуальная проверка CTC 1000 Гц выполнена для каждого таймера. Повторная прошивка для изменения регистров не требуется.
+
+- [Статус, новая разводка, результаты и задачи на продолжение](AVR-PERIPHERAL-LAB-STATUS.md).
+- [Протокол сборки и UART deployment](../../tools/AVR-Peripheral-Lab/docs/BUILD-2026-12-07.md).
+- [Протокол команд AVRPL/1](../../tools/AVR-Peripheral-Lab/docs/PROTOCOL.md).
+
+**Не смешивать разводки.** Следующие два раздела относятся к прежним автономным прошивкам и сохранены для воспроизведения исторических опытов; для нового стенда применять разводку и инструкции из AVR-PERIPHERAL-LAB-STATUS.md. Не стирать Urboot и не подключать USBasp ради настройки таймеров через Monitor.
+
+## Прежний стенд (архив отдельных прошивок)
 Nano ATmega328PB 16 MHz, USBasp, AVRDUDE 8.3, AVR GNU Toolchain 4.0.0 (GCC 15.1.0), VS Code, PowerShell 7, Logic 2 (2 MS/s).
 Базовая разводка для 03.1–03.2 (для Timer0/Timer1 использовать индивидуальную методику): CH0 D6 OC0A; CH1 D9 OC1A; CH2 D11 OC2A; CH3 D2 OC3B; CH4 D1 OC4A; CH5 D8 CPU; CH6 D7 marker; CH7 D4 mode; common GND.
 
-## Сборка и проведение
+## Сборка и проведение прежних опытов (не для Monitor)
 В терминале VS Code, в каталоге выбранной части:
 ```powershell
 $bin = "$env:USERPROFILE\Tools\AVR-GCC\4.0.0\avr8-gnu-toolchain-win32_x86_64\bin"
