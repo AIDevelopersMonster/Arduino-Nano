@@ -7,3 +7,7 @@ AVRDUDE, AVRDUDESS, Zadig и компиляторы устанавливаютс
 ## Проверка машинного кода — AVR-08
 
 [Compare-Text.ps1](../labs/AVR-08-MPLAB/Compare-Text.ps1) извлекает секции `.text` двух готовых ELF и проверяет размер, SHA-256 и непосредственное совпадение байтов. [Инструкция и пример Blink](../labs/AVR-08-MPLAB/README.md). Ручная проверка SHA-256 подтверждена; отдельный запуск нового скрипта под Windows не подтверждён. Скрипт не программирует MCU.
+
+## Универсальная лаборатория периферии AVR
+
+[AVR Peripheral Lab](AVR-Peripheral-Lab/README.md) — v0.1 CANDIDATE: firmware monitor, локальный GUI и Logic 2 Automation, без повторных прошивок для каждого опыта. Сборка и физическая приёмка предстоят.

@@ -1,0 +1,3 @@
+pyserial>=3.5,<4
+# Use the already verified Logic 2 automation installation where possible.
+logic2-automation>=1.0,<2

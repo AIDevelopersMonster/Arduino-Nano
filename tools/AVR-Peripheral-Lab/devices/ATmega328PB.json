@@ -1,0 +1,1031 @@
+{
+  "schema": 1,
+  "device": "ATmega328PB",
+  "clock_hz": 16000000,
+  "protocol": "AVRPL/1",
+  "monitor_baud": 38400,
+  "marker": {
+    "pin": "D7",
+    "channel": 7
+  },
+  "channels": [
+    {
+      "ch": 0,
+      "pin": "D6",
+      "signal": "OC0A"
+    },
+    {
+      "ch": 1,
+      "pin": "D5",
+      "signal": "OC0B / T1"
+    },
+    {
+      "ch": 2,
+      "pin": "D9",
+      "signal": "OC1A"
+    },
+    {
+      "ch": 3,
+      "pin": "D10",
+      "signal": "OC1B"
+    },
+    {
+      "ch": 4,
+      "pin": "D11",
+      "signal": "OC2A"
+    },
+    {
+      "ch": 5,
+      "pin": "D3",
+      "signal": "OC2B"
+    },
+    {
+      "ch": 6,
+      "pin": "D2",
+      "signal": "OC3B / OC4B / OCM"
+    },
+    {
+      "ch": 7,
+      "pin": "D7",
+      "signal": "MARK"
+    }
+  ],
+  "timers": [
+    {
+      "id": 0,
+      "width": 8,
+      "description": "8-битный синхронный таймер. TCNT0 сравнивается с OCR0A и OCR0B; в Normal верхняя граница 255, в CTC OCR0A. T0 на PD4 может подавать внешний такт. Общий предделитель Timer0/1/3/4. OC0B делит PD5 с T1.",
+      "pins": [
+        "PD6/D6",
+        "PD5/D5",
+        "—",
+        "PD4/D4"
+      ],
+      "divisors": [
+        0,
+        1,
+        8,
+        64,
+        256,
+        1024,
+        null,
+        null
+      ],
+      "output_channel": 0
+    },
+    {
+      "id": 1,
+      "width": 16,
+      "description": "16-битный синхронный таймер. TCNT1, два компаратора, ICR1 для фиксации момента события или TOP. TEMP обеспечивает согласованный доступ к двум байтам. T1 на PD5, ICP1 на PB0. CTC 4 (OCR1A) и 12 (ICR1).",
+      "pins": [
+        "PB1/D9",
+        "PB2/D10",
+        "PB0/D8",
+        "PD5/D5"
+      ],
+      "divisors": [
+        0,
+        1,
+        8,
+        64,
+        256,
+        1024,
+        null,
+        null
+      ],
+      "output_channel": 2
+    },
+    {
+      "id": 2,
+      "width": 8,
+      "description": "8-битный таймер с независимым предделителем, /32 и /128, ASSR и асинхронным источником. Normal и CTC, два компаратора. AS2/EXCLK защищены на этой плате; отдельный TOSC нельзя включать при занятом системным кварцем выводе. PSRASY независим от PSRSYNC.",
+      "pins": [
+        "PB3/D11",
+        "PD3/D3",
+        "—",
+        "TOSC"
+      ],
+      "divisors": [
+        0,
+        1,
+        8,
+        32,
+        64,
+        128,
+        256,
+        1024
+      ],
+      "output_channel": 4
+    },
+    {
+      "id": 3,
+      "width": 16,
+      "description": "16-битный Timer3: собственные TCNT3, OCR3A/B, ICR3, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T3 на PE3, ICP3 на PE2. OC3A делит D0 с UART0 RX; OC3B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4.",
+      "pins": [
+        "PD0/D0 (UART protected)",
+        "PD2/D2",
+        "PE2/ADC6 (board TBD)",
+        "PE3/ADC7 (board TBD)"
+      ],
+      "divisors": [
+        0,
+        1,
+        8,
+        64,
+        256,
+        1024,
+        null,
+        null
+      ],
+      "output_channel": 6
+    },
+    {
+      "id": 4,
+      "width": 16,
+      "description": "16-битный Timer4: собственные TCNT4, OCR4A/B, ICR4, TEMP и логика Input Capture. Normal и CTC 4/12; внешний T4 на PE1, ICP4 на PE0. OC4A делит D1 с UART0 TX; OC4B выходит на PD2 и участвует в OCM. Общий предделитель Timer0/1/3/4.",
+      "pins": [
+        "PD1/D1 (UART protected)",
+        "PD2/D2",
+        "PE0 (board TBD)",
+        "PE1 (board TBD)"
+      ],
+      "divisors": [
+        0,
+        1,
+        8,
+        64,
+        256,
+        1024,
+        null,
+        null
+      ],
+      "output_channel": 6
+    }
+  ],
+  "registers": [
+    {
+      "name": "TCCR0A",
+      "address": 68,
+      "width": 8,
+      "kind": "rw",
+      "mask": 243,
+      "fields": [
+        "COM0A1",
+        "COM0A0",
+        "COM0B1",
+        "COM0B0",
+        "—",
+        "—",
+        "WGM01",
+        "WGM00"
+      ],
+      "description": "Timer/Counter Control Register A — COM и WGM.",
+      "timer": 0
+    },
+    {
+      "name": "TCCR0B",
+      "address": 69,
+      "width": 8,
+      "kind": "rw",
+      "mask": 15,
+      "fields": [
+        "FOC0A",
+        "FOC0B",
+        "—",
+        "—",
+        "WGM02",
+        "CS02",
+        "CS01",
+        "CS00"
+      ],
+      "description": "Timer/Counter Control Register B — CS, WGM, FOC через отдельную команду.",
+      "timer": 0
+    },
+    {
+      "name": "TCNT0",
+      "address": 70,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Timer/Counter Register — текущее значение счётчика.",
+      "timer": 0
+    },
+    {
+      "name": "OCR0A",
+      "address": 71,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Output Compare Register A — порог A / TOP в CTC.",
+      "timer": 0
+    },
+    {
+      "name": "OCR0B",
+      "address": 72,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Output Compare Register B — порог B.",
+      "timer": 0
+    },
+    {
+      "name": "TIFR0",
+      "address": 53,
+      "width": 8,
+      "kind": "w1c",
+      "mask": 7,
+      "fields": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "OCF0B",
+        "OCF0A",
+        "TOV0"
+      ],
+      "description": "Timer/Counter Interrupt Flag Register — только W1C.",
+      "timer": 0
+    },
+    {
+      "name": "TIMSK0",
+      "address": 110,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "OCIE0B",
+        "OCIE0A",
+        "TOIE0"
+      ],
+      "description": "Timer/Counter Interrupt Mask Register — в v0.1 только чтение.",
+      "timer": 0
+    },
+    {
+      "name": "TCCR1A",
+      "address": 128,
+      "width": 8,
+      "kind": "rw",
+      "mask": 243,
+      "fields": [
+        "COM1A1",
+        "COM1A0",
+        "COM1B1",
+        "COM1B0",
+        "—",
+        "—",
+        "WGM11",
+        "WGM10"
+      ],
+      "description": "Timer/Counter Control Register A — COM и WGM.",
+      "timer": 1
+    },
+    {
+      "name": "TCCR1B",
+      "address": 129,
+      "width": 8,
+      "kind": "rw",
+      "mask": 223,
+      "fields": [
+        "ICNC1",
+        "ICES1",
+        "—",
+        "WGM13",
+        "WGM12",
+        "CS12",
+        "CS11",
+        "CS10"
+      ],
+      "description": "Timer/Counter Control Register B — CS, WGM, вход захвата.",
+      "timer": 1
+    },
+    {
+      "name": "TCCR1C",
+      "address": 130,
+      "width": 8,
+      "kind": "strobe",
+      "mask": 192,
+      "fields": [
+        "FOC1A",
+        "FOC1B",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—"
+      ],
+      "description": "Timer/Counter Control Register C — строб сравнения, читается как ноль.",
+      "timer": 1
+    },
+    {
+      "name": "TCNT1",
+      "address": 132,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Timer/Counter Register — текущее значение счётчика.",
+      "timer": 1
+    },
+    {
+      "name": "ICR1",
+      "address": 134,
+      "width": 16,
+      "kind": "icr",
+      "mask": 65535,
+      "fields": [],
+      "description": "Input Capture Register — снимок события; запись разрешена только при CTC 12 и CS=0.",
+      "timer": 1
+    },
+    {
+      "name": "OCR1A",
+      "address": 136,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register A — порог A / TOP в CTC.",
+      "timer": 1
+    },
+    {
+      "name": "OCR1B",
+      "address": 138,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register B — порог B.",
+      "timer": 1
+    },
+    {
+      "name": "TIFR1",
+      "address": 54,
+      "width": 8,
+      "kind": "w1c",
+      "mask": 39,
+      "fields": [
+        "—",
+        "—",
+        "ICF1",
+        "—",
+        "—",
+        "OCF1B",
+        "OCF1A",
+        "TOV1"
+      ],
+      "description": "Timer/Counter Interrupt Flag Register — только W1C.",
+      "timer": 1
+    },
+    {
+      "name": "TIMSK1",
+      "address": 111,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "ICIE1",
+        "—",
+        "—",
+        "OCIE1B",
+        "OCIE1A",
+        "TOIE1"
+      ],
+      "description": "Timer/Counter Interrupt Mask Register — в v0.1 только чтение.",
+      "timer": 1
+    },
+    {
+      "name": "TCCR2A",
+      "address": 176,
+      "width": 8,
+      "kind": "rw",
+      "mask": 243,
+      "fields": [
+        "COM2A1",
+        "COM2A0",
+        "COM2B1",
+        "COM2B0",
+        "—",
+        "—",
+        "WGM21",
+        "WGM20"
+      ],
+      "description": "Timer/Counter Control Register A — COM и WGM.",
+      "timer": 2
+    },
+    {
+      "name": "TCCR2B",
+      "address": 177,
+      "width": 8,
+      "kind": "rw",
+      "mask": 15,
+      "fields": [
+        "FOC2A",
+        "FOC2B",
+        "—",
+        "—",
+        "WGM22",
+        "CS22",
+        "CS21",
+        "CS20"
+      ],
+      "description": "Timer/Counter Control Register B — CS, WGM, FOC через отдельную команду.",
+      "timer": 2
+    },
+    {
+      "name": "TCNT2",
+      "address": 178,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Timer/Counter Register — текущее значение счётчика.",
+      "timer": 2
+    },
+    {
+      "name": "OCR2A",
+      "address": 179,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Output Compare Register A — порог A / TOP в CTC.",
+      "timer": 2
+    },
+    {
+      "name": "OCR2B",
+      "address": 180,
+      "width": 8,
+      "kind": "value",
+      "mask": 255,
+      "fields": [],
+      "description": "Output Compare Register B — порог B.",
+      "timer": 2
+    },
+    {
+      "name": "TIFR2",
+      "address": 55,
+      "width": 8,
+      "kind": "w1c",
+      "mask": 7,
+      "fields": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "OCF2B",
+        "OCF2A",
+        "TOV2"
+      ],
+      "description": "Timer/Counter Interrupt Flag Register — только W1C.",
+      "timer": 2
+    },
+    {
+      "name": "TIMSK2",
+      "address": 112,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "OCIE2B",
+        "OCIE2A",
+        "TOIE2"
+      ],
+      "description": "Timer/Counter Interrupt Mask Register — в v0.1 только чтение.",
+      "timer": 2
+    },
+    {
+      "name": "TCCR3A",
+      "address": 144,
+      "width": 8,
+      "kind": "rw",
+      "mask": 51,
+      "fields": [
+        "COM3A1",
+        "COM3A0",
+        "COM3B1",
+        "COM3B0",
+        "—",
+        "—",
+        "WGM31",
+        "WGM30"
+      ],
+      "description": "Timer/Counter Control Register A — COM и WGM.",
+      "timer": 3
+    },
+    {
+      "name": "TCCR3B",
+      "address": 145,
+      "width": 8,
+      "kind": "rw",
+      "mask": 223,
+      "fields": [
+        "ICNC3",
+        "ICES3",
+        "—",
+        "WGM33",
+        "WGM32",
+        "CS32",
+        "CS31",
+        "CS30"
+      ],
+      "description": "Timer/Counter Control Register B — CS, WGM, вход захвата.",
+      "timer": 3
+    },
+    {
+      "name": "TCCR3C",
+      "address": 146,
+      "width": 8,
+      "kind": "strobe",
+      "mask": 64,
+      "fields": [
+        "FOC3A",
+        "FOC3B",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—"
+      ],
+      "description": "Timer/Counter Control Register C — строб сравнения, читается как ноль.",
+      "timer": 3
+    },
+    {
+      "name": "TCNT3",
+      "address": 148,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Timer/Counter Register — текущее значение счётчика.",
+      "timer": 3
+    },
+    {
+      "name": "ICR3",
+      "address": 150,
+      "width": 16,
+      "kind": "icr",
+      "mask": 65535,
+      "fields": [],
+      "description": "Input Capture Register — снимок события; запись разрешена только при CTC 12 и CS=0.",
+      "timer": 3
+    },
+    {
+      "name": "OCR3A",
+      "address": 152,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register A — порог A / TOP в CTC.",
+      "timer": 3
+    },
+    {
+      "name": "OCR3B",
+      "address": 154,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register B — порог B.",
+      "timer": 3
+    },
+    {
+      "name": "TIFR3",
+      "address": 56,
+      "width": 8,
+      "kind": "w1c",
+      "mask": 39,
+      "fields": [
+        "—",
+        "—",
+        "ICF3",
+        "—",
+        "—",
+        "OCF3B",
+        "OCF3A",
+        "TOV3"
+      ],
+      "description": "Timer/Counter Interrupt Flag Register — только W1C.",
+      "timer": 3
+    },
+    {
+      "name": "TIMSK3",
+      "address": 113,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "ICIE3",
+        "—",
+        "—",
+        "OCIE3B",
+        "OCIE3A",
+        "TOIE3"
+      ],
+      "description": "Timer/Counter Interrupt Mask Register — в v0.1 только чтение.",
+      "timer": 3
+    },
+    {
+      "name": "TCCR4A",
+      "address": 160,
+      "width": 8,
+      "kind": "rw",
+      "mask": 51,
+      "fields": [
+        "COM4A1",
+        "COM4A0",
+        "COM4B1",
+        "COM4B0",
+        "—",
+        "—",
+        "WGM41",
+        "WGM40"
+      ],
+      "description": "Timer/Counter Control Register A — COM и WGM.",
+      "timer": 4
+    },
+    {
+      "name": "TCCR4B",
+      "address": 161,
+      "width": 8,
+      "kind": "rw",
+      "mask": 223,
+      "fields": [
+        "ICNC4",
+        "ICES4",
+        "—",
+        "WGM43",
+        "WGM42",
+        "CS42",
+        "CS41",
+        "CS40"
+      ],
+      "description": "Timer/Counter Control Register B — CS, WGM, вход захвата.",
+      "timer": 4
+    },
+    {
+      "name": "TCCR4C",
+      "address": 162,
+      "width": 8,
+      "kind": "strobe",
+      "mask": 64,
+      "fields": [
+        "FOC4A",
+        "FOC4B",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—"
+      ],
+      "description": "Timer/Counter Control Register C — строб сравнения, читается как ноль.",
+      "timer": 4
+    },
+    {
+      "name": "TCNT4",
+      "address": 164,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Timer/Counter Register — текущее значение счётчика.",
+      "timer": 4
+    },
+    {
+      "name": "ICR4",
+      "address": 166,
+      "width": 16,
+      "kind": "icr",
+      "mask": 65535,
+      "fields": [],
+      "description": "Input Capture Register — снимок события; запись разрешена только при CTC 12 и CS=0.",
+      "timer": 4
+    },
+    {
+      "name": "OCR4A",
+      "address": 168,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register A — порог A / TOP в CTC.",
+      "timer": 4
+    },
+    {
+      "name": "OCR4B",
+      "address": 170,
+      "width": 16,
+      "kind": "value",
+      "mask": 65535,
+      "fields": [],
+      "description": "Output Compare Register B — порог B.",
+      "timer": 4
+    },
+    {
+      "name": "TIFR4",
+      "address": 57,
+      "width": 8,
+      "kind": "w1c",
+      "mask": 39,
+      "fields": [
+        "—",
+        "—",
+        "ICF4",
+        "—",
+        "—",
+        "OCF4B",
+        "OCF4A",
+        "TOV4"
+      ],
+      "description": "Timer/Counter Interrupt Flag Register — только W1C.",
+      "timer": 4
+    },
+    {
+      "name": "TIMSK4",
+      "address": 114,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "ICIE4",
+        "—",
+        "—",
+        "OCIE4B",
+        "OCIE4A",
+        "TOIE4"
+      ],
+      "description": "Timer/Counter Interrupt Mask Register — в v0.1 только чтение.",
+      "timer": 4
+    },
+    {
+      "name": "ASSR",
+      "address": 182,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "EXCLK",
+        "AS2",
+        "TCN2UB",
+        "OCR2AUB",
+        "OCR2BUB",
+        "TCR2AUB",
+        "TCR2BUB"
+      ],
+      "description": "Asynchronous Status Register — async заблокирован.",
+      "timer": 2
+    },
+    {
+      "name": "GTCCR",
+      "address": 67,
+      "width": 8,
+      "kind": "special",
+      "mask": 0,
+      "fields": [
+        "TSM",
+        "—",
+        "—",
+        "—",
+        "—",
+        "—",
+        "PSRASY",
+        "PSRSYNC"
+      ],
+      "description": "General Timer/Counter Control Register — H/L/P.",
+      "timer": null
+    },
+    {
+      "name": "PRR0",
+      "address": 100,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "PRTWI0",
+        "PRTIM2",
+        "PRTIM0",
+        "PRUSART1",
+        "PRTIM1",
+        "PRSPI0",
+        "PRUSART0",
+        "PRADC"
+      ],
+      "description": "Power Reduction Register 0 — монитор сохраняет такт всех таймеров и UART.",
+      "timer": null
+    },
+    {
+      "name": "PRR1",
+      "address": 101,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "—",
+        "—",
+        "PRTWI1",
+        "PRPTC",
+        "PRTIM4",
+        "PRSPI1",
+        "—",
+        "PRTIM3"
+      ],
+      "description": "Power Reduction Register 1 — только чтение.",
+      "timer": null
+    },
+    {
+      "name": "PINB",
+      "address": 35,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "PINB7",
+        "PINB6",
+        "PINB5",
+        "PINB4",
+        "PINB3",
+        "PINB2",
+        "PINB1",
+        "PINB0"
+      ],
+      "description": "Чтение физических уровней.",
+      "timer": null
+    },
+    {
+      "name": "DDRB",
+      "address": 36,
+      "width": 8,
+      "kind": "rw",
+      "mask": 14,
+      "fields": [
+        "DDB7",
+        "DDB6",
+        "DDB5",
+        "DDB4",
+        "DDB3",
+        "DDB2",
+        "DDB1",
+        "DDB0"
+      ],
+      "description": "Направление GPIO. UART, маркер и неподтверждённые PE защищены.",
+      "timer": null
+    },
+    {
+      "name": "PORTB",
+      "address": 37,
+      "width": 8,
+      "kind": "rw",
+      "mask": 14,
+      "fields": [
+        "PORTB7",
+        "PORTB6",
+        "PORTB5",
+        "PORTB4",
+        "PORTB3",
+        "PORTB2",
+        "PORTB1",
+        "PORTB0"
+      ],
+      "description": "GPIO и подтяжка входа; UART и маркер защищены.",
+      "timer": null
+    },
+    {
+      "name": "PIND",
+      "address": 41,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "PIND7",
+        "PIND6",
+        "PIND5",
+        "PIND4",
+        "PIND3",
+        "PIND2",
+        "PIND1",
+        "PIND0"
+      ],
+      "description": "Чтение физических уровней.",
+      "timer": null
+    },
+    {
+      "name": "DDRD",
+      "address": 42,
+      "width": 8,
+      "kind": "rw",
+      "mask": 124,
+      "fields": [
+        "DDD7",
+        "DDD6",
+        "DDD5",
+        "DDD4",
+        "DDD3",
+        "DDD2",
+        "DDD1",
+        "DDD0"
+      ],
+      "description": "Направление GPIO. UART, маркер и неподтверждённые PE защищены.",
+      "timer": null
+    },
+    {
+      "name": "PORTD",
+      "address": 43,
+      "width": 8,
+      "kind": "rw",
+      "mask": 124,
+      "fields": [
+        "PORTD7",
+        "PORTD6",
+        "PORTD5",
+        "PORTD4",
+        "PORTD3",
+        "PORTD2",
+        "PORTD1",
+        "PORTD0"
+      ],
+      "description": "GPIO и подтяжка входа; UART и маркер защищены.",
+      "timer": null
+    },
+    {
+      "name": "PINE",
+      "address": 44,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "PINE7",
+        "PINE6",
+        "PINE5",
+        "PINE4",
+        "PINE3",
+        "PINE2",
+        "PINE1",
+        "PINE0"
+      ],
+      "description": "Чтение физических уровней.",
+      "timer": null
+    },
+    {
+      "name": "DDRE",
+      "address": 45,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "DDE7",
+        "DDE6",
+        "DDE5",
+        "DDE4",
+        "DDE3",
+        "DDE2",
+        "DDE1",
+        "DDE0"
+      ],
+      "description": "Направление GPIO. UART, маркер и неподтверждённые PE защищены.",
+      "timer": null
+    },
+    {
+      "name": "PORTE",
+      "address": 46,
+      "width": 8,
+      "kind": "ro",
+      "mask": 0,
+      "fields": [
+        "PORTE7",
+        "PORTE6",
+        "PORTE5",
+        "PORTE4",
+        "PORTE3",
+        "PORTE2",
+        "PORTE1",
+        "PORTE0"
+      ],
+      "description": "GPIO и подтяжка входа; UART и маркер защищены.",
+      "timer": null
+    }
+  ]
+}

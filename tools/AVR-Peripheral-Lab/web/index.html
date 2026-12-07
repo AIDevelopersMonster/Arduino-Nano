@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KONTAKTS AVR Peripheral Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101822;--panel:#172435;--line:#34465d;--teal:#4ed7b0;--muted:#a9bacb;--blue:#8ec8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf1fa;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,34px);margin:4px 0}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:12px 0 6px}
+small,.muted{color:var(--muted)}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:18px 0}button,input,select{border:1px solid var(--line);border-radius:7px;background:#1f3043;color:#f5f8ff;padding:9px 12px;font:inherit}
+button{cursor:pointer}button.active{background:#176b68;border-color:var(--teal)}button:disabled{opacity:.42;cursor:default}
+section{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:14px 0}
+.bits button{padding:9px 1px;min-width:0;font:700 19px monospace}.bits span{display:block;font:10px system-ui;overflow-wrap:anywhere}
+.bits button.on{background:#126b62;border-color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d141e;padding:12px;border-radius:8px;max-height:350px;overflow:auto}
+a{color:var(--blue)}.ok{color:var(--teal)}.warn{color:#ffd395}.num{font:700 23px monospace;color:var(--teal)}
+#result{min-height:44px}#registers button{padding:5px 8px}#command{min-width:250px;flex:1}
+</style></head>
+<body><main>
+<header><div><small>KONTAKTS / AVR LAB SERIES / 0.1 CANDIDATE</small><h1>AVR Peripheral Lab</h1><div class="muted">ATmega328PB · 16 MHz · Hardware Monitor</div></div><div class="row"><select id="port" aria-label="COM port"></select><button id="ports">Порты</button><button id="connect">Подключить</button><button id="disconnect">Отключить</button><strong id="status" class="warn">OFFLINE</strong></div></header>
+<p class="warn">Ни одного измеренного значения до чтения реального устройства. D0/D1 зарезервированы; D7 — маркер; PWM, IRQ, AS2 и OCM пока защищены. Снимите старые перемычки.</p>
+<nav id="tabs"></nav><div id="view"></div>
+<section><h2>Последний ответ / протокол</h2><pre id="result">Не подключено.</pre></section>
+</main><script>
+"use strict";
+const TOKEN="__SESSION_TOKEN__", $=id=>document.getElementById(id);
+let meta, connected=false, busy=false, tab="overview", selected=null, draft=0, observed=new Map();
+const hx=(n,w=8)=>"0x"+Number(n).toString(16).toUpperCase().padStart(w/4,"0");
+async function api(data){
+ const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Lab-Token":TOKEN},body:JSON.stringify(data)});
+ const j=await r.json();if(!j.ok)throw Error(j.error);return j.result;
+}
+function result(v){$("result").textContent=typeof v==="string"?v:JSON.stringify(v,null,2)}
+async function action(fn){
+ if(busy)return;busy=true;buttons();try{result(await fn());}
+ catch(e){result("ERROR: "+e.message);try{const s=await api({op:"status"});connected=s.connected;}catch{connected=false;}}
+ finally{busy=false;render();buttons();}
+}
+function buttons(){
+ $("status").textContent=connected?"HARDWARE CONNECTED":"OFFLINE";
+ $("status").className=connected?"ok":"warn";
+ document.querySelectorAll("button").forEach(b=>{
+   b.disabled=busy||b.dataset.never==="1"||(b.dataset.hw==="1"&&!connected);
+ });
+}
+async function cmd(s){return (await api({op:"command",command:s})).reply;}
+const hw=(id,label)=>'<button data-hw="1" id="'+id+'">'+label+'</button>';
+function registerRows(list){
+ return '<table><thead><tr><th>Регистр</th><th>Data</th><th>Access</th><th>Прочитано</th></tr></thead><tbody>'+list.map(r=>'<tr><td><button class="pick" data-address="'+r.address+'">'+r.name+'</button></td><td>'+hx(r.address)+'</td><td>'+r.kind+'</td><td>'+ (observed.has(r.address)?hx(observed.get(r.address),r.width):"—")+'</td></tr>').join("")+'</tbody></table>';
+}
+function editor(r){
+ if(!r)return "";
+ const can=r.kind==="rw"||r.kind==="value"||r.kind==="icr"||r.kind==="w1c"||r.kind==="strobe";
+ let bits="";
+ for(let b=r.width-1;b>=0;b--){
+  const label=r.fields.length?r.fields[7-b]:"bit "+b;
+  const valid=can&&!!(r.mask&(1<<b));
+  bits+='<button class="bit '+((draft>>b)&1?"on":"")+'" data-bit="'+b+'" '+(!valid?'data-never="1"':'')+'><span>'+label+'</span>'+((draft>>b)&1)+'</button>';
+ }
+ const current=observed.has(r.address)?hx(observed.get(r.address),r.width):"—";
+ let actionLabel=r.kind==="w1c"?"W1C: очистить маску":r.kind==="strobe"?"FOC: выполнить строб":"Записать";
+ return '<section><h2>'+r.name+' · '+hx(r.address)+' · '+r.width+' bit</h2><p>'+r.description+'</p><p>Фактическое: <span class="num">'+current+'</span> &nbsp; Подготовленное: <strong id="draftHex">'+hx(draft,r.width)+'</strong></p><div class="bits">'+bits+'</div><div class="row">'+(can?'<label>DEC <input id="draft" type="number" min="0" max="'+r.mask+'" value="'+draft+'"></label>':'')+hw("read","Читать")+(can?hw("write",actionLabel):"")+(r.kind==="rw"?hw("mask","Записать изменённые биты"):"")+'</div><p class="muted">Подготовленное значение не является показанием. Для W1C/FOC биты означают маску действия, а не новое состояние.</p><pre id="preview"></pre></section>';
+}
+function preview(){
+ const r=selected;if(!r||!$("preview"))return;
+ const value=hx(draft,r.width), io=r.address>=0x20&&r.address<=0x5F;
+ let c=r.name+" = "+value+";", asm="ldi r16, "+value+"\n"+(io?"out "+hx(r.address-32):"sts "+hx(r.address))+", r16";
+ if(r.width===16)asm="ldi r16, "+hx(draft>>8)+"\nsts "+hx(r.address+1)+", r16\nldi r16, "+hx(draft&255)+"\nsts "+hx(r.address)+", r16";
+ if(r.kind==="ro"||r.kind==="special"){c="uint"+r.width+"_t value = "+r.name+";";asm="; read only / special";}
+ if(r.kind==="rw"&&r.mask!==(r.width===8?255:65535))c=r.name+" = ("+r.name+" & ~"+hx(r.mask)+") | "+value+";";
+ if(r.kind==="strobe")c=r.name+" = "+value+"; // FOC action";
+ $("preview").textContent="Учебный эквивалент C:\n"+c+"\n\nAVR ASM (прямой пример доступа, не листинг firmware):\n"+asm;
+ if($("draftHex"))$("draftHex").textContent=value;
+}
+function setDraft(v){
+ if(!selected||!Number.isInteger(v)||v<0||(v&~selected.mask)){result("Недопустимая маска или значение");return;}
+ draft=v;render();
+}
+function render(){
+ $("tabs").innerHTML=[["overview","Обзор"],...meta.timers.map(t=>[String(t.id),"Timer"+t.id]),["joint","Совместно"],["usage","Типовое применение"],["terminal","Терминал"]].map(([id,name])=>'<button data-tab="'+id+'" class="'+(tab===id?"active":"")+'">'+name+'</button>').join("");
+ let view="";
+ if(tab==="overview"){
+  view='<section><h2>Пять независимых счётчиков</h2><div class="grid">'+meta.timers.map(t=>'<section><h3>Timer'+t.id+' · '+t.width+' bit</h3>'+t.description+'<p>TCNT'+t.id+': '+(observed.has(meta.registers.find(r=>r.name==="TCNT"+t.id).address)?observed.get(meta.registers.find(r=>r.name==="TCNT"+t.id).address):"—")+'</p></section>').join("")+'</div>'+hw("snapshot","Снимок всех регистров")+hw("stop","STOP — остановить все")+'<p class="muted">Снимки последовательные, не непрерывная трасса.</p></section><section><h2>Постоянная разводка Logic 2</h2><table>'+meta.channels.map(x=>'<tr><td>CH'+x.ch+'</td><td>'+x.pin+'</td><td>'+x.signal+'</td></tr>').join("")+'<tr><td>GND</td><td>GND</td><td>Общая земля</td></tr></table></section>';
+ }else if(/^[0-4]$/.test(tab)){
+  const n=Number(tab),t=meta.timers[n],list=meta.registers.filter(r=>r.timer===n||["DDRB","PORTB","PINB","DDRD","PORTD","PIND","PINE","GTCCR","PRR0","PRR1"].includes(r.name));
+  if(!selected||!list.includes(selected)){selected=list[0];draft=0;}
+  view='<section><h2>Timer'+n+' — '+t.width+'-битная архитектура</h2><p>'+t.description+'</p><p>clk → CS → TCNT'+n+' → OCR'+n+'A/B → COM + DDR → выводы</p><table><tr><th>OC A</th><td>'+t.pins[0]+'</td></tr><tr><th>OC B</th><td>'+t.pins[1]+'</td></tr><tr><th>ICP</th><td>'+t.pins[2]+'</td></tr><tr><th>Tn</th><td>'+t.pins[3]+'</td></tr></table><p>CS 0..7: '+t.divisors.map((d,i)=>d===null?"external "+(i===6?"fall":"rise"):d===0?"STOP":"/"+d).join(" · ")+'</p></section><div class="grid"><section><h2>Регистры</h2>'+hw("snapshot","Читать набор")+registerRows(list)+'</section><div>'+editor(selected)+'<section><h2>Генератор CTC</h2><label>Частота, Гц <input type="number" id="hz" min="10" max="10000" value="1000"></label><p class="warn">Пресет останавливает все таймеры перед настройкой. Текущий захват не меняет конфигурацию, кроме маркера D7.</p><div class="row">'+hw("preset","Применить")+hw("measure","Выполнить и измерить")+hw("capture","Измерить текущий")+'</div></section></div></div>';
+ }else if(tab==="joint"){
+  view='<section><h2>Общий предделитель и синхронный запуск</h2><p>PSRSYNC: Timer0/1/3/4. PSRASY: Timer2. TSM удерживает только выбранную группу. Подготовьте таймеры вручную, затем один RELEASE запускает группу аппаратно.</p><div class="row">'+hw("hold1","HOLD sync")+hw("hold2","HOLD Timer2")+hw("hold3","HOLD all")+hw("release","RELEASE")+hw("psr1","PSRSYNC")+hw("psr2","PSRASY")+hw("stop","STOP")+'</div></section><section><h2>OCM — Timer3 + Timer4</h2><p>OC3B и OC4B объединяются на PD2 аппаратным модулятором, PORTD2 выбирает логику. Одновременное включение пока запрещено firmware; выделенный эксперимент после проверки основы.</p><p>OC3A/OC4A заняты UART0. Не подключать внешние активные источники к D0/D1.</p></section>';
+ }else if(tab==="usage"){
+  view='<section><h2>Типовое применение</h2><div class="grid">'+meta.timers.map(t=>'<section><h3>Генератор Timer'+t.id+'</h3><p>CTC, 1 кГц, физический выход '+(t.id>=3?t.pins[1]:t.pins[0])+'. Одна конфигурация, без новой прошивки.</p><button data-hw="1" data-go="'+t.id+'">Открыть настройку</button></section>').join("")+'</div><p class="muted">Измеритель интервала, Input Capture, внешний счёт, PWM и IRQ — последующие проверяемые сценарии.</p></section>';
+ }else{
+  view='<section><h2>Ручной протокол</h2><p>INFO · R address · W address value · M address mask value · C address mask · F timer mask · H group · L · P group · MARK 0/1 · STOP</p><div class="row"><input id="command" value="INFO">'+hw("send","Отправить")+hw("stop","STOP")+'</div></section>';
+ }
+ $("view").innerHTML=view;
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;selected=null;render()});
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;selected=null;render()});
+ document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{selected=meta.registers.find(r=>r.address===Number(b.dataset.address));draft=selected.kind==="rw"||selected.kind==="value"||selected.kind==="icr"?(observed.get(selected.address)||0)&selected.mask:0;render()});
+ document.querySelectorAll(".bit").forEach(b=>b.onclick=()=>setDraft(draft^(1<<Number(b.dataset.bit))));
+ if($("draft"))$("draft").onchange=()=>setDraft(Number($("draft").value));
+ const bind=(id,fn)=>{if($(id))$(id).onclick=()=>action(fn)};
+ bind("snapshot",async()=>{let list=/^[0-4]$/.test(tab)?meta.registers.filter(r=>r.timer===Number(tab)||r.timer===null):meta.registers;let res=await api({op:"snapshot",addresses:list.map(r=>r.address)});for(const [k,v] of Object.entries(res.values))observed.set(Number(k),v);return res});
+ bind("read",async()=>{const v=Number(await cmd("R "+selected.address));observed.set(selected.address,v);draft=selected.kind==="w1c"||selected.kind==="strobe"?0:v&selected.mask;return selected.name+" = "+hx(v,selected.width)});
+ bind("write",async()=>{const r=selected;let command=r.kind==="w1c"?"C "+r.address+" "+draft:r.kind==="strobe"?"F "+r.timer+" "+draft:"W "+r.address+" "+draft;let answer=await cmd(command);if(answer)observed.set(r.address,Number(answer));return answer||"OK"});
+ bind("mask",async()=>{if(!observed.has(selected.address))throw Error("Сначала прочитайте регистр");const mask=(observed.get(selected.address)^draft)&selected.mask;if(!mask)return "Нет изменений";const ans=await cmd("M "+selected.address+" "+mask+" "+(draft&mask));observed.set(selected.address,Number(ans));return ans});
+ bind("preset",async()=>{const r=await api({op:"preset",timer:Number(tab),hz:Number($("hz").value)});observed.clear();return r});
+ bind("measure",async()=>{const r=await api({op:"capture",timer:Number(tab),hz:Number($("hz").value),apply:true});observed.clear();return r});
+ bind("capture",()=>api({op:"capture",timer:Number(tab),apply:false}));
+ for(const [id,s] of [["hold1","H 1"],["hold2","H 2"],["hold3","H 3"],["release","L"],["psr1","P 1"],["psr2","P 2"],["stop","STOP"]])bind(id,async()=>{const r=await cmd(s);observed.clear();return r||"OK"});
+ bind("send",async()=>{const s=$("command").value;const r=await cmd(s);observed.clear();return r||"OK"});
+ preview();buttons();
+}
+$("ports").onclick=()=>action(async()=>{let p=await api({op:"ports"});$("port").replaceChildren(...p.map(v=>{let o=document.createElement("option");o.value=v.port;o.textContent=v.port+" — "+v.description;return o}));return p});
+$("connect").onclick=()=>action(async()=>{let r=await api({op:"connect",port:$("port").value});connected=true;observed.clear();return r});
+$("disconnect").onclick=()=>action(async()=>{let r=await api({op:"disconnect"});connected=false;observed.clear();return r});
+(async()=>{meta=await (await fetch("/device.json")).json();const s=await api({op:"status"});connected=s.connected;render();$("ports").click()})().catch(e=>result(e.message));
+</script></body></html>
