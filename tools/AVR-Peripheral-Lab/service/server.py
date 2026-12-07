@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime as dt
 import json
+import hashlib
 import re
 import secrets
 import time
@@ -94,33 +95,47 @@ def capture(args):
     folder=ROOT/"runs"/(stamp+"-"+uuid.uuid4().hex[:8])
     folder.mkdir(parents=True)
     logstart=len(MON.log)
-    report={"origin":"PHYSICAL_CAPTURE","configuration":p,"sample_rate":2000000,
+    report={"origin":"PHYSICAL_CAPTURE_REQUEST","configuration":p,"sample_rate":2000000,
             "channels":list(range(8)),"status":"NOT_VERIFIED"}
     try:
         # Ensure marker initially low; no effect on timer settings.
         MON.request("MARK 0")
-        with automation.Manager.connect(address="127.0.0.1",port=10430) as manager:
+        with automation.Manager.connect(address="127.0.0.1",port=10430,connect_timeout_seconds=5) as manager:
             devs=manager.get_devices(include_simulation_devices=False)
             real=[d for d in devs if not d.is_simulation]
             if len(real)!=1:raise RuntimeError("Exactly one physical Logic device required")
+            report["device_id"]=real[0].device_id
             cfg=automation.LogicDeviceConfiguration(enabled_digital_channels=list(range(8)),digital_sample_rate=2000000)
             timed=automation.CaptureConfiguration(capture_mode=automation.TimedCaptureMode(duration_seconds=4.0))
             with manager.start_capture(device_id=real[0].device_id,device_configuration=cfg,capture_configuration=timed) as cap:
                 try:
                     if apply:MON.apply(timer,args.get("hz",1000))
                     MON.request("MARK 1");time.sleep(.7);MON.request("MARK 0")
+                    # Snapshot after the marker window, not a simultaneous hardware trace.
+                    a=[0x44,0x80,0xB0,0x90,0xA0][timer]
+                    wide=timer in (1,3,4)
+                    addresses=[a,a+1,a+(8 if wide else 3),a+(10 if wide else 4),0x2a,0x2b,0x24,0x43]
+                    report["register_readback"]={f"0x{x:02X}":MON.request(f"R {x}") for x in addresses}
+                    report["readback_simultaneous"]=False
                 except Exception as e:
                     report["command_error"]=str(e)
                 cap.wait()
+                report["origin"]="PHYSICAL_CAPTURE"
                 cap.save_capture(filepath=str(folder/"capture.sal"))
                 cap.export_raw_data_csv(directory=str(folder),digital_channels=list(range(8)))
-            report["device_id"]=real[0].device_id
+        report["artifacts"]={}
+        for name in ("capture.sal","digital.csv"):
+            path=folder/name
+            with path.open("rb") as stream:
+                report["artifacts"][name]={"bytes":path.stat().st_size,"sha256":hashlib.file_digest(stream,"sha256").hexdigest()}
         if "command_error" not in report:
             result=measure_csv(folder/"digital.csv",p["channel"])
             report.update(result)
             if result["status"]=="MEASURED" and p["expected_hz"]:
                 report["relative_frequency_error"]=result["frequency_hz"]/p["expected_hz"]-1
                 report["frequency_within_1_percent"]=abs(report["relative_frequency_error"])<=.01
+                report["duty_within_2_percentage_points"]=result["duty_percent"] is not None and abs(result["duty_percent"]-50)<=2
+                report["ctc_criterion"]="PASS" if (report["frequency_within_1_percent"] and report["duty_within_2_percentage_points"]) else "FAIL"
     except Exception as e:
         report["error"]=str(e)
     finally:
