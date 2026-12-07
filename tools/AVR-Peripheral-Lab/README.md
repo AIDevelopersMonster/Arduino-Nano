@@ -1,6 +1,6 @@
 # KONTAKTS AVR Peripheral Lab
 
-ATmega328PB · Arduino Nano · v0.1.1 CANDIDATE · 07.12.2026
+ATmega328PB · Arduino Nano · Monitor v0.1.1 · CTC 1000 Hz API ACCEPTANCE 5/5 · 08.12.2026
 
 Универсальный программный монитор таймеров, GUI и физические измерения через Saleae Logic 2. Один firmware вместо прошивки каждого опыта. Отдельные учебные пособия каждого таймера сохраняются в NANO-03, не заменяются ссылкой на Timer1.
 
@@ -11,11 +11,17 @@ ATmega328PB · Arduino Nano · v0.1.1 CANDIDATE · 07.12.2026
 | Firmware Normal/CTC, все 5 таймеров | Сборка и UART deployment PASS; CTC 1 кГц, 5/5 визуально |
 | GUI: 5 вкладок, общая работа, сценарии, терминал | GUI/Monitor handshake PASS; первичная CTC проверка |
 | Локальный сервис pyserial | COM4 / INFO / VERSION PASS |
-| Logic 2 API захват/CSV/SAL/JSON | Кандидат, физическое испытание предстоит |
-| Core unit tests | 7/7 PASS на прошивочной редакции; новый тест PORTD2 предстоит подтвердить |
+| Logic 2 API захват/CSV/SAL/JSON | CTC 1000 Гц: 5/5 API PASS |
+| Core unit tests | 7/7 PASS на firmware-редакции; 4/4 PASS на host-редакции, включая PORTD2 |
 | Simulation adapter, MCP/CLI, HLA, OCM, PWM/IRQ | План, не реализованы в v0.1 |
 
-## Быстрый запуск v0.1.1
+## Проверенная версия и развитие
+
+[Дорожная карта](ROADMAP.md) · [Паспорт AVRPL-0.1.1-CTC-API](releases/0.1.1/README.md) · [Манифест версий и SHA](releases/0.1.1/manifest.json).
+
+Для уже прошитой платы — [Resume-Verified-Lab.ps1](Resume-Verified-Lab.ps1) или закреплённый Start-Logic2-Lab.ps1 по инструкции паспорта. Не нужен новый upload. [Export-VerifiedFirmware.ps1](Export-VerifiedFirmware.ps1) — архивирование оригинальной локальной сборки. Бинарные файлы ещё не опубликованы; исходники уже сохранены.
+
+## Сборка и первичная установка v0.1.1 (исторический путь)
 
 [Start-Lab.ps1](Start-Lab.ps1) — скачивание проекта по точному commit SHA, тесты, локальная сборка, проверка HEX до границы Urboot. Только при параметре -Upload выполняется запись приложения через UART с запуском GUI. При нескольких CH340 укажите -Port COMn. До запуска восстановить проверенный Urboot, снять USBasp и прежние перемычки. Анализатор подключается после успешного INFO/VERSION. Без -Upload только сборка. Существующую Python-среду не изменяет.
 
@@ -57,4 +63,4 @@ Normal/CTC (0/2 для 8 bit; 0/4/12 для 16 bit). Никаких PWM, IRQ, AS
 
 ## Logic 2 — продолжение без перепрошивки
 
-[Start-Logic2-Lab.ps1](Start-Logic2-Lab.ps1) запускает только host-часть из указанной редакции Git. Использует существующую Saleae venv; опционально добавляет недостающий pyserial в изолированный каталог проекта. [Инструкция и критерии приёмки](docs/LOGIC2-ACCEPTANCE.md). Для рабочего Monitor не использовать -Upload. Автоматический физический захват в новой редакции пока не подтверждён.
+[Start-Logic2-Lab.ps1](Start-Logic2-Lab.ps1) запускает только host-часть из указанной редакции Git. Использует существующую Saleae venv; опционально добавляет недостающий pyserial в изолированный каталог проекта. [Инструкция и критерии приёмки](docs/LOGIC2-ACCEPTANCE.md). Для рабочего Monitor не использовать -Upload. Автоматический физический захват CTC 1 кГц подтверждён для пяти таймеров в редакции 5237c9c. Остальные режимы не приняты. [Итоговая приёмка](../../labs/NANO-03-Timers/AVR-PERIPHERAL-LAB-STATUS.md).

@@ -19,4 +19,4 @@ Start-Logic2-Lab.ps1 downloads only host files from a specified immutable Git re
 
 Documentation: [Saleae Manager](https://docs.saleae.com/automation/api/automation/Manager), [Capture](https://docs.saleae.com/automation/api/automation/Capture), [Getting Started](https://docs.saleae.com/automation/guides/getting-started).
 
-Status: host integration candidate; actual device capture through the new service and new tests must be confirmed locally. The previous firmware handshake and visual CTC evidence remain valid.
+Status update 08.12.2026: **API_ACCEPTANCE_PASS for five separate CTC 1000 Hz configurations** on host revision 5237c9c and Monitor 0.1.1. Four host tests passed; all five captures have numerical verification and raw artifact hashes. [Acceptance record](../../../labs/NANO-03-Timers/AVR-PERIPHERAL-LAB-STATUS.md). This is not full timer feature coverage. [Pinned release baseline](../releases/0.1.1/README.md) and [roadmap](../ROADMAP.md).

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "baseline_id": "AVRPL-0.1.1-CTC-API",
+  "date": "2026-12-08",
+  "status": "ACCEPTED_CTC_1000_HZ_5_OF_5_ONLY",
+  "device": "ATmega328PB",
+  "nominal_cpu_hz": 16000000,
+  "firmware": {
+    "version": "0.1.1",
+    "protocol": "AVRPL/1",
+    "source_commit": "eb7766fdffe7907b7e4d2d0e317512fb3fb14d25",
+    "source_git_blobs": {
+      "firmware/monitor.c": "5ffc5c1b07f975855cef1125f8391a78703aeb4d",
+      "firmware/Build.ps1": "71733473a239cdcc871606d7dc378aedfbf144e3",
+      "firmware/verify_image.py": "aa193c1e5510c52b91e87033355ce520fe43740a",
+      "firmware/verify_registers.py": "7b6d1c9073bcf20156704a285907fd9e390588e0",
+      "devices/ATmega328PB.json": "2478be06a04238d859f44b5bbab40f71692461e4",
+      "tests/test_image.py": "9409acdedc25e7581ab63429c8c409553cf54436",
+      "Start-Lab.ps1": "6ff65b564fa0c1f9b62432c5cca73de62ee59758"
+    },
+    "toolchain": "AVR_8_bit_GNU_Toolchain_4.0.0_52 / GCC 15.1.0",
+    "baud": 38400,
+    "bootloader": {
+      "name": "Urboot",
+      "profile": "AVR-11",
+      "baud": 115200,
+      "protocol": "urclock",
+      "application_limit": 32384,
+      "boot_start": "0x7E80"
+    },
+    "build": {
+      "flash_image_bytes": 4932,
+      "highest_written_address": "0x1343",
+      "static_sram_bytes": 144,
+      "sha256": {
+        "monitor.c": "fab05067a71d1dbfba9cc1a521bdc56cf769d75199ef75f7cf8ae914a70c2080",
+        "monitor.elf": "ddc59dd61e4974c71973834840987c5bc7e009abd899dfd871d5aab0216b01f7",
+        "monitor.hex": "26df45439e47acb57401c1fbbf959e034cca4a15839a20bfd695593525385d2d"
+      },
+      "original_binary_archive_status": "LOCAL_ONLY_NOT_IN_REPOSITORY",
+      "listing_sha256_at_build": null
+    }
+  },
+  "host": {
+    "source_commit": "5237c9c01949dff75c4fa81263f01f03e0678f45",
+    "source_git_blobs": {
+      "Start-Logic2-Lab.ps1": "3577a877443d28e54df818bb04fe2713297af32f",
+      "service/server.py": "704bff8b8845fd66e9bcdae37c7f65c988d91182",
+      "service/core.py": "507c97d0719ee23161d249acc2b07ba3a7b8380b",
+      "service/logic2_probe.py": "8fcc09d37290355b91fa933c7aaeff4113ca41a6",
+      "devices/ATmega328PB.json": "2fef0ce6a319c71a19c1bfd5cc542f5ef4f9e3ed",
+      "web/index.html": "e2ead608ecf557e2ad301a2f5b38d63d834184fd",
+      "tests/test_core.py": "597ae429ef00c7e9bd916abd8b7019d07748ff92"
+    },
+    "logic2_automation": "1.0.11",
+    "pyserial": "3.5",
+    "automation_address": "127.0.0.1:10430",
+    "gui_address": "127.0.0.1:8765",
+    "historical_com_port": "COM4",
+    "sample_rate": 2000000,
+    "capture_seconds": 4
+  },
+  "evidence": {
+    "commit": "81c31f82594b641be1f96e5d06e46adaddcc83a7",
+    "path": "labs/NANO-03-Timers/AVR-PERIPHERAL-LAB-STATUS.md",
+    "accepted_timers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "periods": 3468,
+    "raw_captures": "operator-local, hashes recorded in evidence",
+    "criterion": {
+      "frequency_relative_tolerance": 0.01,
+      "duty_percentage_points_tolerance": 2
+    },
+    "excluded": [
+      "full timer feature coverage",
+      "simultaneous timers",
+      "OCM",
+      "Lab MCP",
+      "PWM",
+      "IRQ",
+      "independent clock calibration"
+    ]
+  }
+}
