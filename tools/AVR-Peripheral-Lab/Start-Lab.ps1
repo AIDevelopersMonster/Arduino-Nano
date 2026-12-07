@@ -35,7 +35,13 @@ Set-Location $lab
 $Revision | Set-Content -Encoding ascii .\SOURCE_REVISION.txt
 Start-Transcript -Path (Join-Path $lab ("preflight-"+(Get-Date -Format "yyyyMMdd-HHmmss")+".log"))
 try{
-    $python=(Get-Command python.exe -CommandType Application).Source
+    # Resolve one real executable, not the Windows Store alias or an array.
+    $pythonCmd=Get-Command python.exe -CommandType Application -All |
+        Where-Object { $_.Source -notmatch '\\Microsoft\\WindowsApps\\' } |
+        Select-Object -First 1
+    if(-not $pythonCmd){throw "No real python.exe found on PATH"}
+    $python=[string]$pythonCmd.Source
+    Write-Host "Python executable: $python"
     & $python --version
     Write-Host "=== HOST TESTS ===" -ForegroundColor Cyan
     & $python -m unittest discover -s tests -v
@@ -61,7 +67,11 @@ try{
     }
     if($Port -notin @($ports.port)){throw "COM port not present: $Port"}
     Write-Host "=== URBOOT READ-ONLY CHECK: $Port ===" -ForegroundColor Cyan
-    $avrdude=(Get-Command avrdude.exe -CommandType Application).Source
+    $avrdudeCmd=Get-Command avrdude.exe -CommandType Application -All |
+        Select-Object -First 1
+    if(-not $avrdudeCmd){throw "avrdude.exe not found on PATH"}
+    $avrdude=[string]$avrdudeCmd.Source
+    Write-Host "AVRDUDE executable: $avrdude"
     & $avrdude -c urclock -p m328pb -P $Port -b 115200 -n -A -v
     $hex=(Resolve-Path .\firmware\monitor.hex).Path
     $expected=(Get-FileHash $hex -Algorithm SHA256).Hash
