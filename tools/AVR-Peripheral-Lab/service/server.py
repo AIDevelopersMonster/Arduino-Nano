@@ -79,7 +79,10 @@ MON=Monitor()
 
 def capture(args):
     """One physical device, no simulation fallback, fixed run directory."""
-    from saleae import automation
+    try:
+        from saleae import automation
+    except ImportError as exc:
+        raise RuntimeError("Logic 2 capture requires a compatible logic2-automation installation in the Lab Service Python environment. Register control does not require it.") from exc
     timer=args.get("timer")
     if type(timer) is not int or timer not in CHANNEL:raise ValueError("Timer must be 0..4")
     if not MON.ser:raise RuntimeError("Connect monitor first")

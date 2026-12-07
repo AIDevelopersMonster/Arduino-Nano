@@ -52,7 +52,9 @@ try{
         Write-Host "BUILD ONLY. No MCU writes." -ForegroundColor Green
         return
     }
-    & $python -c "import serial; from saleae import automation; print('Serial and Logic 2 imports OK')"
+    # The monitor uses only pyserial. Logic 2 is optional until capture.
+    & $python -c "import serial; print('Serial import OK')"
+    & $python -c "import importlib.util; print('Logic 2: package detected' if importlib.util.find_spec('saleae') else 'Logic 2: optional package not installed; register control remains available')"
     if(Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue){
         throw "Local port 8765 is already in use. Close the prior Lab Service."
     }
