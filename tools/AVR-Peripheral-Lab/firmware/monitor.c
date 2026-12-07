@@ -1,4 +1,4 @@
-/* KONTAKTS AVR Peripheral Lab | 0.1.0 CANDIDATE
+/* KONTAKTS AVR Peripheral Lab | 0.1.1 CANDIDATE
  * ATmega328PB, 16 MHz, USART0 38400 8N1, no Arduino Core, no timer IRQ.
  * Initial supported modes: Normal and CTC. Never program fuses/Flash.
  * D0/D1 reserved for UART, D7 marker, D2 shared OC3B/OC4B.
@@ -285,10 +285,11 @@ static void execute(char *line) {
     char *t[7],*p=strtok(line," \r\t"); uint8_t k=0;
     while(p&&k<7) {t[k++]=p;p=strtok(NULL," \r\t");}
     uint16_t s=0,a=0,b=0,c=0,v=0,m=0;
-    if(!k||!number(t[0],&s)) {reply(0,"ERR FRAME");return;}
+    if(!k||!number(t[0],&s)||!s) {reply(0,"ERR FRAME");return;}
     if(p||k<2||k>5) {reply(s,"ERR SYNTAX");return;}
     if(k==2) {
         if(!strcmp(t[1],"INFO")) {reply(s,"OK AVRPL/1 ATmega328PB 16000000");return;}
+        if(!strcmp(t[1],"VERSION")) {reply(s,"OK 0.1.1");return;}
         if(!strcmp(t[1],"STOP")) {stop_all();reply(s,"OK");return;}
         if(!strcmp(t[1],"L")) {GTCCR=0;reply(s,"OK");return;}
     }

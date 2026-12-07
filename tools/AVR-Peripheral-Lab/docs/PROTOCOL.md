@@ -5,6 +5,7 @@ USART0 38400 8N1; ASCII, LF. Запрос: seq (1..65535), пробел, ком�
 | Команда | Аргументы | Семантика |
 |---|---|---|
 | INFO | — | AVRPL/1 ATmega328PB 16000000 |
+| VERSION | — | 0.1.1 (версия firmware) |
 | R | data address | Возвращает 0xNNNN, ширина из JSON |
 | W | address value | Только разрешённые R/W; защитные биты сохранены |
 | M | address mask value | Изменение выбранных разрешённых битов конфигурации; value subset mask |

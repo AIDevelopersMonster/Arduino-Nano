@@ -1,6 +1,7 @@
 """Local-only GUI and shared instrument owner. Run from a terminal."""
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
+import argparse
 import datetime as dt
 import json
 import re
@@ -31,9 +32,12 @@ class Monitor:
             self.ser.reset_input_buffer()
             if self.request("INFO")!="AVRPL/1 ATmega328PB 16000000":
                 raise ValueError("Unexpected monitor identity")
+            version=self.request("VERSION")
+            if version!=META["monitor_version"]:
+                raise ValueError("Firmware version mismatch: "+version)
         except Exception:
             self.close();raise
-        return {"port":port,"identity":"AVRPL/1 ATmega328PB 16000000"}
+        return {"port":port,"identity":"AVRPL/1 ATmega328PB 16000000","version":version}
     def request(self,command):
         if not self.ser:raise RuntimeError("Monitor disconnected")
         if type(command) is not str or len(command)>80 or not re.fullmatch(r"[A-Z0-9a-fxX ]+",command):
@@ -170,10 +174,17 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:self.js({"ok":False,"error":str(e)},400)
 
 if __name__=="__main__":
-    # Single HTTP request at a time: GUI and subsequent local CLI share owner.
-    # No remote listener, no CORS, no arbitrary executable or file paths.
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--port",help="Enumerated COM port")
+    parser.add_argument("--open",action="store_true")
+    args=parser.parse_args()
     server=HTTPServer(("127.0.0.1",8765),Handler)
-    print("AVR Peripheral Lab: "+ORIGIN,flush=True)
-    try:server.serve_forever()
+    try:
+        if args.port:print("MONITOR:",MON.connect(args.port),flush=True)
+        print("AVR Peripheral Lab: "+ORIGIN,flush=True)
+        if args.open:
+            import webbrowser
+            webbrowser.open(ORIGIN)
+        server.serve_forever()
     except KeyboardInterrupt:pass
     finally:MON.close();server.server_close()

@@ -977,10 +977,10 @@
       "kind": "ro",
       "mask": 0,
       "fields": [
-        "PINE7",
-        "PINE6",
-        "PINE5",
-        "PINE4",
+        "—",
+        "—",
+        "—",
+        "—",
         "PINE3",
         "PINE2",
         "PINE1",
@@ -996,10 +996,10 @@
       "kind": "ro",
       "mask": 0,
       "fields": [
-        "DDE7",
-        "DDE6",
-        "DDE5",
-        "DDE4",
+        "—",
+        "—",
+        "—",
+        "—",
         "DDE3",
         "DDE2",
         "DDE1",
@@ -1015,10 +1015,10 @@
       "kind": "ro",
       "mask": 0,
       "fields": [
-        "PORTE7",
-        "PORTE6",
-        "PORTE5",
-        "PORTE4",
+        "—",
+        "—",
+        "—",
+        "—",
         "PORTE3",
         "PORTE2",
         "PORTE1",
@@ -1027,5 +1027,6 @@
       "description": "GPIO и подтяжка входа; UART и маркер защищены.",
       "timer": null
     }
-  ]
+  ],
+  "monitor_version": "0.1.1"
 }
