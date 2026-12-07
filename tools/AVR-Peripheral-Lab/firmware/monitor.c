@@ -210,9 +210,9 @@ static void writereg(uint16_t a,uint16_t v) {
 static const uint8_t ctrlA[5]={0x44,0x80,0xB0,0x90,0xA0};
 static uint8_t mode(uint8_t n,uint16_t changed,uint16_t v) {
     uint16_t a=0,b=0;
-    readreg(ctrlA[n],&a); readreg(ctrlA[n]+1,&b);
+    readreg(ctrlA[n],&a); readreg((uint16_t)(ctrlA[n]+1u),&b);
     if(changed==ctrlA[n]) a=v;
-    if(changed==ctrlA[n]+1) b=v;
+    if(changed==(uint16_t)(ctrlA[n]+1u)) b=v;
     return (uint8_t)((a&3)|((b&(n==0||n==2?8:24))>>1));
 }
 /* Validate candidate before touching hardware. No PWM, unsafe UART
@@ -220,11 +220,11 @@ static uint8_t mode(uint8_t n,uint16_t changed,uint16_t v) {
  * Normal/CTC register changes can still cause intentional transients. */
 static uint8_t valid(uint16_t a,uint16_t v) {
     for(uint8_t n=0;n<5;n++) {
-        if(a==ctrlA[n]||a==ctrlA[n]+1) {
+        if(a==ctrlA[n]||a==(uint16_t)(ctrlA[n]+1u)) {
             uint8_t m=mode(n,a,v);
             if(n==0||n==2) { if(m!=0&&m!=2) return 0; }
             else if(m!=0&&m!=4&&m!=12) return 0;
-            if(n>=3&&a==ctrlA[n]+1&&(v&7)>=6) return 0;
+            if(n>=3&&a==(uint16_t)(ctrlA[n]+1u)&&(v&7)>=6) return 0;
         }
     }
     if(a==0x90&&(v&0x30)&&(TCCR4A&0x30)) return 0;
@@ -237,7 +237,7 @@ static uint8_t valid(uint16_t a,uint16_t v) {
     }
     if(a==0x86||a==0x96||a==0xA6) {
         uint8_t n=a==0x86?1:a==0x96?3:4;
-        uint16_t b=0; readreg(ctrlA[n]+1,&b);
+        uint16_t b=0; readreg((uint16_t)(ctrlA[n]+1u),&b);
         if(mode(n,0xffff,0)!=12||(b&7)) return 0;
     }
     return 1;
