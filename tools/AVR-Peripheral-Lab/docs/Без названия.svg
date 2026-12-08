@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 18px Arial, sans-serif; fill: #334155; }
+      .h2 { font: 700 22px Arial, sans-serif; fill: #0f172a; }
+      .h3 { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .txt { font: 400 16px Arial, sans-serif; fill: #1e293b; }
+      .small { font: 400 14px Arial, sans-serif; fill: #475569; }
+      .mono { font: 400 14px 'Consolas', 'Courier New', monospace; fill: #0f172a; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; rx: 18; ry: 18; }
+      .box-blue { fill: #dbeafe; stroke: #60a5fa; stroke-width: 2; rx: 14; ry: 14; }
+      .box-green { fill: #dcfce7; stroke: #4ade80; stroke-width: 2; rx: 14; ry: 14; }
+      .box-amber { fill: #fef3c7; stroke: #f59e0b; stroke-width: 2; rx: 14; ry: 14; }
+      .box-violet { fill: #ede9fe; stroke: #8b5cf6; stroke-width: 2; rx: 14; ry: 14; }
+      .box-slate { fill: #e2e8f0; stroke: #64748b; stroke-width: 2; rx: 14; ry: 14; }
+      .line { stroke: #334155; stroke-width: 3; fill: none; }
+      .dash { stroke: #64748b; stroke-width: 2.5; fill: none; stroke-dasharray: 8 8; }
+      .probe { stroke: #0ea5e9; stroke-width: 3; fill: none; }
+      .wave1 { stroke: #111827; stroke-width: 3; fill: none; }
+      .wave2 { stroke: #ef4444; stroke-width: 3; fill: none; }
+      .wave3 { stroke: #22c55e; stroke-width: 3; fill: none; }
+      .wave4 { stroke: #3b82f6; stroke-width: 3; fill: none; }
+    </style>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"></path>
+    </marker>
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0ea5e9"></path>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff"></rect>
+
+  <!-- Header -->
+  <text x="50" y="60" class="title">Автоматизированный стенд для исследования таймеров ATmega328PB</text>
+  <text x="50" y="95" class="subtitle">Прошивка-монитор + PowerShell/Python + Saleae Logic 2 + логический анализатор</text>
+
+  <!-- Main Panels -->
+  <rect x="40" y="130" width="430" height="650" class="panel"></rect>
+  <rect x="505" y="130" width="590" height="650" class="panel"></rect>
+  <rect x="1130" y="130" width="430" height="650" class="panel"></rect>
+
+  <text x="65" y="165" class="h2">1. Управляющий контур (ПК)</text>
+  <text x="530" y="165" class="h2">2. Микроконтроллерный стенд</text>
+  <text x="1155" y="165" class="h2">3. Измерительный контур</text>
+
+  <!-- Left panel -->
+  <rect x="70" y="195" width="370" height="95" class="box-blue"></rect>
+  <text x="95" y="225" class="h3">PowerShell / командная строка</text>
+  <text x="95" y="252" class="mono">run_r5_1.py --run</text>
+  <text x="95" y="274" class="small">Запуск сценария проверки, вывод PASS/FAIL, журнал работы</text>
+
+  <rect x="70" y="315" width="370" height="110" class="box-violet"></rect>
+  <text x="95" y="345" class="h3">Python-автоматизация</text>
+  <text x="95" y="372" class="txt">• отправка команд монитору</text>
+  <text x="95" y="395" class="txt">• чтение/запись регистров</text>
+  <text x="95" y="418" class="txt">• запуск сценариев R5 / Timer0…Timer4</text>
+
+  <rect x="70" y="450" width="370" height="110" class="box-green"></rect>
+  <text x="95" y="480" class="h3">Локальный Web / GUI</text>
+  <text x="95" y="507" class="mono">http://127.0.0.1:8765</text>
+  <text x="95" y="529" class="small">Вкладки Timer0, Timer1, Timer2, Timer3, Timer4, Совместно</text>
+
+  <rect x="70" y="585" width="370" height="150" class="box-slate"></rect>
+  <text x="95" y="615" class="h3">Результаты и артефакты</text>
+  <text x="95" y="642" class="txt">• report.json</text>
+  <text x="95" y="665" class="txt">• digital.csv</text>
+  <text x="95" y="688" class="txt">• capture.sal</text>
+  <text x="95" y="711" class="txt">• ZIP-архив прогона</text>
+
+  <!-- Center panel -->
+  <rect x="540" y="195" width="520" height="90" class="box-blue"></rect>
+  <text x="565" y="225" class="h3">AVR Peripheral Lab Monitor</text>
+  <text x="565" y="252" class="txt">Принимает команды по COM4 / USB-Serial CH340</text>
+  <text x="565" y="274" class="txt">Управляет регистрами и состоянием таймеров в ATmega328PB</text>
+
+  <rect x="540" y="315" width="520" height="210" class="box-amber"></rect>
+  <text x="565" y="345" class="h3">Arduino Nano / ATmega328PB, 16 МГц</text>
+  <text x="565" y="372" class="txt">Внутри прошивки:</text>
+
+  <rect x="575" y="390" width="95" height="55" class="box-slate"></rect>
+  <text x="603" y="423" class="txt">Timer0</text>
+
+  <rect x="685" y="390" width="95" height="55" class="box-slate"></rect>
+  <text x="713" y="423" class="txt">Timer1</text>
+
+  <rect x="795" y="390" width="95" height="55" class="box-slate"></rect>
+  <text x="823" y="423" class="txt">Timer2</text>
+
+  <rect x="905" y="390" width="95" height="55" class="box-slate"></rect>
+  <text x="933" y="423" class="txt">Timer3</text>
+
+  <rect x="575" y="460" width="95" height="55" class="box-slate"></rect>
+  <text x="603" y="493" class="txt">Timer4</text>
+
+  <rect x="685" y="460" width="315" height="55" class="box-slate"></rect>
+  <text x="715" y="493" class="txt">TCNTx / OCRxA / OCRxB / TIFRx / TEMP / W1C</text>
+
+  <rect x="540" y="555" width="520" height="180" class="box-green"></rect>
+  <text x="565" y="585" class="h3">Выводы на измерение</text>
+  <text x="565" y="612" class="txt">D0–D1 — зарезервированы</text>
+  <text x="565" y="635" class="txt">D2–D7 — тестовые линии, маркеры, выходы таймеров</text>
+  <text x="565" y="658" class="txt">На этих линиях наблюдаем переполнение, CTC, toggle, compare match</text>
+  <text x="565" y="690" class="small">Именно эти сигналы снимает логический анализатор</text>
+
+  <!-- Right panel -->
+  <rect x="1160" y="195" width="370" height="110" class="box-violet"></rect>
+  <text x="1185" y="225" class="h3">Saleae Logic 2 API</text>
+  <text x="1185" y="252" class="txt">Автоматический захват</text>
+  <text x="1185" y="275" class="txt">CSV / SAL / измерения частоты и периода</text>
+
+  <rect x="1160" y="330" width="370" height="250" class="box-blue"></rect>
+  <text x="1185" y="360" class="h3">Логический анализатор</text>
+  <text x="1185" y="385" class="txt">Щупы D0…D7 подключены к выходам стенда</text>
+
+  <!-- Waveform area -->
+  <rect x="1185" y="405" width="320" height="145" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" rx="10" ry="10"></rect>
+
+  <text x="1195" y="425" class="small">D0  Timer1</text>
+  <text x="1195" y="458" class="small">D2  Timer2</text>
+  <text x="1195" y="491" class="small">D5  Marker</text>
+  <text x="1195" y="524" class="small">D6  Timer3/4</text>
+
+  <path class="wave1" d="M1280 420 L1310 420 L1310 445 L1345 445 L1345 420 L1380 420 L1380 445 L1415 445 L1415 420 L1450 420 L1450 445 L1485 445"></path>
+  <path class="wave2" d="M1280 453 L1325 453 L1325 478 L1360 478 L1360 453 L1405 453 L1405 478 L1440 478 L1440 453 L1485 453"></path>
+  <path class="wave3" d="M1280 486 L1350 486 L1350 511 L1420 511 L1420 486 L1485 486"></path>
+  <path class="wave4" d="M1280 519 L1300 519 L1300 544 L1330 544 L1330 519 L1360 519 L1360 544 L1390 544 L1390 519 L1420 519 L1420 544 L1450 544 L1450 519 L1485 519"></path>
+
+  <rect x="1160" y="605" width="370" height="130" class="box-slate"></rect>
+  <text x="1185" y="635" class="h3">Что видим на экране</text>
+  <text x="1185" y="662" class="txt">• запуск теста</text>
+  <text x="1185" y="685" class="txt">• обмен командами и регистрами</text>
+  <text x="1185" y="708" class="txt">• реальные временные диаграммы на щупах</text>
+
+  <!-- Connections -->
+  <line x1="440" y1="252" x2="540" y2="252" class="line" marker-end="url(#arrow)"></line>
+  <text x="455" y="240" class="small">USB / COM4</text>
+
+  <line x1="440" y1="370" x2="540" y2="370" class="line" marker-end="url(#arrow)"></line>
+  <text x="452" y="358" class="small">команды управления</text>
+
+  <line x1="1060" y1="645" x2="1160" y2="645" class="probe" marker-end="url(#arrowBlue)"></line>
+  <text x="1070" y="632" class="small">D0…D7 / щупы</text>
+
+  <line x1="1060" y1="250" x2="1160" y2="250" class="dash" marker-end="url(#arrow)"></line>
+  <text x="1068" y="238" class="small">API / сценарий захвата</text>
+
+  <!-- Bottom flow -->
+  <rect x="40" y="805" width="1520" height="65" rx="16" ry="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"></rect>
+  <text x="65" y="845" class="txt">
+    Последовательность работы: запуск теста → запись/чтение регистров таймера → формирование сигнала на выводе МК → захват Logic 2 → CSV/SAL/JSON → анализ результата
+  </text>
+</svg>
