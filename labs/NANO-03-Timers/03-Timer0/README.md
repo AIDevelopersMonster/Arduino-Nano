@@ -4,6 +4,8 @@
 
 [Интерактивная демонстрация (index.html)](index.html) · [Общий цикл](../README.md)
 
+[Видео NANO-03.3H — Timer0 ATmega328PB: от аппаратной архитектуры к C и ассемблеру AVR](https://youtu.be/aW0lj1X_FeA)
+
 Скачайте index.html через GitHub (Download raw file) и откройте локально в браузере. Внешние библиотеки не нужны. GitHub blob показывает исходный текст, а не работающую страницу.
 
 ## Цели

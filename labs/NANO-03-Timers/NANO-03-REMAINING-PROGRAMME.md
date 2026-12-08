@@ -13,7 +13,7 @@
 | Работа / этап | Видео | Документация |
 |---|---|---|
 | NANO-03.1–03.2 — пять таймеров, автономность CPU | [Смотреть](https://youtu.be/20PJWRaTMWM) | [NANO-03.1](01-Five-Timers/README.md) · [NANO-03.2](02-CPU-Autonomy/README.md) |
-| NANO-03.3 — Timer0 | Отдельный URL не зафиксирован | [Timer0](03-Timer0/README.md) |
+| NANO-03.3H — Timer0 ATmega328PB: аппаратная архитектура, C и ассемблер AVR | [Смотреть](https://youtu.be/aW0lj1X_FeA) | [Timer0](03-Timer0/README.md) · [Аппаратная практика](03-Timer0/hardware/README.md) · [Результаты](03-Timer0/hardware/RESULTS.md) |
 | NANO-03.4 — Timer1, работа с имитатором | [Смотреть](https://youtu.be/Y-E239nb364) | [Timer1](04-Timer1/README.md) |
 | Timer2, Timer3, Timer4 — индивидуальные материалы | Отдельные URL не зафиксированы | [Timer2](05-Timer2/02-PRACTICE.md) · [Timer3](06-Timer3/README.md) · [Timer4](07-Timer4/README.md) |
 | AVR Peripheral Lab — автоматическая CTC-приёмка пяти таймеров | [Подробное видео](https://youtu.be/XSVQhPi6m-U) · [Демонстрация стенда, Shorts](https://youtube.com/shorts/KyKOEJJHXkQ) | [Стенд](../../tools/AVR-Peripheral-Lab/README.md) |
