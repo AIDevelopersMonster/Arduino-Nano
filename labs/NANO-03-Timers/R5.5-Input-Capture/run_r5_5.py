@@ -43,7 +43,7 @@ def analyse(path, case, obs):
         need(all(n in cols for n in names), "CSV columns missing")
         for row in rows:
             t = float(row[cols[names[0]]])
-            bits = tuple(int(row[cols[n]]) for n in names)
+            bits = tuple(int(row[cols[n]]) for n in names[1:])
             need(math.isfinite(t) and t >= 0 and (not times or t > times[-1]), "Invalid time")
             need(all(v in (0,1) for v in bits), "Invalid digital level")
             if states:
