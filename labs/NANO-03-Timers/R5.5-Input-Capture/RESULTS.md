@@ -4,6 +4,8 @@
 
 [Методика](README.md) · [Сценарий](run_r5_5.py).
 
+[Видео R5.5 — Input Capture: аппаратное измерение времени и захват событий](https://youtu.be/WdDfmNKllZM)
+
 ## Источники и целостность
 
 Первичный ZIP: 20261208T232031Z-516353eb.zip; 13332 байта, 7 файлов; SHA256 `8fa3e3eb211b205bddc76bd7aa16260157a2c4aae2e571b9835457aa71831823`. Начало 2026-12-08T23:20:31.832057+00:00; конец 23:21:01.312432+00:00; 29.480375 с. SHA256 R5.5-report.json: `f98e9be17fda9d871b7aadcfc77dfb97f2522dfbebcdcc79bddb8b4aad803c27`. CRC ZIP и всех трёх SAL прошли; SHA256 и размер 6/6 SAL/CSV совпали со сводным отчётом. SAL meta.json: data.legacyDevice.isSimulation=false; data.legacySettings.sampleRate.digital=2000000. Проприетарный бинарный поток SAL не декодирован. 191/191 записей проверок пересчитаны по actual/expected/mask. 297 HTTP операций (296 command, 1 status), ошибок в журнале нет; два успешных STOP в конце.

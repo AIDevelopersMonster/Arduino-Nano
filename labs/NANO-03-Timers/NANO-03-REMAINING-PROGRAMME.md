@@ -21,7 +21,7 @@
 | R5.2 — A/B, CTC4/12, COM, FOC | [Смотреть](https://youtu.be/Cb7n8UJddww) | [Методика](R5.2-Compare-CTC-COM-FOC/README.md) · [Результаты](R5.2-Compare-CTC-COM-FOC/RESULTS.md) |
 | R5.3 — динамическая перенастройка TOP | [Смотреть](https://youtu.be/7wJLqL2b4JQ) | [Методика](R5.3-Dynamic-TOP/README.md) · [Результаты](R5.3-Dynamic-TOP/RESULTS.md) |
 | R5.4 — внешний счёт | [Смотреть](https://youtu.be/LpJuFTtJevc) | [Методика](R5.4-External-Clock/README.md) · [Результаты](R5.4-External-Clock/RESULTS.md) |
-| R5.5 — Input Capture | URL видео не зафиксирован | [Методика](R5.5-Input-Capture/README.md) · [Результаты](R5.5-Input-Capture/RESULTS.md) |
+| R5.5 — Input Capture | [Смотреть](https://youtu.be/WdDfmNKllZM) | [Методика](R5.5-Input-Capture/README.md) · [Результаты](R5.5-Input-Capture/RESULTS.md) |
 | R5.6 — тактовые домены | Следующая работа | — |
 | R6 — синхронизация таймеров | По плану | — |
 | R7 — OCM | По плану | — |
