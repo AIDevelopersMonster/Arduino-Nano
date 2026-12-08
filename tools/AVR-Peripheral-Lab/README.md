@@ -19,7 +19,7 @@ ATmega328PB · Arduino Nano · Monitor v0.1.1 · CTC 1000 Hz API ACCEPTANCE 5/5 
 
 [Дорожная карта](ROADMAP.md) · [Паспорт AVRPL-0.1.1-CTC-API](releases/0.1.1/README.md) · [Манифест версий и SHA](releases/0.1.1/manifest.json).
 
-Для уже прошитой платы — [Resume-Verified-Lab.ps1](Resume-Verified-Lab.ps1) или закреплённый Start-Logic2-Lab.ps1 по инструкции паспорта. Не нужен новый upload. [Export-VerifiedFirmware.ps1](Export-VerifiedFirmware.ps1) — архивирование оригинальной локальной сборки. Бинарные файлы ещё не опубликованы; исходники уже сохранены.
+Для уже прошитой платы — [Resume-Verified-Lab.ps1](Resume-Verified-Lab.ps1) или закреплённый Start-Logic2-Lab.ps1 по инструкции паспорта. Не нужен новый upload. [Export-VerifiedFirmware.ps1](Export-VerifiedFirmware.ps1) — архивирование оригинальной локальной сборки. [Готовая прошивка monitor.hex, ELF и листинг](releases/0.1.1/README.md#оригинальная-сборка-не-повторная-компиляция) опубликованы. HEX/ELF совпадают по SHA256 с исходной сборкой; LST архивирован, его первоначальный SHA256 не известен.
 
 ## Сборка и первичная установка v0.1.1 (исторический путь)
 

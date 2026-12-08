@@ -37,8 +37,50 @@
         "monitor.elf": "ddc59dd61e4974c71973834840987c5bc7e009abd899dfd871d5aab0216b01f7",
         "monitor.hex": "26df45439e47acb57401c1fbbf959e034cca4a15839a20bfd695593525385d2d"
       },
-      "original_binary_archive_status": "LOCAL_ONLY_NOT_IN_REPOSITORY",
-      "listing_sha256_at_build": null
+      "original_binary_archive_status": "GITHUB_VERIFIED_HEX_ELF_LISTING_ARCHIVED",
+      "listing_sha256_at_build": null,
+      "published_artifacts": {
+        "commit": "261a89f78ff262ef2d89c662cee9e58584fd3d4f",
+        "directory": "tools/AVR-Peripheral-Lab/releases/0.1.1",
+        "verification_date": "2026-12-08",
+        "files": {
+          "monitor.hex": {
+            "bytes": 13894,
+            "git_blob_sha": "bc72355c0ce7a9b1aa0d4bb9f808703a829984aa",
+            "sha256": "26df45439e47acb57401c1fbbf959e034cca4a15839a20bfd695593525385d2d",
+            "matches_recorded_build_sha256": true
+          },
+          "monitor.elf": {
+            "bytes": 71788,
+            "git_blob_sha": "9c75f440ffe4901399030c73da8fecc7bdbe131f",
+            "sha256": "ddc59dd61e4974c71973834840987c5bc7e009abd899dfd871d5aab0216b01f7",
+            "matches_recorded_build_sha256": true
+          },
+          "monitor.lst": {
+            "bytes": 127450,
+            "git_blob_sha": "9e51cd3c7fe634728563a51dbc5aae14e5188fda",
+            "sha256": "23697e7df356574caf556bc7a6424dd5e5fad10c58a80d2c49fcd252d6f5122c",
+            "matches_recorded_build_sha256": null
+          }
+        },
+        "hex_validation": {
+          "records": 310,
+          "flash_data_bytes": 4932,
+          "first_address": "0x0000",
+          "last_address": "0x1343",
+          "record_checksums_pass": true,
+          "eof_present": true,
+          "application_range_pass": true
+        },
+        "elf_validation": {
+          "elf_class": 32,
+          "endianness": "little",
+          "e_machine": 83,
+          "architecture": "AVR",
+          "entry": "0x0000"
+        },
+        "note": "SHA256 computed over decoded bytes retrieved from GitHub at the upload commit. HEX and ELF match the recorded original build hashes. LST digest was not recorded at build; newly published listing hash identifies the archived file but does not independently establish original identity. Firmware image is application-only, not a Urboot or fuse backup."
+      }
     }
   },
   "host": {

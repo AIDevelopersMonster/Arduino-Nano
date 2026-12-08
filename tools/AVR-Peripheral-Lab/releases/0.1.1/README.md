@@ -31,7 +31,17 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File $script -Revision $rev -Port COM4
 
 Операторская папка: Desktop/NANO/AVR-Peripheral-Lab/versions/eb7766fdffe7/firmware. Исходные monitor.c, monitor.elf и monitor.hex идентифицируются по SHA256 из манифеста. Образ 4932 байта, последняя запись 0x1343, boot start 0x7E80; AVRDUDE записал и проверил 5120 байт после подготовки. monitor.lst и image-check.json — вспомогательные артефакты; исходный SHA256 листинга при сборке не был зафиксирован.
 
-**Статус:** точные бинарные файлы ещё не представлены в GitHub; их отсутствие не скрывается. Не публиковать случайно повторно собранный HEX под SHA оригинала. [Export-VerifiedFirmware.ps1](../../Export-VerifiedFirmware.ps1) проверяет три исходных SHA256, затем сохраняет копии исходников, HEX, ELF, LST и контрольный манифест в новый локальный архив. Не запускает компилятор, не пишет MCU и не публикует данные автоматически. После локального экспорта оригиналы можно добавить в эту папку releases/0.1.1/firmware (для игнорируемых git-расширений использовать адресный git add -f, не добавлять чужие изменения). До фактической загрузки статус LOCAL_ONLY.
+**Статус: GITHUB_VERIFIED_HEX_ELF_LISTING_ARCHIVED.** Оператор опубликовал три файла; содержимое прочитано обратно из GitHub и проверено 08.12.2026. SHA256 HEX/ELF совпадают с протоколом первоначальной сборки. Для LST SHA256 зафиксирован впервые при этой проверке.
+
+| Артефакт | Размер, байт | SHA256 |
+|---|---:|---|
+| [monitor.hex](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/261a89f78ff262ef2d89c662cee9e58584fd3d4f/tools/AVR-Peripheral-Lab/releases/0.1.1/monitor.hex) | 13894 | `26df45439e47acb57401c1fbbf959e034cca4a15839a20bfd695593525385d2d` |
+| [monitor.elf](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/261a89f78ff262ef2d89c662cee9e58584fd3d4f/tools/AVR-Peripheral-Lab/releases/0.1.1/monitor.elf) | 71788 | `ddc59dd61e4974c71973834840987c5bc7e009abd899dfd871d5aab0216b01f7` |
+| [monitor.lst](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/261a89f78ff262ef2d89c662cee9e58584fd3d4f/tools/AVR-Peripheral-Lab/releases/0.1.1/monitor.lst) | 127450 | `23697e7df356574caf556bc7a6424dd5e5fad10c58a80d2c49fcd252d6f5122c` |
+
+[Точный коммит загрузки](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/261a89f78ff262ef2d89c662cee9e58584fd3d4f/tools/AVR-Peripheral-Lab/releases/0.1.1). Intel HEX: 310 записей с корректными контрольными суммами, EOF присутствует, 4932 уникальных байта данных в диапазоне 0x0000–0x1343; граница приложения 0x7E80 не пересечена. ELF: ELF32, little-endian, e_machine=83 (AVR). Это готовый образ **приложения**, не полный образ Flash с Urboot и не резервная копия fuse/lock. Для уже работающего стенда запись не нужна.
+
+[Export-VerifiedFirmware.ps1](../../Export-VerifiedFirmware.ps1) оставлен для локального архивирования оригинальных файлов без перекомпиляции и без записи в MCU. Для LST исходная контрольная сумма неизвестна, поэтому идентичность исходному листингу отдельно не доказана. Новая сборка не выполнялась.
 
 Для воспроизведения сборки на другой машине использовать [Start-Lab.ps1 из eb7766f](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/eb7766fdffe7907b7e4d2d0e317512fb3fb14d25/tools/AVR-Peripheral-Lab/Start-Lab.ps1) с -Revision eb7766fdffe7907b7e4d2d0e317512fb3fb14d25 **без -Upload**. ELF может зависеть от путей сборки и debug metadata. Публикация новых бинарных артефактов и запись контроллера — отдельные действия.
 
