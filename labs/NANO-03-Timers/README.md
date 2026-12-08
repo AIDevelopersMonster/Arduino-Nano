@@ -20,6 +20,10 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 
 [Видео KONTAKTS: автоматизация пяти таймеров ATmega328PB через Logic 2 API](https://youtu.be/XSVQhPi6m-U).
 
+[Короткая демонстрация автоматизированного стенда (YouTube Shorts)](https://youtube.com/shorts/KyKOEJJHXkQ).
+
+[Структурная схема автоматизированного стенда](../../tools/AVR-Peripheral-Lab/docs/AVR-Peripheral-Lab-Architecture-v1.1.svg) · [Методические указания R5.1 (PDF)](R5.1-Counter-Flags-TEMP/NANO-03_R5.1_Normal_TEMP_W1C_RU.pdf).
+
 **[KONTAKTS AVR Peripheral Lab](../../tools/AVR-Peripheral-Lab/README.md)**: одна резидентная прошивка Monitor v0.1.1 + Urboot, локальный GUI и управление всеми пятью таймерами через UART0. Первичная визуальная и последующая автоматическая количественная проверка CTC 1000 Гц выполнены для каждого из пяти таймеров. Повторная прошивка для изменения регистров не требуется.
 
 - [Статус, новая разводка, результаты и задачи на продолжение](AVR-PERIPHERAL-LAB-STATUS.md).
