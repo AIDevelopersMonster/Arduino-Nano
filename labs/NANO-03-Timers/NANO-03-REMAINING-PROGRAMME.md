@@ -17,10 +17,10 @@
 | NANO-03.4 — Timer1, работа с имитатором | [Смотреть](https://youtu.be/Y-E239nb364) | [Timer1](04-Timer1/README.md) |
 | Timer2, Timer3, Timer4 — индивидуальные материалы | Отдельные URL не зафиксированы | [Timer2](05-Timer2/02-PRACTICE.md) · [Timer3](06-Timer3/README.md) · [Timer4](07-Timer4/README.md) |
 | AVR Peripheral Lab — автоматическая CTC-приёмка пяти таймеров | [Подробное видео](https://youtu.be/XSVQhPi6m-U) · [Демонстрация стенда, Shorts](https://youtube.com/shorts/KyKOEJJHXkQ) | [Стенд](../../tools/AVR-Peripheral-Lab/README.md) |
-| R5.1 — Normal, TEMP, W1C | URL отдельного видео не зафиксирован | [Методика](R5.1-Counter-Flags-TEMP/README.md) · [Результаты](R5.1-Counter-Flags-TEMP/RESULTS.md) |
-| R5.2 — A/B, CTC4/12, COM, FOC | URL отдельного видео не зафиксирован | [Методика](R5.2-Compare-CTC-COM-FOC/README.md) · [Результаты](R5.2-Compare-CTC-COM-FOC/RESULTS.md) |
+| R5.1 — Normal, TEMP, W1C | [Смотреть](https://youtu.be/RZnht5VM11U) | [Методика](R5.1-Counter-Flags-TEMP/README.md) · [Результаты](R5.1-Counter-Flags-TEMP/RESULTS.md) |
+| R5.2 — A/B, CTC4/12, COM, FOC | [Смотреть](https://youtu.be/Cb7n8UJddww) | [Методика](R5.2-Compare-CTC-COM-FOC/README.md) · [Результаты](R5.2-Compare-CTC-COM-FOC/RESULTS.md) |
 | R5.3 — динамическая перенастройка TOP | [Смотреть](https://youtu.be/7wJLqL2b4JQ) | [Методика](R5.3-Dynamic-TOP/README.md) · [Результаты](R5.3-Dynamic-TOP/RESULTS.md) |
-| R5.4 — внешний счёт | URL отдельного видео не зафиксирован | [Методика](R5.4-External-Clock/README.md) · [Результаты](R5.4-External-Clock/RESULTS.md) |
+| R5.4 — внешний счёт | [Смотреть](https://youtu.be/LpJuFTtJevc) | [Методика](R5.4-External-Clock/README.md) · [Результаты](R5.4-External-Clock/RESULTS.md) |
 | R5.5 — Input Capture | URL видео не зафиксирован | [Методика](R5.5-Input-Capture/README.md) · [Результаты](R5.5-Input-Capture/RESULTS.md) |
 | R5.6 — тактовые домены | Следующая работа | — |
 | R6 — синхронизация таймеров | По плану | — |

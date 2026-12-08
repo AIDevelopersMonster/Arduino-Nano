@@ -4,6 +4,8 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 
 [Видео NANO-03.1–03.2](https://youtu.be/20PJWRaTMWM) · [Схема подключения](img/wiring.svg) · [Иллюстрации](img/) · [NANO-02](https://doi.org/10.5281/zenodo.24885549)
 
+[Полный указатель видео и методик NANO-03](NANO-03-REMAINING-PROGRAMME.md#видеоматериалы-курса)
+
 ## Части цикла
 - [03.1 — Пять таймеров](01-Five-Timers/README.md): HARDWARE PASS для v1.1.
 - [03.2 — Автономность CPU](02-CPU-Autonomy/README.md): HARDWARE PASS.
