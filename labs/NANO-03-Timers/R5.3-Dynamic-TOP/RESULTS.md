@@ -4,6 +4,8 @@
 
 [Методика](README.md) · [Закреплённый сценарий](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/41a9a90cf1c8f752575dc3e66798ff12329223b1/labs/NANO-03-Timers/R5.3-Dynamic-TOP/run_r5_3.py)
 
+[Видео R5.3 — динамическая перенастройка TOP](https://youtu.be/7wJLqL2b4JQ) · [Методические указания R5.3 (PDF, RU)](NANO-03_R5.3_Dynamic_TOP_RU.pdf)
+
 ## 1. Источник и целостность
 
 Первичный ZIP оператора: `20261208T092018Z-a156c68d.zip`, 11455 байт, 7 файлов, SHA256 `97786704987d7663c0fd901c300ebbd9dcda4d7da099fae3fd3dbddec2688a95`. Прогон 2026-12-08 09:20:18.360573–09:21:08.402400 UTC (50.041827 с). SHA256 R5.3-report.json: `75e7952a855eeb43f36d2d8d02d79cf4074a5230097049c4b2d1fff0da083daa`. CRC ZIP и всех 3 SAL-контейнеров прошли; SHA256 и размер всех 6 SAL/CSV совпали со сводным отчётом. В meta.json каждого SAL isSimulation=false. Внутренний проприетарный бинарный поток не декодирован; независимый пересчёт выполнен по CSV.
