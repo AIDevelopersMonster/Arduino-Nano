@@ -6,6 +6,8 @@
 
 ## Исходники и испытания
 
+[Видео KONTAKTS: автоматизация пяти таймеров ATmega328PB через Logic 2 API](https://youtu.be/XSVQhPi6m-U).
+
 | Компонент | Неизменяемая редакция |
 |---|---|
 | Firmware, инструменты сборки, исходная карта устройства | [eb7766f](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/eb7766fdffe7907b7e4d2d0e317512fb3fb14d25/tools/AVR-Peripheral-Lab) |
