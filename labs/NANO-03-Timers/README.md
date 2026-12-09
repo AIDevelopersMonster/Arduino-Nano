@@ -8,7 +8,7 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 
 ## Части цикла
 - [03.1 — Пять таймеров](01-Five-Timers/README.md): HARDWARE PASS для v1.1 (по историческому протоколу) · [PDF RU](01-Five-Timers/NANO-03.1_Five_Hardware_Timers_RU.pdf).
-- [03.2 — Автономность CPU](02-CPU-Autonomy/README.md): HARDWARE PASS.
+- [03.2 — Автономность CPU](02-CPU-Autonomy/README.md): HARDWARE PASS по историческому протоколу · [PDF RU v1.1](02-CPU-Autonomy/NANO-03.2_CPU_Autonomy_RU.pdf).
 - [03.3 Timer0](03-Timer0/README.md) — HTML-модель опубликована; **HARDWARE PASS** для 15 фаз v1.0 ([результаты](03-Timer0/hardware/RESULTS.md)) · [Видео NANO-03.3H](https://youtu.be/aW0lj1X_FeA). 
 - [03.4 — Timer1](04-Timer1/README.md) — имитатор и методички RU/EN опубликованы; 13/13 проверок ядра PASS; предыдущая аппаратная сессия PARTIAL ([архив](04-Timer1/hardware/PREVIOUS-SESSION.md)); единая прошивка v1.0 CANDIDATE, 13 фаз ([методика](04-Timer1/hardware/README.md)), ещё не испытана.
 - 03.5 — Timer2: [HTML-имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-03-Timers/05-Timer2/index.html), [практика RU](05-Timer2/02-PRACTICE.md), [EN](05-Timer2/02-PRACTICE-EN.md), [пособие PDF](05-Timer2/NANO-03.5H_Timer2_C_ASM_RU.pdf), [прежняя аппаратная методика](05-Timer2/hardware/README.md). На универсальном стенде CTC 1 кГц визуально подтверждён.
