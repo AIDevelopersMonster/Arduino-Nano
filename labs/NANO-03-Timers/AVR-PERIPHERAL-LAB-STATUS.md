@@ -142,4 +142,4 @@ Logic 2 открыт, Automation Server включён, ручной захва�
 
 ## R5.6 — тактовые домены Timer2
 
-[Методика и сценарий](R5.6-Clock-Domains/README.md) подготовлены. Модель ASSR и арифметика CS/RTC прошли self-test. Пять новых синхронных опытов /1024, /256, /64, /8, /1 предстоят; /32, /128 приняты R5.1. AS2/EXCLK, RTC hardware и PRR write: NOT RUN. На штатной Nano не менять ASSR, fuse или прошивку. Снять R5.5 loopback и вернуть CH1 на D5.
+[Протокол R5.6](R5.6-Clock-Domains/RESULTS.md): **PASS_R5_6_SYNC_SELECTED_TESTS**, 138/138, 5/5, 24 890 периодов, 10/10 SHA256. /32, /128 приняты R5.1. AS2/EXCLK, RTC hardware и PRR write: NOT RUN. [Видео R5.6 — асинхронный Timer2, ASSR и RTC](https://youtu.be/JeZg380al6k). [PDF](R5.6-Clock-Domains/NANO-03_R5.6_Clock_Domains_ASSR_RTC_RU.pdf). Замечание: CH1 повторяет CH4, 50 504 пары фронтов; причина не установлена. Перед R6 проверить снятие loopback и независимый CH1 на D5. R5 завершён в границах программы.
