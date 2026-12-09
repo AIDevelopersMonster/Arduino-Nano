@@ -72,4 +72,6 @@ Fuse не менять (в опыте FF D7 F5, lock FF). Запись стир�
 VS Code + Codex / Codex CLI: открыть каталог, поручить проверить регистры, сборку и анализ CSV; не разрешать запись устройства или изменение fuse без явной команды. Скрипт анализа использует только стандартную библиотеку Python.
 Исходники здесь реконструированы по опубликованным в ходе занятия фрагментам; бинарная идентичность локальным ELF/HEX не установлена. 
 
-[Глава 16 — сравнительная архитектура пяти таймеров](16-Comparative-Architecture/README.md) · [Реестр книги](BOOK-PLAN.md).
+[Глава 16 — сравнительная архитектура пяти таймеров (PDF RU)](16-Comparative-Architecture/NANO-03_Chapter16_Comparative_Timer_Architecture_RU.pdf) · [Реестр книги](BOOK-PLAN.md).
+
+[Приложение A — устройство AVR Peripheral Lab (PDF RU)](Appendix-A-AVR-Peripheral-Lab/NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf) · [Приложение B — PowerShell/Python](Appendix-B-Automation/README.md).
