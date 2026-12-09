@@ -1,4 +1,6 @@
 # NANO-03 R7 — Output Compare Modulator (OCM)
+
+[Видео R7 — OCM, Timer3/Timer4, аппаратная логика AND/OR](https://youtu.be/kWpJsNH0zxw)
 KONTAKTS · ATmega328PB · DESIGN / HARDWARE NOT RUN
 
 ## Цель
