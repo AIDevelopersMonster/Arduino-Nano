@@ -1,6 +1,6 @@
 # NANO-03 — Аппаратные таймеры изнутри
 KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
-Редакция плана 1.5 · 09.12.2026
+Редакция плана 1.6 · 09.12.2026
 Статус: подготовка общего инженерно-технического пособия RU. Английская редакция после стабилизации RU.
 
 ## Правила работы
@@ -19,8 +19,8 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 | 03 | [Timer0](03-Timer0/pdf/NANO-03.3_Timer0_Architecture_and_Laboratory_RU.pdf) | Сводный PDF RU опубликован, 13 стр.; прежние пособия сохранены |
 | 04 | [Timer1](04-Timer1/pdf/NANO-03.4H_Timer1_Architecture_and_Laboratory_RU.pdf) | Сводный PDF RU опубликован; 15 стр.; Git blob проверен |
 | 05 | [Timer2](05-Timer2/NANO-03.5H_Timer2_Architecture_and_Laboratory_RU.pdf) | Сводный PDF RU опубликован; 15 стр.; Git blob проверен |
-| 06 | [Timer3](06-Timer3/README.md) | NEXT: сводный PDF RU подготовлен, проверен, ожидает загрузки; прежнее пособие сохранить |
-| 07 | [Timer4](07-Timer4/NANO-03.7H_Timer4_C_ASM_RU.pdf) | PDF RU имеется; актуализировать |
+| 06 | [Timer3](06-Timer3/NANO-03.6H_Timer3_Architecture_and_Laboratory_RU.pdf) | Сводный PDF RU опубликован; 14 стр.; Git blob проверен |
+| 07 | [Timer4](07-Timer4/README.md) | NEXT: сводный PDF RU подготовлен, проверен, ожидает загрузки; прежнее пособие сохранить |
 | 08 | [R5.1 Normal, TEMP, W1C](R5.1-Counter-Flags-TEMP/NANO-03_R5.1_Normal_TEMP_W1C_RU.pdf) | PDF RU опубликован; редакционная проверка |
 | 09 | [R5.2 Compare, CTC, COM, FOC](R5.2-Compare-CTC-COM-FOC/NANO-03_R5.2_Compare_CTC_COM_FOC_RU.pdf) | PDF RU опубликован; редакционная проверка |
 | 10 | [R5.3 Dynamic TOP](R5.3-Dynamic-TOP/NANO-03_R5.3_Dynamic_TOP_RU.pdf) | PDF RU опубликован; редакционная проверка |
@@ -58,7 +58,9 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 
 Глава 05: сводный PDF RU, 15 стр., Git blob `2ac772fa57e126819ce1fcef3c3336c49f3a020a` проверен; RTC hardware NOT RUN.
 
-Текущий документ: NANO-03.6H — Timer3. PDF RU v1.0, 14 стр., `NANO-03.6H_Timer3_Architecture_and_Laboratory_RU.pdf`, SHA256 `7fbb3784ae486d5990d1281697a005f16db9982b10bdbf74df624d0ac14e01b9`, Git blob `4fa6cc6c3d6f47ee6bb4a4411cc45a56492f0154`. Загрузить в 06-Timer3/ рядом с прежним пособием; после проверки blob актуализировать ссылки и перейти к 07 — Timer4. Источники R5.1/R5.2/R6/R7; первичные CSV при редактуре не перепроверялись; T3/ICP3 NOT RUN, отдельный имитатор Timer3 отсутствует в каталоге.
+Глава 06: сводный PDF RU, 14 стр., Git blob `0f96c22179ba1a38f75d2687707245061b9683fa`, SHA256 `44b2813c9e3e0a903e0e9c1ac4852c1e1ce7bb6c7efe4ec290bfb253bf7193e8`. Опубликованный blob совпал с фактическим локальным PDF; ранее записанные контрольные суммы заменены на проверенные. T3/ICP3 NOT RUN.
+
+Текущий документ: NANO-03.7H — Timer4. PDF RU v1.0, 14 стр., `NANO-03.7H_Timer4_Architecture_and_Laboratory_RU.pdf`, SHA256 `d06c15b611d81c0cb4ca8859d6383f5b4529b7b99b662f94092a2bdd78a97839`, Git blob `343ac6601617e79f0ff62198a1129f3dc348cd54`. Загрузить в 07-Timer4/ рядом с прежним пособием; после проверки blob закрыть раздел индивидуальной архитектуры (главы 01–07). R7.2 повторно пересчитан: 19892 периода, 9961,318017 Гц, duty 50,002116%; более ранние CSV не перепроверены. T4/ICP4 NOT RUN. Следующая глава 08 — редакционная проверка R5.1 Normal, TEMP, W1C. Существующий PDF сначала проверить; не создавать дубликат без необходимости.
 
 ## Финальная сборка
 Единое оглавление, сквозные ссылки/нумерация, унификация обозначений, библиография, контрольные вопросы, RU PDF, затем EN, презентационные материалы и публикация с DOI. До завершения R4 не заявлять полную комплектность.
