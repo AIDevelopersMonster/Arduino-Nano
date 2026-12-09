@@ -1,6 +1,6 @@
 # NANO-03 R6 — аппаратная синхронизация таймеров
 
-KONTAKTS · ATmega328PB · **CANDIDATE / HARDWARE NOT RUN**. CSV self-test: 14/14.
+KONTAKTS · ATmega328PB · **SELECTED HARDWARE PASS (documented in PDF)**. CSV self-test: 14/14.
 
 [Видео KONTAKTS — R6: TSM, PSRSYNC, PSRASY и аппаратная координация пяти таймеров](https://youtu.be/cKCTvFAetlI) · [Методические указания R6 (PDF, RU)](NANO-03_R6_Timer_Synchronization_RU.pdf).
 
@@ -28,4 +28,6 @@ Logic 2 API 10430, COM4 через действующий host 5237c9c, Monitor 
 - [run_r6.py](run_r6.py) Git blob e7a97b5f0e7e2fbd2f21decdfd75238645947dc5; SHA256 f708dcf7afdc6f9cfcdc4960d0cff9e32cbc5fcf3451dc399968a2f0c80f9dac.
 - [r6_analysis.py](r6_analysis.py) Git blob 832e2c0f0f1d22b1680da171810d293465c9fb94; SHA256 52cabd3003b04a9c4ab0ee3d89027fedca5670b67196fb2ffa8619f8bef9dc41.
 - [helper R5.1](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/4788cd7ee9b0e6662249b3bbff339ba742227084/labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/run_r5_1.py) закреплённая редакция.
-Оба файла проверены локально: run_r6.py --self-test, семь положительных и семь отрицательных синтетических CSV. Аппаратный сценарий ещё не испытан на MCU. Запустить --self-test перед --run. 
+Оба файла проверены локально: run_r6.py --self-test, семь положительных и семь отрицательных синтетических CSV. Аппаратная приёмка описана в опубликованном PDF: 528/528, 7/7, 12 188 полных периодов. Первичный архив R6 в текущей сессии недоступен; сведения перенесены из пособия, без новой независимой проверки. Запустить --self-test перед --run только при необходимости нового опыта. 
+
+[Пособие RU и протокол измерений](NANO-03_R6_Timer_Synchronization_RU.pdf) · [Видео](https://youtu.be/cKCTvFAetlI).
