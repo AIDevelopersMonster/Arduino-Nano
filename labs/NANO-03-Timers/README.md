@@ -13,7 +13,7 @@ KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 - [03.4 — Timer1](04-Timer1/README.md) · [Сводное пособие RU](04-Timer1/pdf/NANO-03.4H_Timer1_Architecture_and_Laboratory_RU.pdf) — имитатор и методички RU/EN опубликованы; 13/13 проверок ядра PASS; предыдущая аппаратная сессия PARTIAL ([архив](04-Timer1/hardware/PREVIOUS-SESSION.md)); единая прошивка v1.0 CANDIDATE, 13 фаз ([методика](04-Timer1/hardware/README.md)), ещё не испытана.
 - 03.5 — Timer2: [HTML-имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-03-Timers/05-Timer2/index.html), [практика RU](05-Timer2/02-PRACTICE.md), [EN](05-Timer2/02-PRACTICE-EN.md), [сводное пособие RU](05-Timer2/NANO-03.5H_Timer2_Architecture_and_Laboratory_RU.pdf), [прежнее пособие PDF](05-Timer2/NANO-03.5H_Timer2_C_ASM_RU.pdf), [прежняя аппаратная методика](05-Timer2/hardware/README.md). Normal/CTC подтверждены в выбранных конфигурациях; 7/7 предделителей по R5.1/R5.6. ASSR busy и RTC hardware NOT RUN.
 - [03.6 — Timer3](06-Timer3/README.md) · [Сводное пособие RU](06-Timer3/NANO-03.6H_Timer3_Architecture_and_Laboratory_RU.pdf): самостоятельное пособие RU; CTC4/12, TCNT3, выбранные синхронизация и OCM подтверждены по протоколам. T3/ICP3 NOT RUN.
-- [03.7 — Timer4](07-Timer4/README.md): [Прежнее пособие RU](07-Timer4/NANO-03.7H_Timer4_C_ASM_RU.pdf); CTC4/12, TCNT4, выбранные синхронизация и OCM подтверждены по протоколам. T4/ICP4 NOT RUN.
+- [03.7 — Timer4](07-Timer4/README.md) · [Сводное пособие RU](07-Timer4/NANO-03.7H_Timer4_Architecture_and_Laboratory_RU.pdf): [Прежнее пособие RU](07-Timer4/NANO-03.7H_Timer4_C_ASM_RU.pdf); CTC4/12, TCNT4, выбранные синхронизация и OCM подтверждены по протоколам. T4/ICP4 NOT RUN.
 
 Каждая часть не более часа. Совместные режимы — отдельный этап. IRQ и PWM отдельно в NANO-04/05.
 - [Анализ CSV](analyze.py), [протокол измерений](measurements.md).
@@ -71,3 +71,5 @@ Fuse не менять (в опыте FF D7 F5, lock FF). Запись стир�
 
 VS Code + Codex / Codex CLI: открыть каталог, поручить проверить регистры, сборку и анализ CSV; не разрешать запись устройства или изменение fuse без явной команды. Скрипт анализа использует только стандартную библиотеку Python.
 Исходники здесь реконструированы по опубликованным в ходе занятия фрагментам; бинарная идентичность локальным ELF/HEX не установлена. 
+
+[Глава 16 — сравнительная архитектура пяти таймеров](16-Comparative-Architecture/README.md) · [Реестр книги](BOOK-PLAN.md).
