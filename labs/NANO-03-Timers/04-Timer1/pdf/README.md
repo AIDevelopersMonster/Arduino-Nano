@@ -2,6 +2,8 @@
 
 KONTAKTS · ATmega328PB
 
+- [Сводное пособие RU — архитектура, C/ASM, имитатор и физические результаты R5.1–R5.5](NANO-03.4H_Timer1_Architecture_and_Laboratory_RU.pdf)
+
 - [Русская версия / Russian (PDF)](NANO-03.4_Timer1_Laboratory_Guide_RU.pdf)
 - [English version / Английская версия (PDF)](NANO-03.4_Timer1_Laboratory_Guide_EN.pdf)
 
