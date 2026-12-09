@@ -74,4 +74,6 @@ VS Code + Codex / Codex CLI: открыть каталог, поручить п�
 
 [Глава 16 — сравнительная архитектура пяти таймеров (PDF RU)](16-Comparative-Architecture/NANO-03_Chapter16_Comparative_Timer_Architecture_RU.pdf) · [Реестр книги](BOOK-PLAN.md).
 
-[Приложение A — устройство AVR Peripheral Lab (PDF RU)](Appendix-A-AVR-Peripheral-Lab/NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf) · [Приложение B — PowerShell/Python](Appendix-B-Automation/README.md).
+[Приложение A — устройство AVR Peripheral Lab (PDF RU)](Appendix-A-AVR-Peripheral-Lab/NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf) · [Приложение B — PowerShell/Python (PDF RU)](Appendix-B-Automation/NANO-03_Appendix_B_PowerShell_Python_Automation_RU.pdf).
+
+[Приложение C — анализ измерений, CSV и воспроизводимость](Appendix-C-Measurements/README.md).
