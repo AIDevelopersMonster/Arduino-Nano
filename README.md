@@ -99,4 +99,5 @@
 
 - [Лабораторный цикл](labs/NANO-03-Timers/README.md)
 - [Видео NANO-03.1–03.2](https://youtu.be/20PJWRaTMWM)
+- [Видео R6 — аппаратная синхронизация таймеров (TSM, PSRSYNC, PSRASY)](https://youtu.be/cKCTvFAetlI) · [Методика R6](labs/NANO-03-Timers/R6-Synchronization/README.md)
 - 03.1 и 03.2: HARDWARE PASS; 03.3–03.6: план (Timer0, Timer1, Timer2, Timer3/4). Каждая часть до 60 минут.
