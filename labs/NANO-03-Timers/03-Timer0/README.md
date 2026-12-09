@@ -1,5 +1,7 @@
 # NANO-03.3 — Timer/Counter0
 
+[Сводное пособие RU (13 стр.)](pdf/NANO-03.3_Timer0_Architecture_and_Laboratory_RU.pdf) · [Реестр книги](../BOOK-PLAN.md). Исторические пособия сохранены.
+
 **Статус:** учебная HTML-модель опубликована; **HARDWARE PASS** для 15 фаз v1.0 ([результаты](hardware/RESULTS.md)).
 
 [Интерактивная демонстрация (index.html)](index.html) · [Общий цикл](../README.md)
