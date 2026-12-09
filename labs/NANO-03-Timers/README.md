@@ -77,3 +77,5 @@ VS Code + Codex / Codex CLI: открыть каталог, поручить п�
 [Приложение A — устройство AVR Peripheral Lab (PDF RU)](Appendix-A-AVR-Peripheral-Lab/NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf) · [Приложение B — PowerShell/Python (PDF RU)](Appendix-B-Automation/NANO-03_Appendix_B_PowerShell_Python_Automation_RU.pdf).
 
 [Приложение C — анализ измерений, CSV и воспроизводимость](Appendix-C-Measurements/README.md).
+
+[Русская книга — сборочная редакция 1.0, 294 страницы](Book-RU/README.md) (PDF подготовлен, ожидает загрузки).
