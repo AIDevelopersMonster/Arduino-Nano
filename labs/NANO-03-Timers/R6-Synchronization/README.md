@@ -2,6 +2,8 @@
 
 KONTAKTS · ATmega328PB · **CANDIDATE / HARDWARE NOT RUN**. CSV self-test: 14/14.
 
+[Видео KONTAKTS — R6: TSM, PSRSYNC, PSRASY и аппаратная координация пяти таймеров](https://youtu.be/cKCTvFAetlI) · [Методические указания R6 (PDF, RU)](NANO-03_R6_Timer_Synchronization_RU.pdf).
+
 Перед запуском при отключённом питании снять ВСЕ межвыводные перемычки, проверить общий GND и восстановить CH0 D6, CH1 D5, CH2 D9, CH3 D10, CH4 D11, CH5 D3, CH6 D2, CH7 D7. Без нагрузок и внешних источников. R6.0 проверяет каждый вывод отдельно: остальные входы с подтяжкой, только один активный выход LOW. При ошибке не продолжать.
 
 ## Матрица
