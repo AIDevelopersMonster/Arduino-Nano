@@ -24,7 +24,7 @@
 | R5.5 — Input Capture | [Смотреть](https://youtu.be/WdDfmNKllZM) | [Методика](R5.5-Input-Capture/README.md) · [Результаты](R5.5-Input-Capture/RESULTS.md) |
 | R5.6 — тактовые домены | [Смотреть](https://youtu.be/JeZg380al6k) | [Методика](R5.6-Clock-Domains/README.md) · [PDF](R5.6-Clock-Domains/NANO-03_R5.6_Clock_Domains_ASSR_RTC_RU.pdf) · [Результаты](R5.6-Clock-Domains/RESULTS.md) |
 | R6 — синхронизация таймеров | [Смотреть](https://youtu.be/cKCTvFAetlI) | [Методика](R6-Synchronization/README.md) · [PDF](R6-Synchronization/NANO-03_R6_Timer_Synchronization_RU.pdf) |
-| R7 — OCM | По плану | — |
+| R7 — OCM | [Смотреть](https://youtu.be/kWpJsNH0zxw) | [Методика](R7-OCM/README.md) |
 
 Видео дополняют методики и первичные протоколы, но не заменяют измерительные доказательства. Отсутствие зафиксированного URL не означает, что видео не опубликовано. При регистрации нового видео добавить точный адрес в эту таблицу и README соответствующей работы; если доступен PDF, связать его с README. Не присваивать ролику номер лабораторной без подтверждения.
 
