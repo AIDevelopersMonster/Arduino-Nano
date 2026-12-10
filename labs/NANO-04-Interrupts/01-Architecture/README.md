@@ -1,9 +1,9 @@
 # NANO-04.1 — Архитектура прерываний ATmega328PB
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
-v0.1 · 10.12.2026 · THEORY / MODEL; HARDWARE NOT RUN
+v0.1 · 10.12.2026 · MODEL FUNCTIONAL PASS; HARDWARE NOT RUN
 
-[Программа](../README.md) · [Практикум](02-PRACTICE.md) · [Имитатор](index.html)
+[Программа](../README.md) · [Практикум](02-PRACTICE.md) · [Имитатор](index.html) · [Результаты](RESULTS.md)
 
 ## 1. Событие и процессор
 
@@ -147,3 +147,7 @@ reti
 - [Microchip ATmega328PB — Interrupt Vectors](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-F3266720-5DBF-4EA7-876C-81574D15CD24.html).
 - [Reset and Interrupt Handling](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-D7FDA569-DE8E-4844-93E5-3A7FD0B9DA02.html).
 - [Register Summary](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-05F454E7-6DE3-4D77-9C23-FEBE05568812.html).
+
+## Методическое пособие — v1.0 RU
+
+Подготовлено локально 10.12.2026; ожидает загрузки: `NANO-04.1_Interrupt_Architecture_RU.pdf`, 21 страница, 1 505 209 байт, SHA256 `81081d2973b555392236101c3fe41af9d05dbc57faf6262c4b2c064e2f6b0015`, Git blob `944170b2d2423e03f1a887ab6f3f2893ad04121b`. Часть I — архитектура, адреса, битовые карты, 45 векторов, PC/SP, C/ASM и модель. Часть II — P1–P10, 11 фактических скриншотов, диаграммы и результаты. 21 закладка, 23 ссылки. Все страницы отрисованы и проверены. 10/10 автоматических и 10/10 ручных функциональных критериев; отклонения действий P4/P7/P8/P9 и предел наблюдения P5 документированы. HARDWARE NOT RUN; ELF NOT RUN. Английская редакция ещё не подготовлена. При загрузке сверить фактический Git blob. Следующая стадия — машинный код без прошивки.
