@@ -1,0 +1,378 @@
+{
+  "edition": "RU 1.0 (assembly)",
+  "date": "2026-12-09",
+  "source_commit": "06a1bfb07c552086e6b9acf223363aae3a37b7c2",
+  "title": "Аппаратные таймеры изнутри",
+  "author": "А. А. Малачевский",
+  "orcid": "0009-0008-6009-3196",
+  "source_pages": 285,
+  "front_pages": 5,
+  "back_pages": 4,
+  "total_pages": 294,
+  "sources": [
+    {
+      "id": "01",
+      "source": "NANO-03.1_Five_Hardware_Timers_RU.pdf",
+      "size": 149218,
+      "git_blob_expected": "7126b3627ecc1f1c8c9bae4d167045b6b02b8e4a",
+      "git_blob_actual": "7126b3627ecc1f1c8c9bae4d167045b6b02b8e4a",
+      "sha256": "017bc9f2964bc3e0b7502256788691432e76cda216da8c3ad8df95035f862b62",
+      "pages": 12,
+      "published": true,
+      "book_pages": [
+        6,
+        17
+      ],
+      "repository_path": "labs/NANO-03-Timers/01-Five-Timers/NANO-03.1_Five_Hardware_Timers_RU.pdf"
+    },
+    {
+      "id": "02",
+      "source": "corrected/NANO-03.2_CPU_Autonomy_RU.pdf",
+      "size": 163271,
+      "git_blob_expected": "5b34063fbda62bbc6dcd38ded29f0caa831d0fe7",
+      "git_blob_actual": "5b34063fbda62bbc6dcd38ded29f0caa831d0fe7",
+      "sha256": "7818f559eff026aeef039e2d7324722f66695fab5e710a62704e7273e7fafc15",
+      "pages": 10,
+      "published": true,
+      "book_pages": [
+        18,
+        27
+      ],
+      "repository_path": "labs/NANO-03-Timers/02-CPU-Autonomy/NANO-03.2_CPU_Autonomy_RU.pdf"
+    },
+    {
+      "id": "03",
+      "source": "NANO-03.3_Timer0_Architecture_and_Laboratory_RU.pdf",
+      "size": 108007,
+      "git_blob_expected": "e6a3a8b656609ac538763d4fef0bb1717b9e7fa7",
+      "git_blob_actual": "e6a3a8b656609ac538763d4fef0bb1717b9e7fa7",
+      "sha256": "bf5dff98b1b56fa49a4efc9588935487a1936857cce6a232f72c2f4e57f88454",
+      "pages": 13,
+      "published": true,
+      "book_pages": [
+        28,
+        40
+      ],
+      "repository_path": "labs/NANO-03-Timers/03-Timer0/pdf/NANO-03.3_Timer0_Architecture_and_Laboratory_RU.pdf"
+    },
+    {
+      "id": "04",
+      "source": "NANO-03.4H_Timer1_Architecture_and_Laboratory_RU.pdf",
+      "size": 143965,
+      "git_blob_expected": "f27c03648b04a1eb9b72a5cc47546b1e60b31876",
+      "git_blob_actual": "f27c03648b04a1eb9b72a5cc47546b1e60b31876",
+      "sha256": "a6bbccc8c27b468c1b13ba2c656f27e91da147a9127c0708899102cf835ace4d",
+      "pages": 15,
+      "published": true,
+      "book_pages": [
+        41,
+        55
+      ],
+      "repository_path": "labs/NANO-03-Timers/04-Timer1/pdf/NANO-03.4H_Timer1_Architecture_and_Laboratory_RU.pdf"
+    },
+    {
+      "id": "05",
+      "source": "NANO-03.5H_Timer2_Architecture_and_Laboratory_RU.pdf",
+      "size": 123494,
+      "git_blob_expected": "2ac772fa57e126819ce1fcef3c3336c49f3a020a",
+      "git_blob_actual": "2ac772fa57e126819ce1fcef3c3336c49f3a020a",
+      "sha256": "7f5a513017c6ac5750895b979c0cfafe64c9b272f1c9a4768d20210cb86ad1e6",
+      "pages": 15,
+      "published": true,
+      "book_pages": [
+        56,
+        70
+      ],
+      "repository_path": "labs/NANO-03-Timers/05-Timer2/NANO-03.5H_Timer2_Architecture_and_Laboratory_RU.pdf"
+    },
+    {
+      "id": "06",
+      "source": "NANO-03.6H_Timer3_Architecture_and_Laboratory_RU.pdf",
+      "size": 146985,
+      "git_blob_expected": "0f96c22179ba1a38f75d2687707245061b9683fa",
+      "git_blob_actual": "0f96c22179ba1a38f75d2687707245061b9683fa",
+      "sha256": "44b2813c9e3e0a903e0e9c1ac4852c1e1ce7bb6c7efe4ec290bfb253bf7193e8",
+      "pages": 14,
+      "published": true,
+      "book_pages": [
+        71,
+        84
+      ],
+      "repository_path": "labs/NANO-03-Timers/06-Timer3/NANO-03.6H_Timer3_Architecture_and_Laboratory_RU.pdf"
+    },
+    {
+      "id": "07",
+      "source": "NANO-03.7H_Timer4_Architecture_and_Laboratory_RU.pdf",
+      "size": 147793,
+      "git_blob_expected": "69cb0b9c3b5c3ed15ddd2e9ec855910382219686",
+      "git_blob_actual": "69cb0b9c3b5c3ed15ddd2e9ec855910382219686",
+      "sha256": "6d5fce2c89bd9105068429ec887131beee6399119047ae414771ac713c78debf",
+      "pages": 14,
+      "published": true,
+      "book_pages": [
+        85,
+        98
+      ],
+      "repository_path": "labs/NANO-03-Timers/07-Timer4/NANO-03.7H_Timer4_Architecture_and_Laboratory_RU.pdf"
+    },
+    {
+      "id": "08",
+      "source": "qa/book-audit/NANO-03_R5.1_Normal_TEMP_W1C_RU.pdf",
+      "size": 124179,
+      "git_blob_expected": "98ae6a3de6760ae3af4b674a3149dbf3d2a082d8",
+      "git_blob_actual": "98ae6a3de6760ae3af4b674a3149dbf3d2a082d8",
+      "sha256": "3b55f290b8a57cbad7955bf731f9d358b246390a8d3af6ff1e86fbb22fe3de02",
+      "pages": 16,
+      "published": true,
+      "book_pages": [
+        99,
+        114
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/NANO-03_R5.1_Normal_TEMP_W1C_RU.pdf"
+    },
+    {
+      "id": "09",
+      "source": "qa/book-audit/NANO-03_R5.2_Compare_CTC_COM_FOC_RU.pdf",
+      "size": 171043,
+      "git_blob_expected": "3b768b7003a43573fe405383ef856f0ba4c0644f",
+      "git_blob_actual": "3b768b7003a43573fe405383ef856f0ba4c0644f",
+      "sha256": "3175c31288367155cff0c752e8cddd43d9afabdf99363294e27f2e5043e8bb0d",
+      "pages": 19,
+      "published": true,
+      "book_pages": [
+        115,
+        133
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/NANO-03_R5.2_Compare_CTC_COM_FOC_RU.pdf"
+    },
+    {
+      "id": "10",
+      "source": "qa/book-audit/NANO-03_R5.3_Dynamic_TOP_RU.pdf",
+      "size": 155762,
+      "git_blob_expected": "75f077b8273c9e113f992edc15c85fd84df8db62",
+      "git_blob_actual": "75f077b8273c9e113f992edc15c85fd84df8db62",
+      "sha256": "b3abec0f5909c47d9534aaa28f961dec20bfb2f1016150830b4d8a9dfd8880bb",
+      "pages": 15,
+      "published": true,
+      "book_pages": [
+        134,
+        148
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.3-Dynamic-TOP/NANO-03_R5.3_Dynamic_TOP_RU.pdf"
+    },
+    {
+      "id": "11",
+      "source": "qa/book-audit/NANO-03_R5.4_External_Clock_RU.pdf",
+      "size": 146424,
+      "git_blob_expected": "3cf5ccdd9c17e7567f61d44a73ed2261f7150fe2",
+      "git_blob_actual": "3cf5ccdd9c17e7567f61d44a73ed2261f7150fe2",
+      "sha256": "15f31cb70310b83d92f05574e708d9098a4d55e9bd82ca09292173279cc7f952",
+      "pages": 13,
+      "published": true,
+      "book_pages": [
+        149,
+        161
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.4-External-Clock/NANO-03_R5.4_External_Clock_RU.pdf"
+    },
+    {
+      "id": "12",
+      "source": "qa/book-audit/NANO-03_R5.5_Input_Capture_RU.pdf",
+      "size": 122320,
+      "git_blob_expected": "cac38c9f07079fc0f2a9de246294cd939a016d31",
+      "git_blob_actual": "cac38c9f07079fc0f2a9de246294cd939a016d31",
+      "sha256": "ef5c4b895d6fa506ff9b75bb242e306a285aa2bfeb14e4195094e504bfb23a69",
+      "pages": 13,
+      "published": true,
+      "book_pages": [
+        162,
+        174
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.5-Input-Capture/NANO-03_R5.5_Input_Capture_RU.pdf"
+    },
+    {
+      "id": "13",
+      "source": "qa/book-audit/NANO-03_R5.6_Clock_Domains_ASSR_RTC_RU.pdf",
+      "size": 127596,
+      "git_blob_expected": "15dfe135cc46280ada78b9374e50ddff1527290e",
+      "git_blob_actual": "15dfe135cc46280ada78b9374e50ddff1527290e",
+      "sha256": "9ef11308f477f99e5ff3f50f09344280add3bdab7abd764a216699421744d389",
+      "pages": 14,
+      "published": true,
+      "book_pages": [
+        175,
+        188
+      ],
+      "repository_path": "labs/NANO-03-Timers/R5.6-Clock-Domains/NANO-03_R5.6_Clock_Domains_ASSR_RTC_RU.pdf"
+    },
+    {
+      "id": "14",
+      "source": "NANO-03_R6_Timer_Synchronization_RU(1).pdf",
+      "size": 182324,
+      "git_blob_expected": "2bd0a30d5cddc12081b9b31c434de096662780e5",
+      "git_blob_actual": "2bd0a30d5cddc12081b9b31c434de096662780e5",
+      "sha256": "a01e282efb6ebbad625f8c8c0af5385f5a3a34f26f3a37aa3d8420d392288714",
+      "pages": 16,
+      "published": true,
+      "book_pages": [
+        189,
+        204
+      ],
+      "repository_path": "labs/NANO-03-Timers/R6-Synchronization/NANO-03_R6_Timer_Synchronization_RU.pdf"
+    },
+    {
+      "id": "15",
+      "source": "NANO-03_R7_Output_Compare_Modulator_RU.pdf",
+      "size": 124432,
+      "git_blob_expected": "8e26190445b2dfac37ef1f52ab180ceda7f3ee13",
+      "git_blob_actual": "8e26190445b2dfac37ef1f52ab180ceda7f3ee13",
+      "sha256": "560c74abef115a17624189a310fcc85469fe08be70169333bfbd5dd2c7e60d66",
+      "pages": 17,
+      "published": true,
+      "book_pages": [
+        205,
+        221
+      ],
+      "repository_path": "labs/NANO-03-Timers/R7-OCM/NANO-03_R7_Output_Compare_Modulator_RU.pdf"
+    },
+    {
+      "id": "16",
+      "source": "NANO-03_Chapter16_Comparative_Timer_Architecture_RU.pdf",
+      "size": 143447,
+      "git_blob_expected": "777fdac80e2bfc1fdaa7ecd787bf4d56fde18167",
+      "git_blob_actual": "777fdac80e2bfc1fdaa7ecd787bf4d56fde18167",
+      "sha256": "def8ebf9f1ffd8d4601361620942a2aae3400df44f7ed3ba189315d23cdb9d51",
+      "pages": 13,
+      "published": true,
+      "book_pages": [
+        222,
+        234
+      ],
+      "repository_path": "labs/NANO-03-Timers/16-Comparative-Architecture/NANO-03_Chapter16_Comparative_Timer_Architecture_RU.pdf"
+    },
+    {
+      "id": "A",
+      "source": "NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf",
+      "size": 151477,
+      "git_blob_expected": "8dd1ce0578aa61f2f6d89e826629ed3e50867671",
+      "git_blob_actual": "8dd1ce0578aa61f2f6d89e826629ed3e50867671",
+      "sha256": "232f89e4404d46c380fdef33b6b1ace147bbec846ca1f7ab434d35f637efe0b1",
+      "pages": 15,
+      "published": true,
+      "book_pages": [
+        235,
+        249
+      ],
+      "repository_path": "labs/NANO-03-Timers/Appendix-A-AVR-Peripheral-Lab/NANO-03_Appendix_A_AVR_Peripheral_Lab_Architecture_RU.pdf"
+    },
+    {
+      "id": "B",
+      "source": "NANO-03_Appendix_B_PowerShell_Python_Automation_RU.pdf",
+      "size": 166922,
+      "git_blob_expected": "43d90662635e69617df65f5ef1567b36068ee606",
+      "git_blob_actual": "43d90662635e69617df65f5ef1567b36068ee606",
+      "sha256": "ff4ba7b2402390bb493e1295174694ed82cc6710df32ff5081acfc5f4dde0246",
+      "pages": 22,
+      "published": true,
+      "book_pages": [
+        250,
+        271
+      ],
+      "repository_path": "labs/NANO-03-Timers/Appendix-B-Automation/NANO-03_Appendix_B_PowerShell_Python_Automation_RU.pdf"
+    },
+    {
+      "id": "C",
+      "source": "NANO-03_Appendix_C_Measurements_CSV_Reproducibility_RU.pdf",
+      "size": 157714,
+      "git_blob_expected": "dbae02df085fe9ce2611591db3fc3038e6a2e9b4",
+      "git_blob_actual": "dbae02df085fe9ce2611591db3fc3038e6a2e9b4",
+      "sha256": "7896beafb0a59f1961473d46693d5b443f97f0d0c50da2a31cd0c8ddd9a8ead5",
+      "pages": 19,
+      "published": false,
+      "book_pages": [
+        272,
+        290
+      ],
+      "repository_path": "labs/NANO-03-Timers/Appendix-C-Measurements/NANO-03_Appendix_C_Measurements_CSV_Reproducibility_RU.pdf"
+    }
+  ],
+  "editorial_edits": [
+    {
+      "id": "E01",
+      "book_page": 134,
+      "old": "II · стр. 7–14",
+      "new": "II · стр. 7–15"
+    },
+    {
+      "id": "E04",
+      "book_page": 222,
+      "old": "9–12",
+      "new": "9–13"
+    },
+    {
+      "id": "E05",
+      "book_page": 40,
+      "old": "Динамическое изменение TOP",
+      "new": "Timer1: динамическое изменение TOP"
+    },
+    {
+      "id": "E05",
+      "book_page": 40,
+      "old": "Внешний счёт T0",
+      "new": "Timer1: внешний счёт T1; T0 — фазы 14–15"
+    },
+    {
+      "id": "E02",
+      "book_page": 221,
+      "old": "Следующий учебный блок — NANO-04 PWM. R7 не заменяет проверку PWM, IRQ или полной",
+      "new": "NANO-04 — IRQ; NANO-05 — PWM. R7 не заменяет проверку PWM, IRQ или полной"
+    },
+    {
+      "id": "E06",
+      "book_page": 51,
+      "old": "при потере связи отключить питание. Команды и API — в будущих приложениях A/B; не",
+      "new": "при потере связи отключить питание. Команды и API — в приложениях A/B; не"
+    },
+    {
+      "id": "E06",
+      "book_page": 234,
+      "old": "измерений. Общая нумерация и библиография будут унифицированы при сборке книги.",
+      "new": "измерений. Общее оглавление и библиография приведены в настоящей книге."
+    },
+    {
+      "id": "E03",
+      "book_page": 221,
+      "source": "[1] Microchip ATmega328PB, раздел Output Compare Modulator и 16-bit Timer/Counter.",
+      "uri": "https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-4A539ADC-8217-432A-8269-CC4E339354C5.html"
+    },
+    {
+      "id": "E03",
+      "book_page": 221,
+      "source": "[2] Arduino-Nano: labs/NANO-03-Timers/R7-OCM/README.md.",
+      "uri": "https://github.com/AIDevelopersMonster/Arduino-Nano/blob/06a1bfb07c552086e6b9acf223363aae3a37b7c2/labs/NANO-03-Timers/R7-OCM/README.md"
+    },
+    {
+      "id": "E03",
+      "book_page": 221,
+      "source": "[3] Monitor 0.1.2: tools/AVR-Peripheral-Lab/candidates/0.1.2.",
+      "uri": "https://github.com/AIDevelopersMonster/Arduino-Nano/blob/06a1bfb07c552086e6b9acf223363aae3a37b7c2/tools/AVR-Peripheral-Lab/candidates/0.1.2/README.md"
+    },
+    {
+      "id": "E03",
+      "book_page": 221,
+      "source": "[4] Первичные архивы R7, перечисленные на предыдущей странице.",
+      "uri": "internal"
+    },
+    {
+      "id": "E03",
+      "book_page": 221,
+      "source": "[5] NANO-03 R6 — аппаратная синхронизация, методические указания v1.0 RU.",
+      "uri": "internal"
+    }
+  ],
+  "book_sha256": "8de18810a93ce512132a14e8dd1cf83137176adf10534eb7dc2bd945e04e88a2",
+  "book_git_blob": "d8e78a41244809c4cb077c17924aecb698bc29b5",
+  "book_size": 3001765,
+  "publication_status": "local assembly; source C awaiting upload; no DOI; R4 open",
+  "scope": "No new physical tests. Existing chapter PDFs unchanged."
+}
