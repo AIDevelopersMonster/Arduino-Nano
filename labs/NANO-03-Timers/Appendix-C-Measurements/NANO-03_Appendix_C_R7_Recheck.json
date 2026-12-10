@@ -1,0 +1,502 @@
+{
+  "scope": "Offline recheck of three available R7 operator archives; no new hardware runs; physical origin based on archived evidence, not independently established by CSV",
+  "analysis_script_sha256": "d2d63d508009aca10d04a70568f785a5384b7314b9a69c80270e191b5167c222",
+  "archives": [
+    {
+      "archive": "20261209-095534.zip",
+      "sha256": "5f2cf49b1f55c3e773e7120c1ced7c88cd056a76e4049a5706d93bd7842c9c0f",
+      "bytes": 403897,
+      "zip_crc_pass": true,
+      "sal_crc_pass_count": 2,
+      "manifest_matches": 4,
+      "journal_seq_matches": 43,
+      "protocol_json_sha256": "9a8ef0faff0966aab7592463d126f5e462af55cc88cde35d2da0c3d37abd55c2"
+    },
+    {
+      "archive": "R7-3-20261209-100405.ZIP",
+      "sha256": "f240eed5935c70e1b4075a68fe93b27fbd98b1193f7907f4b14546cca1efb2c9",
+      "bytes": 4621,
+      "zip_crc_pass": true,
+      "sal_crc_pass_count": 1,
+      "manifest_matches": 2,
+      "journal_seq_matches": 144,
+      "protocol_json_sha256": "74f43acf0d3003c7233d9d189df269c9e1b3395ebe4a9524ccd471e8351b4613"
+    },
+    {
+      "archive": "R7-final-20261209-101219.zip",
+      "sha256": "e24c80ebed056d7ed12a1c24acacf6ac220646d750f27e4be90824d5be1fbad9",
+      "bytes": 329101,
+      "zip_crc_pass": true,
+      "sal_crc_pass_count": 2,
+      "manifest_matches": 5,
+      "journal_seq_matches": 165,
+      "protocol_json_sha256": "ed2dd406fd2ea7be3c6bd714bf53de9c63e35af7f4e3c387ba863bb99d70b16e",
+      "logged_checks_recomputed": 92,
+      "err_replies": 8,
+      "completed_reported": true,
+      "stop_confirmed_reported": true
+    }
+  ],
+  "captures": [
+    {
+      "case": "20261209-095534/R7-1-Timer3/digital.csv",
+      "sha256": "7c31cef8c0085e1ccd0d46d6dda718558ae0f224ab352fed5d3959833f6e06f7",
+      "bytes": 29670,
+      "provenance": "INPUT_BYTES_ONLY",
+      "mode": "periodic",
+      "rows": 1020,
+      "channel": 6,
+      "windows": 1,
+      "window_index": 0,
+      "marker_ns": [
+        1019851000,
+        3027546000
+      ],
+      "analysis_ns": [
+        1024851000,
+        3022546000
+      ],
+      "trim_ns": 5000000,
+      "signal_edges": 398,
+      "other_channel_edges": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "window_duty_percent": 50.00060069229787,
+      "status": "MEASURED",
+      "periods": 198,
+      "frequency_hz": 99.61321897601636,
+      "mean_period_ns": 10038828.282828283,
+      "median_period_ns": 10039000.0,
+      "min_period_ns": 10038500,
+      "max_period_ns": 10039000,
+      "duty_percent": 49.99982391602706,
+      "relative_frequency_error": -0.0038678102398364,
+      "criteria": {
+        "frequency_1_percent": true,
+        "duty_2_percentage_points": true
+      },
+      "criterion_status": "PASS"
+    },
+    {
+      "case": "20261209-095534/R7-2-Timer4/digital.csv",
+      "sha256": "a0b38520d959b011f7102b111ea861b5aaccd7e20078e46206d817b49328944b",
+      "bytes": 2934107,
+      "provenance": "INPUT_BYTES_ONLY",
+      "mode": "periodic",
+      "rows": 101173,
+      "channel": 6,
+      "windows": 1,
+      "window_index": 0,
+      "marker_ns": [
+        1022074000,
+        3029146000
+      ],
+      "analysis_ns": [
+        1027074000,
+        3024146000
+      ],
+      "trim_ns": 5000000,
+      "signal_edges": 39787,
+      "other_channel_edges": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "window_duty_percent": 50.00260381198074,
+      "status": "MEASURED",
+      "periods": 19892,
+      "frequency_hz": 9961.318016780304,
+      "mean_period_ns": 100388.32193846772,
+      "median_period_ns": 100500.0,
+      "min_period_ns": 100000,
+      "max_period_ns": 100500,
+      "duty_percent": 50.00211575349994,
+      "relative_frequency_error": -0.003868198321969607,
+      "criteria": {
+        "frequency_1_percent": true,
+        "duty_2_percentage_points": true
+      },
+      "criterion_status": "PASS"
+    },
+    {
+      "case": "R7.3",
+      "levels": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "windows": [
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 0,
+          "marker_ns": [
+            1200527000,
+            1649978000
+          ],
+          "analysis_ns": [
+            1205527000,
+            1644978000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 0.0,
+          "level": 0,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 1,
+          "marker_ns": [
+            1997827500,
+            2448797000
+          ],
+          "analysis_ns": [
+            2002827500,
+            2443797000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 0.0,
+          "level": 0,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 2,
+          "marker_ns": [
+            2795052500,
+            3244128000
+          ],
+          "analysis_ns": [
+            2800052500,
+            3239128000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 0.0,
+          "level": 0,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 3,
+          "marker_ns": [
+            3589119000,
+            4040288000
+          ],
+          "analysis_ns": [
+            3594119000,
+            4035288000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 100.0,
+          "level": 1,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 4,
+          "marker_ns": [
+            4387848000,
+            4837947000
+          ],
+          "analysis_ns": [
+            4392848000,
+            4832947000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 0.0,
+          "level": 0,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 5,
+          "marker_ns": [
+            5183723500,
+            5634990000
+          ],
+          "analysis_ns": [
+            5188723500,
+            5629990000
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 100.0,
+          "level": 1,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 6,
+          "marker_ns": [
+            5989410000,
+            6441521500
+          ],
+          "analysis_ns": [
+            5994410000,
+            6436521500
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 100.0,
+          "level": 1,
+          "status": "MEASURED_STATIC"
+        },
+        {
+          "sha256": "ee7dbe4682fbe7865476618231e989cf3d226224aa7e88bd3f4a57a6b4f99092",
+          "bytes": 1309,
+          "provenance": "INPUT_BYTES_ONLY",
+          "mode": "static",
+          "rows": 42,
+          "channel": 6,
+          "windows": 8,
+          "window_index": 7,
+          "marker_ns": [
+            6793938500,
+            7247211500
+          ],
+          "analysis_ns": [
+            6798938500,
+            7242211500
+          ],
+          "trim_ns": 5000000,
+          "signal_edges": 0,
+          "other_channel_edges": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "window_duty_percent": 100.0,
+          "level": 1,
+          "status": "MEASURED_STATIC"
+        }
+      ],
+      "matches_logged_samples": 40
+    },
+    {
+      "case": "R7-final-20261209-101219/R7-4-AND/digital.csv",
+      "sha256": "ab5ee2359770dd6403ac650d9b4923158c04f150bef19ebc87521709dbaf4c76",
+      "bytes": 1175518,
+      "provenance": "INPUT_BYTES_ONLY",
+      "mode": "ocm",
+      "rows": 40532,
+      "channel": 6,
+      "windows": 1,
+      "window_index": 0,
+      "marker_ns": [
+        1057810500,
+        4065087500
+      ],
+      "analysis_ns": [
+        1062810500,
+        4060087500
+      ],
+      "trim_ns": 5000000,
+      "signal_edges": 29873,
+      "other_channel_edges": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "window_duty_percent": 25.013487241919915,
+      "status": "MEASURED",
+      "frequency_hz": 9961.328864309482,
+      "envelope_hz": 99.61333591142932,
+      "envelope_periods": 297,
+      "long_intervals": 298,
+      "short_intervals": 29574,
+      "long_level": 0,
+      "short_range_ns": [
+        50000,
+        50500
+      ],
+      "long_range_ns": [
+        5069500,
+        5070000
+      ],
+      "threshold_ns": 1000000,
+      "duty_percent": 25.013487241919915,
+      "relative_frequency_error": -0.0038671135690517833,
+      "criteria": {
+        "frequency_1_percent": true,
+        "duty_2_percentage_points": true,
+        "envelope_1_percent": true
+      },
+      "criterion_status": "PASS"
+    },
+    {
+      "case": "R7-final-20261209-101219/R7-5-OR/digital.csv",
+      "sha256": "33712970b0d7282e41579bb9f1647371028a54f7e4cf1d6d6d92581df7fd10df",
+      "bytes": 1167166,
+      "provenance": "INPUT_BYTES_ONLY",
+      "mode": "ocm",
+      "rows": 40244,
+      "channel": 6,
+      "windows": 1,
+      "window_index": 0,
+      "marker_ns": [
+        1024019000,
+        4032357500
+      ],
+      "analysis_ns": [
+        1029019000,
+        4027357500
+      ],
+      "trim_ns": 5000000,
+      "signal_edges": 29851,
+      "other_channel_edges": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "window_duty_percent": 75.01521259190716,
+      "status": "MEASURED",
+      "frequency_hz": 9961.327048852367,
+      "envelope_hz": 99.61330250128331,
+      "envelope_periods": 297,
+      "long_intervals": 298,
+      "short_intervals": 29552,
+      "long_level": 1,
+      "short_range_ns": [
+        50000,
+        50500
+      ],
+      "long_range_ns": [
+        5069500,
+        5070000
+      ],
+      "threshold_ns": 1000000,
+      "duty_percent": 75.01521259190716,
+      "relative_frequency_error": -0.0038672951147633583,
+      "criteria": {
+        "frequency_1_percent": true,
+        "duty_2_percentage_points": true,
+        "envelope_1_percent": true
+      },
+      "criterion_status": "PASS"
+    }
+  ]
+}
