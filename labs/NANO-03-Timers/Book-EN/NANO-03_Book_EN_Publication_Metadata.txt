@@ -1,0 +1,65 @@
+HARDWARE TIMERS INSIDE — ENGLISH EDITION 1.0
+Publication metadata for Zenodo and Google Books
+
+TITLE
+Hardware Timers Inside
+
+SUBTITLE
+Architecture, Programming, and Experimental Investigation of the ATmega328PB
+
+FULL TITLE (Zenodo)
+Hardware Timers Inside: Architecture, Programming, and Experimental Investigation of the ATmega328PB
+
+AUTHOR
+A. A. Malachevsky
+Family name: Malachevsky
+Given names/initials: A. A.
+ORCID: https://orcid.org/0009-0008-6009-3196
+Publisher / imprint: KONTAKTS
+Series: KONTAKTS — Engineering Laboratories
+Volume: 1 (use the same series as the Russian edition)
+Edition: English edition 1.0
+Language: English (en)
+Resource type: Book
+Pages: 294
+Prepared: 2026-12-10
+Publication date: enter the actual date of publication.
+
+DESCRIPTION / ABSTRACT
+Hardware Timers Inside is an engineering handbook and laboratory course devoted to the five hardware timers of the ATmega328PB microcontroller. It connects peripheral architecture, register-level programming in C and AVR assembly, physical signal observation, and reproducible analysis of experimental measurements.
+
+The sixteen chapters progress from timer autonomy and the individual architecture of Timer0–Timer4 to Normal and CTC operation, compare flags, TEMP and W1C semantics, dynamic TOP reconfiguration, external event counting, Input Capture, clock domains, synchronization, and the Output Compare Modulator (OCM). A comparative engineering reference helps readers select hardware resources for a specific timing problem.
+
+Three appendices describe the AVR Peripheral Lab hardware/software system, PowerShell and Python automation, and the analysis of Logic 2 CSV recordings. The book includes register maps, code examples, laboratory procedures, recorded experimental results, references to source revisions, and links to the KONTAKTS video course. It distinguishes physical evidence from calculated examples, simulations, and synthetic tests; the physical asynchronous RTC, full candidate-firmware regression, IRQ and PWM experiments are not presented as completed.
+
+Intended for embedded systems engineers, microcontroller developers, educators, and readers moving from the Arduino API to register-level hardware programming. This complete English edition is a translation and editorial compilation of the separately published Russian edition. No new physical experiments were conducted for the translation.
+
+KEYWORDS
+ATmega328PB; AVR; Arduino Nano; hardware timers; Timer/Counter; embedded systems; microcontrollers; register-level programming; AVR assembly; C programming; CTC; Input Capture; Output Compare Modulator; OCM; ASSR; GTCCR; AVR Peripheral Lab; AVRPL/1; Logic 2; logic analyzer; PowerShell; Python; CSV; experimental reproducibility; hardware verification
+
+SUGGESTED GOOGLE BOOKS SUBJECTS (select the nearest available standard headings)
+Technology & Engineering / Electronics / Microelectronics
+Technology & Engineering / Electronics / General
+Computers / Hardware / Embedded Systems (if available)
+Computers / Programming / General
+Use the most specific electronics or embedded-systems category as primary. Do not use a general science category as the only genre.
+
+RELATED RESOURCES
+Russian original: https://doi.org/10.5281/zenodo.25016108
+Russian edition in Google Books: https://books.google.com/books?id=82o7EgAAQBAJ
+Source repository: https://github.com/AIDevelopersMonster/Arduino-Nano
+Course: https://github.com/AIDevelopersMonster/Arduino-Nano/tree/main/labs/NANO-03-Timers
+KONTAKTS YouTube: https://www.youtube.com/@KONTAKTS
+AVR playlist: https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje
+Relation to Russian DOI: IsTranslationOf, if the deposit interface offers it; otherwise state the relationship in the description. After publication, add the reciprocal relation to the Russian record where supported.
+
+FILES
+NANO-03_Hardware_Timers_Inside_ATmega328PB_EN.pdf — complete book (294 pages)
+NANO-03_Book_Cover_EN.jpg — front cover (1905 × 2695 px)
+NANO-03_Book_EN_Build_Manifest.json — build provenance and verification
+
+AUTHOR DECISIONS BEFORE PUBLICATION
+License: confirm the license of the Russian edition and choose the intended compatible license for this edition. No license is assigned by this metadata draft.
+ISBN: none supplied; do not invent one. Use the platform-assigned identifier if appropriate.
+English DOI: reserve/assign a separate DOI through Zenodo. Do not reuse the Russian DOI as the English book's own DOI.
+Google Books distribution, preview percentage, price and territories: select according to the author's publication preferences.
