@@ -6,6 +6,8 @@
 
 Видео функционального практикума, предоставленное автором: [NANO-04.3 — PCINT M1–M10](https://youtu.be/Mop8dy2Ndls).
 
+[Скачать пособие PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf) · [Следующий этап 04.3H](hardware/README.md).
+
 ## Результаты
 
 | Опыт | Операций журнала | Сравнений полей | ISR | Результат |

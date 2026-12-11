@@ -1,0 +1,30 @@
+# AVR-PCINT-Lab — NANO-04.3H
+A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
+
+**0.1.0 SOURCE CANDIDATE · BUILD NOT RUN · HARDWARE NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+
+## Build only
+
+Run Build-PCINT.ps1 with a pinned full revision containing this directory. The script downloads the source and HEX verifier, builds with the existing GNU AVR toolchain, exports ELF/HEX/LST/NM, checks application boundary and the PCINT2 symbol, prints hashes and packs evidence into a ZIP. No COM port access or programming. Review the build archive before separate upload. Windows toolchain execution is not yet verified.
+
+## UART protocol (candidate)
+
+AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, LF. One outstanding request. Not compatible with AVRIRQ/1 service; do not connect the old service to this candidate. No host GUI or physical automation yet.
+
+| Command | Effect |
+|---|---|
+| INFO / VERSION | Identify AVRPCINT/1 ATmega328PB 16000000 / 0.1.0. |
+| STOP | CLI, disable INT/PCINT and timer sources, clear masks and flags, release generators, keep last counts; remaining=0. |
+| LEVEL n 0/1 | Set generator n=0 (D6→D2) or 1 (D11→D3). Prepare both levels before CFG. |
+| CFG mask budget | Requires I=0 and PCICR=0; mask 4/8/12 (PD2/PD3), budget 1..1000. Save baseline, reset software state, W1C PCIF2; leaves PCIE2=0. |
+| PCIE 0/1 | Disable/enable only group 2; does not clear flag or resample baseline. Enable requires configuration and budget. |
+| GLOBAL 0/1 | CLI/SEI; rejects SEI with IVSEL set. |
+| CLEAR 4 | Direct PCIF2 W1C; no read-modify-write. |
+| MARK 0/1 | D7 phase marker. |
+| SNAP | Decimal fields below. |
+
+SNAP: I PCICR PCIFR PCMSK2 PIND_RAW PD23 previous changed rising falling count remaining capped EIMSK DDRD DDRB. PD23 and previous use bit mask 0x0C; PIND_RAW includes UART and other pins and need not equal PD23. ISR entry samples PD2/PD3, computes delta, updates previous and counters, generates D9 marker and masks PCICR when budget is exhausted. Budget is software protection, not an architectural limit. SNAP excludes ISR interference in the atomic block but not hardware transitions between register reads. No arbitrary register writes; no command to force an ISR; no change to boot/fuses.
+
+## Safety and scope
+
+Before eventual upload, stop the old service and review application image. D0/D1 reserved for UART0; only the two verified 1 kΩ loops, shared ground, voltage-compatible logic analyser. No other sources. Keep old firmware and restore it separately when required. Never retry a command after an unknown outcome. RESET or power off on lost transport. Future PCINT0/1/3 and capture service are not implemented.

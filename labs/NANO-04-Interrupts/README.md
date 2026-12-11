@@ -9,7 +9,7 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 |---|---|---|
 | [04.1](01-Architecture/README.md) | Архитектура IRQ: флаги, маски, векторы, PC/SP/SREG | MODEL PASS |
 | [04.2](02-INT0-INT1/README.md) | INT0/INT1 · [Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf) · [Протокол](02-INT0-INT1/RESULTS.md) · [Видео](https://youtu.be/teEJPiBjg4Y) | 14/14 HARDWARE PASS (выбранные сценарии) |
-| [04.3](03-PCINT/README.md) | PCINT, четыре группы | MODEL FUNCTIONAL PASS M1–M10; [видео](https://youtu.be/Mop8dy2Ndls); HARDWARE NOT RUN |
+| [04.3](03-PCINT/README.md) | PCINT, четыре группы | MODEL FUNCTIONAL PASS M1–M10; [видео](https://youtu.be/Mop8dy2Ndls) · [PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf); [04.3H H0 SOURCE CANDIDATE](03-PCINT/hardware/README.md); HARDWARE NOT RUN |
 | 04.4 | IRQ пяти таймеров | PLAN |
 | 04.5 | ISR, ABI, машинный код и контекст | PLAN |
 | 04.6 | Латентность, джиттер, загрузка CPU | PLAN |
