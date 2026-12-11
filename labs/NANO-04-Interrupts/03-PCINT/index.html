@@ -7,12 +7,12 @@ header{background:#10243a;color:white;padding:22px;border-bottom:5px solid #0083
 section{background:white;border:1px solid #cbd9e3;border-radius:8px;padding:16px}h2{font-size:20px;margin-top:0;color:#00737b}h3{margin:5px 0;font-size:16px}button,select{font:inherit;padding:8px;border:1px solid #94a3b8;border-radius:5px}button{cursor:pointer;background:#00737b;color:white}button.off{background:#e8eff4;color:#10243a}button:disabled{opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #f59e0b}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.group{border:1px solid #cbd9e3;border-radius:8px;padding:12px;min-width:0}.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:6px 0 12px}.bits button,.bits span{padding:5px 1px;text-align:center;min-width:0;font:600 14px monospace;border-radius:4px}.bits small{display:block;font:10px system-ui}.bits .res{background:#e8eff4;color:#8794a2}.bits .set{background:#00737b;color:white}.reg{font:600 16px monospace;margin:5px 0}.warn{border-left:4px solid #d97706;background:#fff7e6;padding:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stat{background:#edf3f7;padding:8px}.stat b{display:block;font:700 20px monospace}.log{max-height:300px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid #d8e2e8;vertical-align:top}.pass{color:#087b45;font-weight:700}.fail{color:#b42318;font-weight:700}p{margin:8px 0}svg{width:100%;height:auto}.scroll{overflow-x:auto}small{color:#52677b}
 </style>
-<header><div>KONTAKTS · NANO-04.3 · MODEL v0.1</div><h1>PCINT — четыре группы прерываний</h1><div>ATmega328PB · А. А. Малачевский · ORCID 0009-0008-6009-3196</div></header>
+<header><div>KONTAKTS · NANO-04.3 · MODEL v0.1 · UI v0.2</div><h1>PCINT — четыре группы прерываний</h1><div>ATmega328PB · А. А. Малачевский · ORCID 0009-0008-6009-3196</div></header>
 <main><div class="warn"><strong>Функциональная модель, не реальный MCU.</strong> Каждый шаг выполняется вручную; «Обслужить» моделирует завершённое обслуживание одного запроса с RETI, не машинную инструкцию. Нет временной модели, USART, стека, дребезга, синхронизации, гонок конфигурации. Изменения PCIE при запрете группы исследуются по двум гипотезам, а не утверждаются как проверенный факт.</div>
 <section><h2>1. Управление процессором и группами</h2><div class="controls"><button id="cli">CLI</button><button id="sei">SEI</button><button id="service">Обслужить следующий IRQ</button><button id="clear">W1C: все PCIF</button><button id="reset">Сброс модели</button><label>Гипотеза PCIE=0: <select id="gate"><option value="gated">A — флаг не формируется</option><option value="independent">B — флаг формируется</option></select></label></div><p><small>Смена гипотезы сбрасывает модель. Для обычных опытов PCIE=1 результаты совпадают.</small></p><div id="stats" class="stats"></div></section>
 <section><h2>2. Входы, маски и групповые флаги</h2><p>Щёлкните бит PCMSK, включите PCIE, задайте уровень PIN, сохраните исходный PIN («База»), установите I. Для проверки одновременного изменения двух битов используйте кнопку «Инверсия маски» — одна абстрактная операция, не физический фронт.</p><div id="groups" class="groups"></div></section>
 <section><h2>3. Программное определение изменившихся выводов</h2><p><code>changed = (PINx ^ previous) &amp; PCMSKx</code><br><code>rising = changed &amp; PINx; falling = changed &amp; ~PINx;</code></p><div class="scroll"><table><thead><tr><th>Группа</th><th>База previous</th><th>changed</th><th>rising</th><th>falling</th><th>События модели*</th><th>ISR</th></tr></thead><tbody id="counts"></tbody></table></div><small>*Счётчик операций модели, не регистр MCU. Если вывод успел вернуться к прежнему уровню до чтения, changed=0 при наличии запроса.</small></section>
-<section><h2>4. Пошаговая диаграмма (условная шкала)</h2><div class="scroll" id="diagram"></div><small>Показаны состояния после последних 12 операций, не осциллограмма. Физических единиц времени нет.</small></section>
+<section><h2>4. Пошаговая диаграмма (условная шкала)</h2><div class="scroll" id="diagram"></div><p><small>Синие — уровни входов (PD2/PD3 всегда, остальные при активности или маскировании в показанном окне). Серый — SREG.I. Бирюзовые — групповые флаги PCIF. Оранжевые — маркеры завершения обслуживания соответствующего ISR + RETI. Ширина маркера условная, не длительность обработчика. Показаны последние 12 операций; это не осциллограмма, физических единиц времени нет.</small></p></section>
 <section><h2>5. Журнал</h2><div class="controls"><button id="export">Экспорт JSON модели</button><button id="tests">Проверить модель M1–M10</button><span id="testSummary"></span></div><div id="testDetails"></div><div class="log scroll"><table><thead><tr><th>Шаг</th><th>Действие</th><th>I</th><th>PCICR</th><th>PCIFR</th><th>ISR 0/1/2/3</th></tr></thead><tbody id="journal"></tbody></table></div></section>
 </main><script>
 function createModel(gate="gated"){
@@ -76,13 +76,49 @@ function draw(){
  $("journal").replaceChildren();for(const e of s.trace.slice().reverse()){let tr=document.createElement("tr");for(const v of [e.step,e.action,e.I,hex(e.pcicr),hex(e.pcifr),e.count.join("/")])tr.append(textEl("td",v));$("journal").append(tr);}
  drawDiagram(s.trace);
 }
+function diagramRows(entries){
+ const rows=[];
+ const ports=["B","C","D","E"],valid=[255,127,255,15];
+ for(let g=0;g<4;g++){
+   let active=g===2?12:0;
+   for(const e of entries)active|=e.mask[g]|e.pin[g];
+   active&=valid[g];
+   for(let b=0;b<8;b++)if(active&(1<<b))rows.push({label:"P"+ports[g]+b+" (PCINT"+(8*g+b)+")",kind:"input",values:entries.map(e=>(e.pin[g]>>b)&1)});
+ }
+ rows.push({label:"SREG.I",kind:"global",values:entries.map(e=>e.I)});
+ for(let g=0;g<4;g++)rows.push({label:"PCIF"+g,kind:"flag",values:entries.map(e=>(e.pcifr>>g)&1)});
+ for(let g=0;g<4;g++)rows.push({label:"ISR PCINT"+g,kind:"event",values:entries.map(e=>e.action.startsWith("PCINT"+g+"_vect (")?1:0)});
+ return rows;
+}
 function drawDiagram(trace){
  const entries=trace.slice(-12);const root=$("diagram");root.replaceChildren();if(!entries.length){root.textContent="Пока нет операций.";return;}
- const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 800 260");svg.style.minWidth="520px";
- function el(tag,attrs,t){let e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;svg.append(e);}
- const x=110,w=680/entries.length;const series=[["I",e=>e.I],...Array.from({length:4},(_,g)=>["PCIF"+g,e=>(e.pcifr>>g)&1])];
- for(let i=0;i<entries.length;i++){el("line",{x1:x+i*w,y1:5,x2:x+i*w,y2:224,stroke:"#d8e2e8"});el("text",{x:x+(i+.5)*w,y:244,"text-anchor":"middle","font-size":11,fill:"#52677b"},entries[i].step);}
- for(let k=0;k<series.length;k++){const [label,fn]=series[k],y=18+k*43;el("text",{x:5,y:y+15,fill:"#10243a","font-size":13},label);let d="";for(let i=0;i<entries.length;i++){const v=y+(fn(entries[i])?0:20);d+=(i?" V":"M"+x+" ")+v+" H"+(x+(i+1)*w);}el("path",{d,stroke:k?"#00838b":"#2563eb","stroke-width":2,fill:"none"});}
+ const rows=diagramRows(entries),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ const width=960,x=172,w=(width-x-12)/entries.length,height=rows.length*32+42;
+ svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.style.minWidth="650px";
+ function el(tag,attrs,t){let e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;svg.append(e);return e;}
+ for(let i=0;i<entries.length;i++){
+  const xx=x+i*w;
+  el("rect",{x:xx,y:3,width:w,height:height-27,fill:i%2?"#f1f5f9":"#ffffff"});
+  el("line",{x1:xx,y1:3,x2:xx,y2:height-27,stroke:"#d8e2e8"});
+  el("text",{x:xx+w/2,y:height-9,"text-anchor":"middle","font-size":12,fill:"#52677b"},entries[i].step);
+ }
+ const colors={input:"#2563eb",global:"#475569",flag:"#00838b",event:"#b45309"};
+ for(let k=0;k<rows.length;k++){
+  const {label,kind,values}=rows[k],y=8+k*32,lo=y+22,hi=y+5,color=colors[k];
+  el("text",{x:7,y:y+18,fill:color,"font-size":13,"font-weight":kind==="event"?"700":"500"},label);
+  el("line",{x1:x,y1:lo,x2:width-12,y2:lo,stroke:"#d8e2e8","stroke-dasharray":"2 3"});
+  if(kind==="event"){
+    for(let i=0;i<values.length;i++)if(values[i]){
+      const mid=x+(i+.5)*w,half=Math.min(9,w*.22);
+      el("path",{d:"M"+(mid-half)+" "+lo+" V"+hi+" H"+(mid+half)+" V"+lo,stroke:color,"stroke-width":2.5,fill:"none"});
+    }
+  }else{
+    let d="";
+    for(let i=0;i<values.length;i++){const v=values[i]?hi:lo;d+=(i?" V":"M"+x+" ")+v+" H"+(x+(i+1)*w);}
+    el("path",{d,stroke:color,"stroke-width":2,fill:"none"});
+  }
+ }
+ el("text",{x:7,y:height-9,"font-size":12,fill:"#52677b"},"Шаг журнала");
  root.append(svg);
 }
 $("cli").onclick=()=>{model.global(0);draw()};$("sei").onclick=()=>{model.global(1);draw()};$("service").onclick=()=>{model.service();draw()};$("clear").onclick=()=>{model.clear(15);draw()};$("reset").onclick=()=>{model=createModel($("gate").value);draw()};$("gate").onchange=$("reset").onclick;
