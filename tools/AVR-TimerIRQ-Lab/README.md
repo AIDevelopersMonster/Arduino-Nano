@@ -1,6 +1,6 @@
 # KONTAKTS · NANO-04.4H — Timer IRQ functional hardware lab
 
-**v0.1.0 SOURCE CANDIDATE — Windows build / MCU / Logic 2 tests pending.** Independent of [standalone browser v1.0](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md), accepted earlier monitors and prior dependencies. This is a functional peripheral monitor, not JTAG.
+**v0.1.0 — MCU PASS (15/15), 15 physical strobes; legacy wiring partial code validation.** Independent of [standalone browser v1.0](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md), accepted earlier monitors and prior dependencies. This is a functional peripheral monitor, not JTAG.
 
 ## Start
 
@@ -25,7 +25,7 @@ Open local URL after script starts. Connect/INFO, real SNAP and ORDER. CLI/SEI, 
 
 ## First automated subset
 
-One button **Пакет 15 Compare/Overflow**: one manual Logic 2 capture, five MARK windows. Each timer Normal mode, TCNT=MAX−20, OCRA=MAX−15, OCRB=MAX−10; 3 ms nominal run /1024 with mask=0 and I=1. Verify TIFR bits 0–2 = 07 and no ISR; CLI, TIMSK=07; verify pending; SEI with counter stopped, verify exactly three ISR in vector priority order, bits 0–2 cleared. Record all five full TIFR values; unrelated capture bits are outside this subset. Check 15 measured strobes and codes from CSV, one ZIP. This covers selected H1/H2/H4/H5 plus intra-timer ordering, not all H1–H7. H3 Capture, separate W1C/repetition and cross-timer priority tests remain open. No physical acceptance before user run.
+One button **Пакет 15 Compare/Overflow**: one manual Logic 2 capture, five MARK windows. Each timer Normal mode, TCNT=MAX−20, OCRA=MAX−15, OCRB=MAX−10; 3 ms nominal run /1024 with mask=0 and I=1. Verify TIFR bits 0–2 = 07 and no ISR; CLI, TIMSK=07; verify pending; SEI with counter stopped, verify exactly three ISR in vector priority order, bits 0–2 cleared. Record all five full TIFR values; unrelated capture bits are outside this subset. Check 15 measured strobes and codes from CSV, one ZIP. This covers selected H1/H2/H4/H5 plus intra-timer ordering, not all H1–H7. H3 Capture, separate W1C/repetition and cross-timer priority tests remain open. [Operator run and independent review](../../labs/NANO-04-Interrupts/04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md): 15/15 MCU sources, 15 physical strobes, four observable code bits; full automated decoder not accepted. The initial proposed new wiring is not assumed to be installed.
 
 ## Protocol
 
