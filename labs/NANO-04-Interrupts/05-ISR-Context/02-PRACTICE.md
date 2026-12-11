@@ -2,7 +2,7 @@
 
 [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Скачать HTML](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/05-ISR-Context/index.html).
 
-Выбрать M2 — «Прерывание между MUL и CLR r1». Нажать «Начать (сброс)». Исходно PC=0x0123 (word), SP=0x0800, SREG=0xA5, r0=0x5A, r1=0x12, r18=0x3C. OCF2A=1, mask=1, I=1, CPU находится на границе инструкций. Ненулевой r1 представляет допустимое кратковременное состояние после MUL, до CLR r1, а не состояние внутри обычного C-кода.
+Выбрать M2 — «Прерывание между MUL и CLR r1». Нажать «Начать (сброс)». Исходно PC=0x0123 (word), SP=0x0800, SREG=0xA5, r0=0x5A, r1=0x12, r18=0x3C. OCF2A=1, mask=1, I=1, CPU находится на границе инструкций. Ненулевой r1 иллюстрирует состояние, возможное после MUL до CLR r1, а не состояние внутри обычного C-кода. Начальные значения здесь заданы условно, SREG не вычислен конкретной инструкцией MUL. В аппаратном опыте MUL будет выполнен реально.
 
 Каждый этап — одно нажатие **«Следующий этап»**, не требуется вручную нажимать PUSH/POP.
 

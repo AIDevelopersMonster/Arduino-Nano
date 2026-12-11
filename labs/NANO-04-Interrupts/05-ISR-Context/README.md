@@ -2,7 +2,7 @@
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · 11.12.2026.
 
-**MODEL v0.1 / UI v0.1 — 14/14 групп самопроверок PASS; ручной M2 впереди. HARDWARE PLAN.**
+**BROWSER v1.0 — MODEL PASS 14/14 + M2 (247/247 сравнений журнала). HARDWARE PLAN.**
 
 [Открыть автономный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](02-PRACTICE.md) · [Самопроверка](MODEL-TESTS.md) · [Аппаратная программа](03-HARDWARE-PLAN.md) · [Предыдущая 04.4](../04-Timer-IRQ/README.md) · [Видеокурс](https://aidevelopersmonster.github.io/Arduino-Nano/videos/).
 
@@ -37,3 +37,5 @@ R0 временный, R1 обычно нулевой в C; он может бы
 - [Interrupt Response Time](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-8C0F4A60-74A0-45B1-9A2B-DF6EB2BCCB82.html)
 - [GCC 15.1 AVR attributes](https://gcc.gnu.org/onlinedocs/gcc-15.1.0/gcc/AVR-Function-Attributes.html)
 - [avr-libc ABI FAQ](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/FAQ.html)
+
+[Протокол приёмки браузерного выпуска 1.0](MODEL-ACCEPTANCE.md).

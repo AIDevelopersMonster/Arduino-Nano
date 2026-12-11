@@ -72,7 +72,7 @@ GUI — демонстрация, CLI — воспроизводимость, AP
 
 ## 4. Точка возобновления
 
-**Текущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](../labs/NANO-04-Interrupts/05-ISR-Context/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html). MODEL SELFTEST PASS 14/14; ручной M2; аппаратный этап планируется. 04.4 завершена по принятому объёму; CAP не принят.
+**Текущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](../labs/NANO-04-Interrupts/05-ISR-Context/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html). BROWSER v1.0 MODEL PASS 14/14 + [M2](../labs/NANO-04-Interrupts/05-ISR-Context/MODEL-ACCEPTANCE.md); аппаратный этап планируется. 04.4 завершена по принятому объёму; CAP не принят.
 
 **NANO-04.4 / 04.4H:** [Видео](https://youtu.be/NXcQAPUFYIY) · [методическое пособие v1.0 RU](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [аппаратно-программный комплекс](../tools/AVR-TimerIRQ-Lab/README.md).
 
