@@ -1,6 +1,6 @@
 # NANO-04.3H — аппаратная программа PCINT
 
-**11.12.2026 · H0 BUILD PASS; H0.1 UART PREFLIGHT PASS (по журналу оператора, 89/89); H1 ISR NOT RUN.**
+**11.12.2026 · H0 BUILD PASS; H0.1 UART PREFLIGHT PASS (по журналу оператора, 89/89); H1 HARDWARE PASS (92/92).**
 
 Функциональный этап M1–M10 завершён. [Пособие PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf) · [Видео](https://youtu.be/Mop8dy2Ndls) · [Протокол](../RESULTS.md).
 
@@ -26,7 +26,11 @@ D6 → 1 кОм → D2/PD2; D11 → 1 кОм → D3/PD3; CH0=D6, CH1=D5 (рез�
 
 ## H1 — запуск
 
-[Сценарий H1](../../../../tools/AVR-PCINT-Lab/host/run_h1.py) использует тот же Python/pyserial и физический Logic 2, 2 MS/s, порты COM4/10430. Не перепрошивает MCU. Переход PD2 0→1, затем 1→0, два окна MARK; снимки регистров и два маркера D9. Сохраняет SAL, CSV, JSON и ZIP. Режим --self-test проверяет только анализ синтетических CSV; --run запускает физический опыт. Проверка на Windows ещё не выполнена. Не использовать старый AVRIRQ/1 сервер одновременно.
+[Сценарий H1](../../../../tools/AVR-PCINT-Lab/host/run_h1.py) использует тот же Python/pyserial и физический Logic 2, 2 MS/s, порты COM4/10430. Не перепрошивает MCU. Переход PD2 0→1, затем 1→0, два окна MARK; снимки регистров и два маркера D9. Сохраняет SAL, CSV, JSON и ZIP. Режим --self-test проверяет только анализ синтетических CSV; --run запускает физический опыт. [Протокол H1: HARDWARE PASS](H1/RESULTS.md), проверен первичный архив и CSV. Не использовать старый AVRIRQ/1 сервер одновременно.
+
+## H2 — запуск
+
+[Сценарий H2](../../../../tools/AVR-PCINT-Lab/host/run_h2.py): PCMSK2=04. PD3 0→1 при выключенной маске этого входа (ожидаются PD23=08, count=0, PCIFR=0 в SNAP и отсутствие D9), затем PD2 0→1 (PD23=0C, count=1, changed=04, previous=0C, один D9). Физическое изменение PD3 регистрируется анализатором, но не должно инициировать обработчик. Никаких изменений прошивки. Статус: кандидат, аппаратный запуск H2 ожидается.
 
 ## H7–H9: второй стенд (после приёмки первой редакции)
 

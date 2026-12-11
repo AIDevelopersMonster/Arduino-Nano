@@ -1,7 +1,7 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1 ISR NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1 HARDWARE PASS (92/92).** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
@@ -9,7 +9,7 @@ Run Build-PCINT.ps1 with a pinned full revision containing this directory. The s
 
 ## UART protocol (candidate)
 
-AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, LF. One outstanding request. Not compatible with AVRIRQ/1 service; do not connect the old service to this candidate. H0.1 installer and UART preflight candidate are available; no host GUI or Logic 2 capture automation yet.
+AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, LF. One outstanding request. Not compatible with AVRIRQ/1 service; do not connect the old service to this candidate. H0.1 installer and UART preflight candidate are available; no host GUI yet; H1/H2 use separate direct UART/Logic 2 scripts.
 
 | Command | Effect |
 |---|---|
@@ -31,7 +31,11 @@ Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0
 
 ## H1 — first physical PCINT2 experiment
 
-[host/run_h1.py](host/run_h1.py) reuses the existing preflight module. Use --self-test for synthetic CSV checks and --run for the physical experiment. Requires Logic 2 API enabled at localhost:10430, one physical device, existing loopback, and the same pyserial PYTHONPATH used in H0.1. Captures two marked PD2 edges, verifies register snapshots, and checks digital CSV for two D9 ISR pulses. No flash writes. Windows execution pending.
+[host/run_h1.py](host/run_h1.py) reuses the existing preflight module. Use --self-test for synthetic CSV checks and --run for the physical experiment. Requires Logic 2 API enabled at localhost:10430, one physical device, existing loopback, and the same pyserial PYTHONPATH used in H0.1. Captures two marked PD2 edges, verifies register snapshots, and checks digital CSV for two D9 ISR pulses. No flash writes. [H1 accepted result](../../labs/NANO-04-Interrupts/03-PCINT/hardware/H1/RESULTS.md): 92/92 checks, two markers.
+
+## H2 — pin mask
+
+[host/run_h2.py](host/run_h2.py): PCMSK2=04, PD3 rises first (expected no ISR), then PD2 rises (expected one ISR, changed=04, previous=0C). Same Python and capture wiring; --self-test then --run. Candidate until hardware execution and review.
 
 ## Safety and scope
 
