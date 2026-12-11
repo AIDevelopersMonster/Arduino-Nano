@@ -1,7 +1,7 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1 HARDWARE PASS (92/92).** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1/H2 HARDWARE PASS (184/184).** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
@@ -35,7 +35,11 @@ Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0
 
 ## H2 — pin mask
 
-[host/run_h2.py](host/run_h2.py): PCMSK2=04, PD3 rises first (expected no ISR), then PD2 rises (expected one ISR, changed=04, previous=0C). Same Python and capture wiring; --self-test then --run. Candidate until hardware execution and review.
+[host/run_h2.py](host/run_h2.py): PCMSK2=04, PD3 rises first (expected no ISR), then PD2 rises (expected one ISR, changed=04, previous=0C). Same Python and capture wiring; --self-test then --run. [H2 accepted result](../../labs/NANO-04-Interrupts/03-PCINT/hardware/H2/RESULTS.md): 92/92.
+
+## Sequential batch
+
+[host/run_batch.py](host/run_batch.py) runs H3–H6 and H10-I1/H10-I0 in sequence with per-case 8 s captures and one evidence ZIP; same preflight.py and pyserial setup, no upload. H10 branches on observed flag. Run --self-test before --run. New batch candidate, not yet hardware verified. H7–H9 excluded.
 
 ## Safety and scope
 
