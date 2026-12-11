@@ -2,7 +2,7 @@
 
 **[Открыть видеокаталог для зрителей](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** · [Канал KONTAKTS](https://www.youtube.com/@KONTAKTS) · [существующий плейлист AVR](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje)
 
-Дата ревизии: 11.12.2026. **38 уникальных видео (23 NANO вместе с введением и 15 AVR).** Источники: список YouTube Studio и три ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
+Дата ревизии: 11.12.2026. **39 уникальных видео (23 NANO вместе с введением и 16 AVR).** Источники: список YouTube Studio и три ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
 
 Основной маршрут NANO: введение → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
 
@@ -75,11 +75,9 @@
 | 11 | MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain · AVR-08 | [YouTube](https://youtu.be/GC1nk4ypmdc) | [Документация](../labs/AVR-08-MPLAB/README.md) | [GitHub](../README.md) |
 | 12 | ATmega328PB, MPLAB, Codex и Urboot: аппаратные испытания · AVR-09 | [YouTube](https://youtu.be/9TX7789VWbs) | [Документация](../labs/AVR-09-MPLAB-PB/README.md) | [GitHub](../README.md) |
 | 13 | Чтение сигнатуры, fuse и Flash через USBasp и WebUSB · AVR-10 · Shorts | [YouTube](https://youtu.be/Rq0T9VrpL5s) | [Документация](../labs/AVR-10-WebUSB/README.md) | [GitHub](../README.md) |
-| 14 | Urboot + InfoBlink: электронный паспорт Arduino Nano ATmega328PB · AVR-11A | [YouTube](https://youtu.be/GYJGBoo96Qk) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
-| 15 | Локальный WebUSB-программатор: Urboot и InfoBlink через USBasp · AVR-11B | [YouTube](https://youtu.be/F8H0DrCYYZw) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
-
-> **Пробел:** [AVR-11A — запись чистого Urboot](../labs/AVR-11-Factory/AVR-11A-RESULTS.md) — В репозитории отмечена отдельная лабораторная работа; её собственный URL не внесён. Видео InfoBlink выше не подменяет неизвестный ролик.
-
+| 14 | Прошивка Urboot прямо из браузера: WebUSB + USBasp · AVR-11A · Чистый Urboot | [YouTube](https://youtu.be/aUjaJHv8rcU) | [Документация](../labs/AVR-11-Factory/AVR-11A-RESULTS.md) | [GitHub](../labs/AVR-11-Factory/AVR-11A-RESULTS.md) |
+| 15 | Urboot + InfoBlink: электронный паспорт Arduino Nano ATmega328PB · AVR-11A | [YouTube](https://youtu.be/GYJGBoo96Qk) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
+| 16 | Локальный WebUSB-программатор: Urboot и InfoBlink через USBasp · AVR-11B | [YouTube](https://youtu.be/F8H0DrCYYZw) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
 
 ## Правило сопровождения
 

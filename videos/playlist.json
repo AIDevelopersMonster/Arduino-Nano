@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "source_revision": "8d840794941c6c7d4d7ba75e4b83010b630a2dc1",
+  "source_revision": "a6f88dd045c66522c7cd3a241bef8b08ec1b21a9",
   "updated": "2026-12-11",
   "counts": {
     "NANO": 23,
-    "AVR": 15
+    "AVR": 16
   },
   "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
   "groups": [
@@ -323,6 +323,13 @@
           "materials": "labs/AVR-10-WebUSB/README.md"
         },
         {
+          "id": "aUjaJHv8rcU",
+          "topic": "Прошивка Urboot прямо из браузера: WebUSB + USBasp",
+          "lab": "AVR-11A · Чистый Urboot",
+          "source": "labs/AVR-11-Factory/AVR-11A-RESULTS.md",
+          "materials": "labs/AVR-11-Factory/AVR-11A-RESULTS.md"
+        },
+        {
           "id": "GYJGBoo96Qk",
           "topic": "Urboot + InfoBlink: электронный паспорт Arduino Nano ATmega328PB",
           "lab": "AVR-11A",
@@ -336,13 +343,6 @@
           "source": "README.md",
           "materials": "labs/AVR-11-Factory/AVR-11B-README.md"
         }
-      ],
-      "notes": [
-        [
-          "AVR-11A — запись чистого Urboot",
-          "labs/AVR-11-Factory/AVR-11A-RESULTS.md",
-          "В репозитории отмечена отдельная лабораторная работа; её собственный URL не внесён. Видео InfoBlink выше не подменяет неизвестный ролик."
-        ]
       ]
     }
   ]

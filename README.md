@@ -4,7 +4,7 @@
 
 ## Видеокурс: с какого ролика начать
 
-**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 23 видео NANO (включая введение) и 15 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
+**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 23 видео NANO (включая введение) и 16 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
 
 ## Веб-программаторы KONTAKTS — запуск онлайн
 
@@ -66,7 +66,7 @@
 
 10. [AVR-09: ATmega328PB, MPLAB, Codex и Urboot — аппаратные испытания](https://youtu.be/9TX7789VWbs) · BOARD PASS. [Лабораторная работа](labs/AVR-09-MPLAB-PB/README.md).
 11. [AVR-10: чтение сигнатуры, fuse и Flash через USBasp и WebUSB](https://youtube.com/shorts/Rq0T9VrpL5s) · Shorts. [Лабораторная работа](labs/AVR-10-WebUSB/README.md).
-12. [AVR-11A: запись чистого Urboot через WebUSB](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · HARDWARE ISP PASS; ссылка на видео пока не внесена.
+12. [AVR-11A: запись чистого Urboot через WebUSB](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · HARDWARE ISP PASS; [видео: прошивка Urboot прямо из браузера](https://youtu.be/aUjaJHv8rcU).
 13. [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk) · [InfoBlink и документация AVR-11](labs/AVR-11-Factory/AVR-11B-README.md).
 14. [AVR-11B: собственный локальный WebUSB-программатор Arduino Nano ATmega328PB — Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw) · Три режима записи: чистый Urboot, отдельно InfoBlink, полный образ. [Лабораторная работа](labs/AVR-11-Factory/AVR-11B-README.md).
 
@@ -93,7 +93,7 @@
 
 ## AVR-11 — Urboot + InfoBlink / WebUSB
 
-- [AVR-11A: протокол записи чистого Urboot](labs/AVR-11-Factory/AVR-11A-RESULTS.md).
+- [AVR-11A: протокол записи чистого Urboot](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · [Видео: прошивка Urboot прямо из браузера](https://youtu.be/aUjaJHv8rcU).
 - [AVR-11A: Urboot + InfoBlink — электронный паспорт](https://youtu.be/GYJGBoo96Qk).
 - [AVR-11B: локальные веб-программаторы и запуск Windows](labs/AVR-11-Factory/AVR-11B-README.md) · [Видео](https://www.youtube.com/watch?v=F8H0DrCYYZw).
 - [Протокол испытаний AVR-11B](labs/AVR-11-Factory/AVR-11B-RESULTS.md).

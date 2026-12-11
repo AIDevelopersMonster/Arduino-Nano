@@ -6,7 +6,9 @@
 Коммит реализации: 821d5a0550da0ce41526c3a1d69d008adb0fa036.
 Источник: предоставленные оператором JSON-журнал браузера и PowerShell/AVRDUDE 8.3.
 
-Связанное видео (Urboot + InfoBlink, не отдельное видео первоначального теста чистого Urboot): [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk).
+Видео первоначальной лабораторной работы (ссылка предоставлена автором 11.12.2026): [Arduino Nano ATmega328PB — прошивка Urboot прямо из браузера! WebUSB + USBasp | AVR-11A](https://youtu.be/aUjaJHv8rcU).
+
+Связанное видео (Urboot + InfoBlink): [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk).
 
 ## Результаты
 
