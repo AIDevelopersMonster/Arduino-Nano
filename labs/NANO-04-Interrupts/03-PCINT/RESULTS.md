@@ -4,6 +4,8 @@
 
 Объект: [имитатор PCINT, MODEL v0.1 / UI v0.3](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/03-PCINT/index.html?v=03), [исходный код принятой редакции](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/6f2c11e324ba4520ff3dbdb973b72dffdbee06cb/labs/NANO-04-Interrupts/03-PCINT/index.html), Git blob `00ae2841629f120ced216c77d0d78d7039ef1ca3`. Экспорт содержит MODEL v0.1, но не идентификатор версии UI или хеш исходника; привязка UI опирается на ход лабораторной работы.
 
+Видео функционального практикума, предоставленное автором: [NANO-04.3 — PCINT M1–M10](https://youtu.be/Mop8dy2Ndls).
+
 ## Результаты
 
 | Опыт | Операций журнала | Сравнений полей | ISR | Результат |
