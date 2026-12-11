@@ -80,23 +80,13 @@ try{
  & $hostPython -I -m pip check
  & $hostPython -I -c "import serial; from saleae import automation; print('HOST_IMPORT_PASS')"
  & $hostPython -I -m pip freeze | Set-Content -Encoding utf8 host-freeze.txt
- $ports=@(& $hostPython -I -c "from serial.tools import list_ports; print('\n'.join(p.device for p in list_ports.comports()))" | Where-Object {$_ -match '^COM[0-9]+
-  $avrdude=(Get-Command avrdude.exe -CommandType Application -All | Select-Object -First 1).Source
-  & $avrdude -c urclock -p m328pb -P $Port -b 115200 -n -A -v
-  $hex=(Resolve-Path firmware/monitor.hex).Path
-  & $Python -I firmware/verify_image.py $hex
-  if((Get-FileHash $hex -Algorithm SHA256).Hash -cne $hash.Hash){throw "HEX changed"}
-  & $avrdude -p m328pb -c urclock -P $Port -b 115200 -D -x nometadata -v -U ("flash:w:{0}:i" -f $hex)
+ $ports=@(& $hostPython -I -c "from serial.tools import list_ports; print('\n'.join(p.device for p in list_ports.comports()))" | Where-Object { $_ -match '^COM[0-9]+$' })
+ $available=$ports -join ', '
+ if(!$Port){
+  if($ports.Count -ne 1){throw "Specify -Port COMn. Available: $available"}
+  $Port=$ports[0]
  }
- if($Run){ & $hostPython -I service/server.py --port $Port --open }
-}finally{
- $env:PYTHONPATH=$oldPath;$env:PYTHONHOME=$oldHome;$env:PYTHONNOUSERSITE=$oldSite
- Stop-Transcript
- Pop-Location
-}
-})
- if(!$Port){if($ports.Count -ne 1){throw "Specify -Port COMn. Available: $($ports -join ', ')"};$Port=$ports[0]}
- if($Port -notin $ports){throw "Port $Port not enumerated; available: $($ports -join ', ')"}
+ if($Port -notin $ports){throw "Port $Port not enumerated; available: $available"}
  Write-Host "Selected port: $Port"
  if($Upload){
   $avrdude=(Get-Command avrdude.exe -CommandType Application -All | Select-Object -First 1).Source

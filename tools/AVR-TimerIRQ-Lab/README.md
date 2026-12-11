@@ -34,3 +34,7 @@ AVRTIRQ/1 ATmega328PB 16000000, version 0.1.0, ASCII seq + command + LF, 38400 8
 [Programme 04.4](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md) · [Browser model v1.0](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html?v=1.0).
 
 Host dependencies: pyserial 3.5 and logic2-automation 1.0.11 (top-level versions pinned; transitive versions resolved and recorded in host-freeze.txt). Logic 2 API compatibility and USB capture verified at deployment, not assumed from the package pin. Reference: https://pypi.org/project/logic2-automation/ and https://saleae.github.io/logic2-automation/automation.html.
+
+## Installer correction
+
+11.12.2026: corrected a generated PowerShell syntax defect in the COM enumeration block (previous revision 8497bd0). The duplicated script tail is removed. Firmware, host server, web UI and pinned dependencies are unchanged. Static structural inspection passed; PowerShell AST validation must run on the Windows host before executing the downloaded launcher. No upload occurred in the failed parser invocation.
