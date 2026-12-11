@@ -2,7 +2,7 @@
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · 11.12.2026.
 
-**BROWSER v1.0 — MODEL PASS 14/14 + M2 (247/247 сравнений журнала). HARDWARE PLAN.**
+**BROWSER v1.0 — MODEL PASS 14/14 + M2 (247/247 сравнений журнала). HARDWARE SOURCE CANDIDATE v0.1.0 (build/run pending).**
 
 [Открыть автономный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](02-PRACTICE.md) · [Самопроверка](MODEL-TESTS.md) · [Аппаратная программа](03-HARDWARE-PLAN.md) · [Предыдущая 04.4](../04-Timer-IRQ/README.md) · [Видеокурс](https://aidevelopersmonster.github.io/Arduino-Nano/videos/).
 
@@ -39,3 +39,5 @@ R0 временный, R1 обычно нулевой в C; он может бы
 - [avr-libc ABI FAQ](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/FAQ.html)
 
 [Протокол приёмки браузерного выпуска 1.0](MODEL-ACCEPTANCE.md).
+
+[Аппаратный комплекс 04.5H](../../../tools/AVR-Context-Lab/README.md) · локальная панель `http://127.0.0.1:8768/` после установки. Прежняя разводка; два источника Timer2 COMPA/B, три опыта, один бинарный образ.

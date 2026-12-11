@@ -1,0 +1,24 @@
+/* Shared byte layout. Only fields written by each probe are interpreted. */
+#define REC_SIZE 124
+#define BEFORE 0
+#define ENTRY 32
+#define AFTER 64
+#define SP_BEFORE 96
+#define SP_ENTRY 98
+#define SP_BODY 100
+#define SP_AFTER 102
+#define SR_BEFORE 104
+#define SR_ENTRY 105
+#define SR_BODY 106
+#define SR_AFTER 107
+#define FRAME 108
+#define COUNT 114
+#define BODY_R1 115
+#define BODY_R18 116
+#define FLAG_BEFORE 117
+#define FLAG_AFTER 118
+#define MASK_BEFORE 119
+#define MASK_AFTER 120
+#define CNT_BEFORE 121
+#define CNT_AFTER 122
+#define MODE 123
