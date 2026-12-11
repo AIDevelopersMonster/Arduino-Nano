@@ -1,12 +1,12 @@
 # NANO-04.3H — аппаратная программа PCINT
 
-**11.12.2026 · H0 — SOURCE CANDIDATE; BUILD NOT RUN; HARDWARE NOT RUN.**
+**11.12.2026 · H0 — BUILD PASS; STATIC IMAGE REVIEW PASS; HARDWARE NOT RUN.**
 
 Функциональный этап M1–M10 завершён. [Пособие PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf) · [Видео](https://youtu.be/Mop8dy2Ndls) · [Протокол](../RESULTS.md).
 
 ## H0. Сборка и приёмка
 
-Отдельный [AVR-PCINT-Lab](../../../../tools/AVR-PCINT-Lab/README.md) сохраняет прежний Monitor INT0/INT1. Пока только сборка, без прошивки. Проверить статические адреса и индексы, ELF, PCINT2-вектор, отсутствие сильных обработчиков INT0/INT1, прямую W1C-запись, границу приложения Urboot, SHA-256. После приёмки — отдельная команда загрузки и INFO/VERSION. Fuse/lock не изменяются.
+Отдельный [AVR-PCINT-Lab](../../../../tools/AVR-PCINT-Lab/README.md) сохраняет прежний Monitor INT0/INT1. [Сборка и машинный листинг приняты](../../../../tools/AVR-PCINT-Lab/docs/BUILD-2026-12-11.md): 4278/4278 байт HEX соответствуют ELF. Следующий шаг H0.1 — отдельная загрузка принятого образа и UART-проверка соединений. [Install-PCINT.ps1](../../../../tools/AVR-PCINT-Lab/Install-PCINT.ps1) подготовлен, выполнение ещё не подтверждено. Fuse/lock не изменяются.
 
 ## H1–H6, H10: первый стенд (без переподключения)
 

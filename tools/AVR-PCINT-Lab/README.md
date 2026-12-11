@@ -1,15 +1,15 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 SOURCE CANDIDATE · BUILD NOT RUN · HARDWARE NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · STATIC IMAGE REVIEW PASS · HARDWARE NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
-Run Build-PCINT.ps1 with a pinned full revision containing this directory. The script downloads the source and HEX verifier, builds with the existing GNU AVR toolchain, exports ELF/HEX/LST/NM, checks application boundary and the PCINT2 symbol, prints hashes and packs evidence into a ZIP. No COM port access or programming. Review the build archive before separate upload. Windows toolchain execution is not yet verified.
+Run Build-PCINT.ps1 with a pinned full revision containing this directory. The script downloads the source and HEX verifier, builds with the existing GNU AVR toolchain, exports ELF/HEX/LST/NM, checks application boundary and the PCINT2 symbol, prints hashes and packs evidence into a ZIP. No COM port access or programming. Review the build archive before separate upload. [H0 accepted build and listing review](docs/BUILD-2026-12-11.md).
 
 ## UART protocol (candidate)
 
-AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, LF. One outstanding request. Not compatible with AVRIRQ/1 service; do not connect the old service to this candidate. No host GUI or physical automation yet.
+AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, LF. One outstanding request. Not compatible with AVRIRQ/1 service; do not connect the old service to this candidate. H0.1 installer and UART preflight candidate are available; no host GUI or Logic 2 capture automation yet.
 
 | Command | Effect |
 |---|---|
@@ -24,6 +24,10 @@ AVRPCINT/1, USART0 polling 38400 8N1. Nonzero decimal sequence number, command, 
 | SNAP | Decimal fields below. |
 
 SNAP: I PCICR PCIFR PCMSK2 PIND_RAW PD23 previous changed rising falling count remaining capped EIMSK DDRD DDRB. PD23 and previous use bit mask 0x0C; PIND_RAW includes UART and other pins and need not equal PD23. ISR entry samples PD2/PD3, computes delta, updates previous and counters, generates D9 marker and masks PCICR when budget is exhausted. Budget is software protection, not an architectural limit. SNAP excludes ISR interference in the atomic block but not hardware transitions between register reads. No arbitrary register writes; no command to force an ISR; no change to boot/fuses.
+
+## H0.1 — install and check wiring
+
+Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0 ZIP> -Upload` only after closing the old lab service and checking wiring. The script checks the exact H0 archive/HEX hashes, uses urclock at 115200 without fuse/lock writes, verifies application programming, then uses `host/preflight.py` at 38400 to check identity, all four PD2/PD3 combinations with masks and I=0, CFG and PCIE under CLI, and final STOP. Sends no commands after unknown framing/timeout. Saves ZIP with transcript and JSON. Windows execution pending.
 
 ## Safety and scope
 
