@@ -1,8 +1,15 @@
 # NANO-04.3H — аппаратная программа PCINT
 
-**11.12.2026 · H0 BUILD PASS; H0.1 UART PREFLIGHT PASS (по журналу оператора, 89/89); H1–H6, H10 HARDWARE PASS (8/8 captures; 857/857 comparisons, H10=B). H7–H9 OPEN.**
+**11.12.2026 · H0 BUILD PASS; H0.1 UART PREFLIGHT PASS (по журналу оператора, 89/89); H1–H6, H10 HARDWARE PASS (8/8 captures; 857/857 comparisons, H10=B). H7–H9 DEFERRED. COURSE STAGE CLOSED.**
 
 Функциональный этап M1–M10 завершён. [Пособие PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf) · [Видео](https://youtu.be/Mop8dy2Ndls) · [Протокол](../RESULTS.md).
+
+## Методическое пособие и видео NANO-04.3H
+
+- [Видео аппаратного практикума](https://youtu.be/6uzG8dATvhY).
+- [PDF аппаратного практикума](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf) (v1.0 RU, 21 страница).
+- Единое пособие: H1–H6/H10 — физические результаты; H7–H9 — расчётные диаграммы. Monitor 0.2.0 остаётся кандидатом до успешной сборки и аппаратной проверки.
+- [Видеокурс в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts).
 
 ## H0. Сборка и приёмка
 
@@ -36,7 +43,7 @@ D6 → 1 кОм → D2/PD2; D11 → 1 кОм → D3/PD3; CH0=D6, CH1=D5 (рез�
 
 [run_batch.py](../../../../tools/AVR-PCINT-Lab/host/run_batch.py) последовательно выполняет H3,H4,H5,H6,H10-I1,H10-I0; отдельные 8 s захваты, регистровые снимки, CSV, SAL, один ZIP. H10 фиксирует PCIFR при PCIE2=0 и выбирает ветвь A/B по измерению, а не заданному ожиданию. Положительный контроль новым фронтом. При несовпадении сохраняется результат, дальнейшие опыты останавливаются. Синтетическая проверка --self-test, физический запуск --run. [Первый запуск H3](H3/attempt-01/RESULTS.md): 92/92 регистровых проверок и два ISR, пакет остановлен анализом начального уровня CSV. Причина расхождения начального уровня не установлена. [Повторный запуск: HARDWARE PASS](batch-2026-12-11/RESULTS.md), 6/6 захватов, 673/673 сравнений. H10 подтвердил B при I=0 и I=1. Начальные парные переходы сохранены в CSV; причина не установлена. H7–H9 исключены из этого пакета.
 
-## H7–H9: второй стенд (после приёмки первой редакции)
+## H7–H9: отложенная аппаратная программа второго стенда
 
 - H7 — два независимых флага, выборочная W1C.
 - H8 — группа PCINT3 и доступные выводы порта E.
@@ -49,3 +56,7 @@ D6 → 1 кОм → D2/PD2; D11 → 1 кОм → D3/PD3; CH0=D6, CH1=D5 (рез�
 Сохранять снимки регистров, команды, SAL, CSV, версию источника, бинарные хеши и результат проверки. Маркер D9 — часть ISR, не полная длительность ISR. Время определяется по физическому анализатору, не по браузерным шагам. Для каждого опыта — действие, причина, контроль; C/ASM и битовые операции в приложении по [методическому стандарту](../../../../docs/LAB-METHODICAL-STANDARD-RU.md).
 
 Документация: [PCICR, Microchip](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-9824BC39-E6C6-4974-B353-DC386A8EBAFA.html), [PCIFR](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-E8A84799-A79A-4F43-ACFD-905174CD70FB.html), [карта регистров](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-05F454E7-6DE3-4D77-9C23-FEBE05568812.html). Описание условий перехода к вектору само по себе не заменяет эксперимент H10 с PCIE=0.
+
+## Закрытие этапа 11.12.2026
+
+HARDWARE PASS по выполненной программе H1–H6/H10, без распространения отметки на H7–H9. Пособие объединяет физические и явно маркированные расчётные диаграммы. Попытка чистой сборки v0.2.0 остановилась на ParserError PowerShell у некавыченного аргумента `-Wl,-Map=monitor.map`; новая прошивка не записывалась. Переименование локального NANO также завершилось Access denied. Чистое развёртывание не принято; исправление и проверка отложены. Текущий этап курса: [04.4 — IRQ пяти таймеров](../../04-Timer-IRQ/README.md).

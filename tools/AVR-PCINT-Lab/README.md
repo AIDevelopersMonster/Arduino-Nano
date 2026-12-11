@@ -1,7 +1,7 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1–H6, H10 HARDWARE PASS (8/8 captures, 857/857 comparisons; H10=B). H7–H9 OPEN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1–H6, H10 HARDWARE PASS (8/8 captures, 857/857 comparisons; H10=B). H7–H9 DEFERRED; COURSE STAGE CLOSED.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
@@ -48,3 +48,9 @@ Before eventual upload, stop the old service and review application image. D0/D1
 ## Next stage — four PCINT groups
 
 [Separate v0.2.0 candidate](v0.2/README.md). Build-only [clean deployment script](v0.2/Build-PCINT4.ps1); AVRPCINT/2, incompatible with this v0.1.0 host. Existing accepted source remains unchanged. H7–H9 pending build, review, wiring preflight and hardware test.
+
+## NANO-04.3H video and manual
+
+[Video](https://youtu.be/6uzG8dATvhY) · [hardware laboratory manual](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf). H7–H9 remain calculated scenarios until hardware verification.
+
+Stage closed for course progression on 2026-12-11. The accepted v0.1.0 remains unchanged. Four-group v0.2.0 build and clean deployment are deferred; last attempt stopped at the PowerShell parser on unquoted `-Wl,-Map=monitor.map`. No v0.2 MCU writes. Next course lab: [NANO-04.4](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md).

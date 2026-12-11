@@ -1,6 +1,6 @@
 # AVR-PCINT-Lab 0.2.0 — NANO-04.3H, four groups
 
-**SOURCE CANDIDATE / BUILD AND HARDWARE NOT RUN.** Separate from the accepted 0.1.0 PCINT2 firmware; no old file replacement. Protocol AVRPCINT/2, USART0 38400 8N1. Stage H7–H9. Firmware exposes a limited set of pins and masks, not every possible GPIO.
+**SOURCE CANDIDATE / BUILD AND HARDWARE NOT RUN — DEFERRED.** Separate from the accepted 0.1.0 PCINT2 firmware; no old file replacement. Protocol AVRPCINT/2, USART0 38400 8N1. Stage H7–H9. Firmware exposes a limited set of pins and masks, not every possible GPIO.
 
 ## Clean deployment
 
@@ -54,3 +54,7 @@ H0.2 build + machine image review. H0.3 install and five independent loopback ch
 - Preserve observed PCIFR, group states, UART, CSV/SAL. H10 prior result applies to PCINT18/PCINT2; do not silently extrapolate to other groups.
 
 References: [Microchip ATmega328PB vector table](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-F3266720-5DBF-4EA7-876C-81574D15CD24.html), [Port E functions](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-86A5E9C7-7954-46AE-A60F-6FF502A8DFBB.html), [PCMSK3](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-815378B2-1CB0-479A-809F-012577D200A6.html).
+
+## Deferred build attempt, 11.12.2026
+
+Operator reported PowerShell ParserError on unquoted `-Wl,-Map=monitor.map` in Build-PCINT4.ps1. Quote the complete linker argument as `'-Wl,-Map=monitor.map'` before the next build attempt. This is a proposed syntax correction, not an accepted build. No upload occurred. Old NANO rename failed Access denied; no clean-room reproduction demonstrated. Course progression continues at NANO-04.4 independently.
