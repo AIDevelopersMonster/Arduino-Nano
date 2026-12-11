@@ -2,6 +2,8 @@
 
 [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html) · [Скачать HTML](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html) · [Регистры и векторы](README.md).
 
+**[Видео NANO-04.4 — теория, имитаторы и аппаратные эксперименты](https://youtu.be/NXcQAPUFYIY)** · [Методическое пособие v1.0 RU, 31 страница (PDF)](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
+
 ## Как работать
 
 Для текущего ускоренного прохода достаточно одного ручного контрольного опыта M9 и его JSON. Полная программа M1–M10 сохранена для самостоятельного изучения и автоматической проверки.

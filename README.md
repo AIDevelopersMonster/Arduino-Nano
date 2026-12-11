@@ -4,7 +4,7 @@
 
 ## Видеокурс: с какого ролика начать
 
-**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 26 видео NANO (включая введение) и 17 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
+**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 27 видео NANO (включая введение) и 17 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
 
 ## Веб-программаторы KONTAKTS — запуск онлайн
 
@@ -120,3 +120,5 @@
 - [NANO-04.3 — PCINT](labs/NANO-04-Interrupts/03-PCINT/README.md): [имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/03-PCINT/index.html?v=03) · [протокол M1–M10](labs/NANO-04-Interrupts/03-PCINT/RESULTS.md) · [видео M1–M10](https://youtu.be/Mop8dy2Ndls) · [PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf). MODEL FUNCTIONAL PASS; [04.3H: аппаратный практикум](labs/NANO-04-Interrupts/03-PCINT/hardware/README.md); H1–H6, H10 HARDWARE PASS; H7–H9 — расчётные сценарии, аппаратная проверка отложена; этап курса завершён. [Видео](https://youtu.be/6uzG8dATvhY) · [PDF аппаратного практикума](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf).
 
 **Текущая работа NANO:** [04.4 — IRQ пяти таймеров](labs/NANO-04-Interrupts/04-Timer-IRQ/README.md).
+
+- NANO-04.4 / 04.4H — [Видео](https://youtu.be/NXcQAPUFYIY) · [Методическое пособие PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [Браузерный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html?v=1.0) · [Аппаратный стенд](tools/AVR-TimerIRQ-Lab/README.md).

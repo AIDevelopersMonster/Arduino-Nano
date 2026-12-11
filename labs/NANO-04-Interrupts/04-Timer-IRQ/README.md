@@ -7,6 +7,8 @@
 
 **[Открыть функциональный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html)** · [Скачать самостоятельный HTML](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html) · [Практикум M1–M10](02-PRACTICE.md) · [Самопроверка и ограничения](MODEL-TESTS.md).
 
+**[Видео NANO-04.4 — теория, имитаторы и аппаратные эксперименты](https://youtu.be/NXcQAPUFYIY)** · [Методическое пособие v1.0 RU, 31 страница (PDF)](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
+
 ## 1. Задача
 
 Отделить аппаратное событие таймера от формирования флага, разрешения запроса, выбора вектора и работы ISR. Все пять таймеров, 18 источников. В отличие от NANO-03 изучаем не просто счёт и выход OC, а цепочку: TCNT / сравнение / захват → TIFRn → TIMSKn и SREG.I → арбитраж → вектор → ISR → RETI. Таймер может продолжать работу при CLI. Флаг не является счётчиком событий.

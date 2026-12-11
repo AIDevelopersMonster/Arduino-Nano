@@ -2,6 +2,8 @@
 
 **v0.1.0 — MCU PASS (15/15 sources); H6/H7 83/83 checks, 19 strobes; legacy wiring partial code validation.** Independent of [standalone browser v1.0](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md), accepted earlier monitors and prior dependencies. This is a functional peripheral monitor, not JTAG.
 
+[Video NANO-04.4 (RU)](https://youtu.be/NXcQAPUFYIY) · [Methodical guide v1.0 RU (PDF)](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
+
 ## Start
 
 Windows, PowerShell 7.3+, Python 3.9+, AVR GNU Toolchain with ATmega328PB (reference GCC 15.1.0), AVRDUDE with existing Urboot at 115200, Logic 2 Automation API 10430 and one physical device. Download Start-TimerIRQ.ps1 from an exact commit; `-Revision <40-character SHA>` default build only, `-Upload -Run` explicitly builds and programs application through Urboot, verifies, starts local panel at **http://127.0.0.1:8767/**. Pass -Port COM4 for the existing bench. If omitted, automatic selection is allowed only when exactly one COM port is enumerated; otherwise supply -Port COMn. Python and toolchain discovery or explicit -Python and -Toolchain; new private .venv, no prior .deps, no changes to old Saleae environment. Source downloads pinned, no fuse/EEPROM writes, HEX <0x7e80 and 18 strong ISR symbols checked. Linker argument quoted. Fresh Windows installation is not proven. The script runs Python syntax/CSV synthetic self-tests before compiling; no claim of independent execution in the authoring environment.

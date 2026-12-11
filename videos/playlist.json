@@ -3,7 +3,7 @@
   "source_revision": "bc34e5185d221a91f2936e72c83495e15098c06c",
   "updated": "2026-12-11",
   "counts": {
-    "NANO": 26,
+    "NANO": 27,
     "AVR": 17
   },
   "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
@@ -236,9 +236,16 @@
           "lab": "NANO-04.3H",
           "source": "labs/NANO-04-Interrupts/03-PCINT/hardware/README.md",
           "materials": "labs/NANO-04-Interrupts/03-PCINT/hardware/README.md"
+        },
+        {
+          "id": "NXcQAPUFYIY",
+          "topic": "Прерывания пяти таймеров ATmega328PB — теория, имитаторы и аппаратные эксперименты",
+          "lab": "NANO-04.4 / NANO-04.4H",
+          "source": "labs/NANO-04-Interrupts/04-Timer-IRQ/README.md",
+          "materials": "labs/NANO-04-Interrupts/04-Timer-IRQ/README.md"
         }
       ],
-      "registration_note": "Прямые ссылки предоставлены автором; NANO-04.3H добавлен 11.12.2026 после функционального практикума."
+      "registration_note": "Прямые ссылки предоставлены автором; NANO-04.3H и NANO-04.4 добавлены 11.12.2026 в порядке прохождения курса."
     },
     {
       "key": "avr",

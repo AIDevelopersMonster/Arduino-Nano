@@ -11,3 +11,5 @@ PASS_SELECTED_SCOPE, 11.12.2026. [Actual operator result](../../../labs/NANO-04-
 - Launcher reuses the already installed isolated venv and accepted source service, verifies service hash against pinned revision. For new stand use regular Start-TimerIRQ.ps1 first. Port and root configurable. No changes to browser v1.0.
 
 Run the pinned launcher with -Revision <extension SHA> -Port COM4 -Layout legacy. InstalledRevision defaults to the accepted 75f9019 release. Report RESULT_ARCHIVE path even on failure. 
+
+Video and complete RU guide for NANO-04.4: [YouTube](https://youtu.be/NXcQAPUFYIY) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
