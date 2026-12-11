@@ -4,7 +4,7 @@
 
 ## Видеокурс: с какого ролика начать
 
-**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 23 видео NANO (включая введение) и 16 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
+**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 24 видео NANO (включая введение) и 16 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
 
 ## Веб-программаторы KONTAKTS — запуск онлайн
 
@@ -43,7 +43,7 @@
 
 Самостоятельный образовательный и исследовательский цикл KONTAKTS. [Программа курса NANO](docs/NANO-COURSE.md).
 
-- NANO-01 — [GPIO и машинные команды AVR](labs/NANO-01-GPIO/README.md) · [результаты](labs/NANO-01-GPIO/RESULTS.md).
+- NANO-01 — [GPIO и машинные команды AVR](labs/NANO-01-GPIO/README.md) · [результаты](labs/NANO-01-GPIO/RESULTS.md) · [видео: digitalWrite, PORTB, PINB, ассемблер и Timer1](https://youtu.be/3xCSLFWAyJU).
 - NANO-02 — [CLKPR и системное тактирование ATmega328PB — от Arduino IDE до CLI, API и MCP](https://youtu.be/275291BBSDU) · [пошаговые методические указания](labs/NANO-02-Clock/PRACTICAL-GUIDE.md) · [лабораторная работа и результаты](labs/NANO-02-Clock/README.md).
   - Публикационные материалы: [DOI / Zenodo](https://doi.org/10.5281/zenodo.24885549) · [NotebookLM (презентационные материалы / presentation materials)](https://notebook.google.com/notebook/a5a4c17c-6777-4afd-9923-076e85ec39f4).
 

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "source_revision": "a6f88dd045c66522c7cd3a241bef8b08ec1b21a9",
+  "source_revision": "c375198ba1347f55d0e4cf9af615d53cb2b2102a",
   "updated": "2026-12-11",
   "counts": {
-    "NANO": 23,
+    "NANO": 24,
     "AVR": 16
   },
   "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
@@ -33,14 +33,14 @@
       "key": "gpio",
       "title": "NANO-01 и NANO-02. Вводы, выводы и тактирование",
       "track": "NANO",
-      "notes": [
-        [
-          "NANO-01 — GPIO и машинные команды AVR",
-          "labs/NANO-01-GPIO/README.md",
-          "Отдельная ссылка на видео в проверенных материалах не найдена. Методика доступна; раздел предшествует NANO-02."
-        ]
-      ],
       "items": [
+        {
+          "id": "3xCSLFWAyJU",
+          "topic": "GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1",
+          "lab": "NANO-01",
+          "source": "labs/NANO-01-GPIO/README.md",
+          "materials": "labs/NANO-01-GPIO/README.md"
+        },
         {
           "id": "275291BBSDU",
           "topic": "CLKPR и системное тактирование: от Arduino IDE до CLI, API и MCP",

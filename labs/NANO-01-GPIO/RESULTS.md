@@ -1,5 +1,7 @@
 # NANO-01 — протокол аппаратных опытов 05.12.2026
 
+Видео лабораторной работы (ссылка предоставлена автором 11.12.2026): [GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1](https://youtu.be/3xCSLFWAyJU).
+
 KONTAKTS · редакция 0.2 · FUNCTIONAL_PASS / TIMING_CHARACTERIZATION_OPEN.
 
 ## 1. Стенд и подготовка
