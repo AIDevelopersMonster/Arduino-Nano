@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "source_revision": "c95b5a76a4e12f9bddc4d0565c46ae27536b30b7",
+  "updated": "2026-12-11",
+  "counts": {
+    "NANO": 20,
+    "AVR": 15
+  },
+  "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
+  "groups": [
+    {
+      "key": "intro",
+      "title": "Введение",
+      "track": "NANO",
+      "items": [
+        {
+          "id": "5P_xeyfU9lI",
+          "topic": "Знакомство с Arduino Nano на ATmega328PB",
+          "lab": "Обзор",
+          "source": "README.md",
+          "materials": "hardware/README.md"
+        },
+        {
+          "id": "02j07lSs8nQ",
+          "topic": "Архитектура, память и аппаратная периферия ATmega328PB",
+          "lab": "Теория",
+          "source": "articles/README.md",
+          "materials": "articles/README.md"
+        }
+      ]
+    },
+    {
+      "key": "gpio",
+      "title": "NANO-01 и NANO-02. Вводы, выводы и тактирование",
+      "track": "NANO",
+      "notes": [
+        [
+          "NANO-01 — GPIO и машинные команды AVR",
+          "labs/NANO-01-GPIO/README.md",
+          "Отдельная ссылка на видео в проверенных материалах не найдена. Методика доступна; раздел предшествует NANO-02."
+        ]
+      ],
+      "items": [
+        {
+          "id": "275291BBSDU",
+          "topic": "CLKPR и системное тактирование: от Arduino IDE до CLI, API и MCP",
+          "lab": "NANO-02",
+          "source": "labs/NANO-02-Clock/README.md",
+          "materials": "labs/NANO-02-Clock/PRACTICAL-GUIDE.md"
+        }
+      ]
+    },
+    {
+      "key": "timers",
+      "title": "NANO-03. Таймеры",
+      "track": "NANO",
+      "items": [
+        {
+          "id": "20PJWRaTMWM",
+          "topic": "Пять таймеров и автономность периферии относительно CPU",
+          "lab": "NANO-03.1–03.2",
+          "source": "labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md",
+          "materials": "labs/NANO-03-Timers/README.md"
+        },
+        {
+          "id": "aW0lj1X_FeA",
+          "topic": "Timer0: от аппаратной архитектуры к C и ассемблеру AVR",
+          "lab": "NANO-03.3H",
+          "source": "labs/NANO-03-Timers/03-Timer0/README.md",
+          "materials": "labs/NANO-03-Timers/03-Timer0/README.md"
+        },
+        {
+          "id": "Y-E239nb364",
+          "topic": "Timer1 — работа с имитатором",
+          "lab": "NANO-03.4",
+          "source": "labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md",
+          "materials": "labs/NANO-03-Timers/04-Timer1/README.md"
+        },
+        {
+          "id": "XSVQhPi6m-U",
+          "topic": "Автоматизированное исследование пяти таймеров через Logic 2 API",
+          "lab": "AVR Peripheral Lab",
+          "source": "labs/NANO-03-Timers/README.md",
+          "materials": "tools/AVR-Peripheral-Lab/README.md"
+        },
+        {
+          "id": "KyKOEJJHXkQ",
+          "topic": "Короткая демонстрация автоматизированного стенда",
+          "lab": "Shorts",
+          "source": "labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md",
+          "materials": "tools/AVR-Peripheral-Lab/README.md"
+        },
+        {
+          "id": "RZnht5VM11U",
+          "topic": "Normal, TEMP и W1C: счётчики и флаги",
+          "lab": "R5.1",
+          "source": "labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md",
+          "materials": "labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md"
+        },
+        {
+          "id": "Cb7n8UJddww",
+          "topic": "Компараторы A/B, CTC4/12, COM и FOC",
+          "lab": "R5.2",
+          "source": "labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md",
+          "materials": "labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md"
+        },
+        {
+          "id": "7wJLqL2b4JQ",
+          "topic": "Динамическая перенастройка TOP",
+          "lab": "R5.3",
+          "source": "labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md",
+          "materials": "labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md"
+        },
+        {
+          "id": "LpJuFTtJevc",
+          "topic": "Внешний счёт",
+          "lab": "R5.4",
+          "source": "labs/NANO-03-Timers/R5.4-External-Clock/README.md",
+          "materials": "labs/NANO-03-Timers/R5.4-External-Clock/README.md"
+        },
+        {
+          "id": "WdDfmNKllZM",
+          "topic": "Input Capture: аппаратное измерение времени и захват событий",
+          "lab": "R5.5",
+          "source": "labs/NANO-03-Timers/R5.5-Input-Capture/README.md",
+          "materials": "labs/NANO-03-Timers/R5.5-Input-Capture/README.md"
+        },
+        {
+          "id": "JeZg380al6k",
+          "topic": "Тактовые домены: асинхронный Timer2, ASSR и RTC",
+          "lab": "R5.6",
+          "source": "labs/NANO-03-Timers/R5.6-Clock-Domains/README.md",
+          "materials": "labs/NANO-03-Timers/R5.6-Clock-Domains/README.md"
+        },
+        {
+          "id": "cKCTvFAetlI",
+          "topic": "TSM, PSRSYNC, PSRASY: аппаратная координация пяти таймеров",
+          "lab": "R6",
+          "source": "labs/NANO-03-Timers/R6-Synchronization/README.md",
+          "materials": "labs/NANO-03-Timers/R6-Synchronization/README.md"
+        },
+        {
+          "id": "kWpJsNH0zxw",
+          "topic": "OCM, Timer3 и Timer4: аппаратная логика AND/OR",
+          "lab": "R7",
+          "source": "labs/NANO-03-Timers/R7-OCM/README.md",
+          "materials": "labs/NANO-03-Timers/R7-OCM/README.md"
+        }
+      ],
+      "notes": [
+        [
+          "Timer2, Timer3, Timer4 — индивидуальные занятия",
+          "labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md",
+          "Документация есть; отдельные URL в проверенной карте работ не зафиксированы. Переход к общему стенду не означает, что эти занятия отсутствуют."
+        ]
+      ]
+    },
+    {
+      "key": "interrupts",
+      "title": "NANO-04. Аппаратные прерывания",
+      "track": "NANO",
+      "items": [
+        {
+          "id": "3eVZEEbrg7k",
+          "topic": "Архитектура системы прерываний",
+          "lab": "NANO-04.1",
+          "source": "README.md",
+          "materials": "labs/NANO-04-Interrupts/01-Architecture/README.md"
+        },
+        {
+          "id": "141bcIJpQTA",
+          "topic": "INT0/INT1: первое аппаратное испытание",
+          "lab": "NANO-04.2 · P1",
+          "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md"
+        },
+        {
+          "id": "teEJPiBjg4Y",
+          "topic": "INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты",
+          "lab": "NANO-04.2 · P9–P14",
+          "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md"
+        },
+        {
+          "id": "Mop8dy2Ndls",
+          "topic": "PCINT: четыре группы прерываний, функциональные опыты M1–M10",
+          "lab": "NANO-04.3",
+          "source": "labs/NANO-04-Interrupts/03-PCINT/README.md",
+          "materials": "labs/NANO-04-Interrupts/03-PCINT/README.md"
+        }
+      ],
+      "notes": [
+        [
+          "NANO-04.2 — остальные ролики раздела",
+          "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "В документации найдены две ссылки (P1 и P9–P14); остальные ролики не идентифицированы. Для непрерывного изучения раздела доступно полное PDF-пособие P1–P14, но оно не заменяет недостающие ссылки."
+        ]
+      ]
+    },
+    {
+      "key": "avr",
+      "title": "AVR. Инструменты разработки и программирование",
+      "track": "AVR",
+      "items": [
+        {
+          "id": "kAfE_9nGTjk",
+          "topic": "ISP: как на самом деле программируется микроконтроллер",
+          "lab": "Вводная лекция",
+          "source": "README.md",
+          "materials": "articles/README.md"
+        },
+        {
+          "id": "MNa_KX2bzEg",
+          "topic": "USBasp: переход с libusbK на WinUSB через Zadig",
+          "lab": "AVR-01",
+          "source": "README.md",
+          "materials": "docs/USBasp.md"
+        },
+        {
+          "id": "i0PSwz7ZnX0",
+          "topic": "AVRDUDESS 2.20: чтение Flash, EEPROM, fuse и lock",
+          "lab": "AVR-02",
+          "source": "README.md",
+          "materials": "docs/AVRDUDE.md"
+        },
+        {
+          "id": "yFdz_7flXsU",
+          "topic": "AVRDUDE 8.3 и PowerShell: резервное копирование, клонирование, восстановление",
+          "lab": "AVR-03",
+          "source": "README.md",
+          "materials": "docs/AVRDUDE.md"
+        },
+        {
+          "id": "Z-waO6E8NfI",
+          "topic": "USBasp, Arduino IDE и MiniCore: прошивка без загрузчика",
+          "lab": "AVR-04 · часть 1",
+          "source": "README.md",
+          "materials": "docs/Arduino-IDE.md"
+        },
+        {
+          "id": "WS_L8BGiF-M",
+          "topic": "Urboot: прошивка через UART и дизассемблирование",
+          "lab": "AVR-04 · часть 2",
+          "source": "README.md",
+          "materials": "docs/Bootloaders.md"
+        },
+        {
+          "id": "YSSrnBgUr5w",
+          "topic": "Microchip Studio и Urboot: ATmega328PB на чистом C",
+          "lab": "AVR-05",
+          "source": "README.md",
+          "materials": "docs/Microchip-Studio.md"
+        },
+        {
+          "id": "koptu6LSJqk",
+          "topic": "Microchip Studio и USBasp: объединение приложения с Urboot",
+          "lab": "AVR-06",
+          "source": "README.md",
+          "materials": "docs/Microchip-Studio.md"
+        },
+        {
+          "id": "ku94obj75CE",
+          "topic": "AVR GNU Toolchain 4.0.0: разработка без привязки к IDE",
+          "lab": "Теория перед AVR-07",
+          "source": "README.md",
+          "materials": "docs/Toolchain.md"
+        },
+        {
+          "id": "aU1K_TE_uRo",
+          "topic": "AVR GNU Toolchain 4.0.0: GCC 15.1.0 и первая компиляция",
+          "lab": "AVR-07",
+          "source": "README.md",
+          "materials": "docs/Toolchain.md"
+        },
+        {
+          "id": "GC1nk4ypmdc",
+          "topic": "MPLAB for VS Code, OpenAI Codex и AVR GNU Toolchain",
+          "lab": "AVR-08",
+          "source": "README.md",
+          "materials": "labs/AVR-08-MPLAB/README.md"
+        },
+        {
+          "id": "9TX7789VWbs",
+          "topic": "ATmega328PB, MPLAB, Codex и Urboot: аппаратные испытания",
+          "lab": "AVR-09",
+          "source": "README.md",
+          "materials": "labs/AVR-09-MPLAB-PB/README.md"
+        },
+        {
+          "id": "Rq0T9VrpL5s",
+          "topic": "Чтение сигнатуры, fuse и Flash через USBasp и WebUSB",
+          "lab": "AVR-10 · Shorts",
+          "source": "README.md",
+          "materials": "labs/AVR-10-WebUSB/README.md"
+        },
+        {
+          "id": "GYJGBoo96Qk",
+          "topic": "Urboot + InfoBlink: электронный паспорт Arduino Nano ATmega328PB",
+          "lab": "AVR-11A",
+          "source": "README.md",
+          "materials": "labs/AVR-11-Factory/AVR-11B-README.md"
+        },
+        {
+          "id": "F8H0DrCYYZw",
+          "topic": "Локальный WebUSB-программатор: Urboot и InfoBlink через USBasp",
+          "lab": "AVR-11B",
+          "source": "README.md",
+          "materials": "labs/AVR-11-Factory/AVR-11B-README.md"
+        }
+      ],
+      "notes": [
+        [
+          "AVR-11A — запись чистого Urboot",
+          "labs/AVR-11-Factory/AVR-11A-RESULTS.md",
+          "В репозитории отмечена отдельная лабораторная работа; её собственный URL не внесён. Видео InfoBlink выше не подменяет неизвестный ролик."
+        ]
+      ]
+    }
+  ]
+}

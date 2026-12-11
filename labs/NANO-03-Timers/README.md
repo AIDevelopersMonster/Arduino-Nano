@@ -1,5 +1,7 @@
 # NANO-03 — Hardware timers / Аппаратные таймеры ATmega328PB
 
+**[Открыть видео таймеров в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#timers)** · [Каталог с источниками](../../docs/VIDEO-INDEX-RU.md).
+
 KONTAKTS · А. А. Малачевский · ORCID 0009-0008-6009-3196
 
 [Видео NANO-03.1–03.2](https://youtu.be/20PJWRaTMWM) · [Схема подключения](img/wiring.svg) · [Иллюстрации](img/) · [NANO-02](https://doi.org/10.5281/zenodo.24885549)

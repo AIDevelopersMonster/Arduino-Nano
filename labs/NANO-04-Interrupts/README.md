@@ -1,5 +1,7 @@
 # NANO-04 — Аппаратные прерывания ATmega328PB
 
+**[Открыть видео раздела NANO-04 в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts)** · [Каталог с источниками](../../docs/VIDEO-INDEX-RU.md).
+
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранных сценариев)
 

@@ -1,5 +1,7 @@
 # NANO-04.2 — INT0 и INT1: архитектура, управление и приоритеты
 
+**[Открыть видео раздела NANO-04 в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts)** · [Каталог с источниками](../../../docs/VIDEO-INDEX-RU.md).
+
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 11.12.2026 · **14/14 выбранных аппаратных сценариев PASS**
 
