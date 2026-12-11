@@ -1,7 +1,7 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1/H2 HARDWARE PASS (184/184).** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1–H6, H10 HARDWARE PASS (8/8 captures, 857/857 comparisons; H10=B). H7–H9 OPEN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
@@ -39,7 +39,7 @@ Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0
 
 ## Sequential batch
 
-[host/run_batch.py](host/run_batch.py) runs H3–H6 and H10-I1/H10-I0 in sequence with per-case 8 s captures and one evidence ZIP; same preflight.py and pyserial setup, no upload. H10 branches on observed flag. Run --self-test before --run. First batch H3 reached both physical ISR markers and 92/92 checks but stopped on initial CSV levels. [Attempt record](../../labs/NANO-04-Interrupts/03-PCINT/hardware/H3/attempt-01/RESULTS.md). Revised startup analysis retains the raw discrepancy, adds CAPTURE_BASE before CFG, and passed local regression/self-tests; full hardware rerun pending. H7–H9 excluded.
+[host/run_batch.py](host/run_batch.py) runs H3–H6 and H10-I1/H10-I0 in sequence with per-case 8 s captures and one evidence ZIP; same preflight.py and pyserial setup, no upload. H10 branches on observed flag. Run --self-test before --run. First batch H3 reached both physical ISR markers and 92/92 checks but stopped on initial CSV levels. [Attempt record](../../labs/NANO-04-Interrupts/03-PCINT/hardware/H3/attempt-01/RESULTS.md). Revised startup analysis retains the raw discrepancy, adds CAPTURE_BASE before CFG, and passed local regression/self-tests; [Full hardware rerun PASS](../../labs/NANO-04-Interrupts/03-PCINT/hardware/batch-2026-12-11/RESULTS.md): 6/6 captures, 673/673 comparisons, hypothesis B in both H10 trials. H7–H9 excluded.
 
 ## Safety and scope
 

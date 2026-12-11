@@ -1,6 +1,6 @@
 # NANO-04.3 — PCINT: прерывания по изменению состояния выводов
 
-**MODEL FUNCTIONAL PASS — M1–M10 (11 экспортов). HARDWARE NOT RUN.** 11.12.2026.
+**MODEL FUNCTIONAL PASS — M1–M10 (11 экспортов). PCINT2 HARDWARE PASS (H1–H6, H10); H7–H9 OPEN.** 11.12.2026.
 
 - [Открыть функциональный имитатор MODEL v0.1 / UI v0.3](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/03-PCINT/index.html?v=03)
 - [Скачать HTML имитатора напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/index.html)
@@ -16,4 +16,4 @@ M1 — оба фронта; M2 — индивидуальные маски; M3 �
 
 Ручной практикум: 123 операции, 1116/1116 сравнений полей, 15 обслуживаний ISR в 11 принятых экспортах. Результаты относятся к функциональной модели, не к измерениям реального MCU.
 
-[NANO-04.3H — аппаратная программа](hardware/README.md): H0 BUILD PASS, отдельный Monitor PCINT2; следующий шаг H0.1 — загрузка и UART-проверка соединений, физические измерения ещё не выполнены. Методическое пособие v1.0 RU подготовлено; [скачать PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf). Не изменять принятый стенд INT0/INT1 без отдельного согласования.
+[NANO-04.3H — аппаратная программа](hardware/README.md): H1–H6, H10 HARDWARE PASS: [пакетный протокол](hardware/batch-2026-12-11/RESULTS.md), H10=B (PCIF2 формируется при PCIE2=0 на испытанном PCINT18). H7–H9 предстоят. Функциональный имитатор и PDF v1.0 сохраняют исходные гипотезы; при чтении M10 учитывать аппаратный результат. Методическое пособие v1.0 RU подготовлено; [скачать PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf). Не изменять принятый стенд INT0/INT1 без отдельного согласования.

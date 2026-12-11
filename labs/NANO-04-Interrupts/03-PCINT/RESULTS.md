@@ -8,6 +8,8 @@
 
 [Скачать пособие PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf) · [Следующий этап 04.3H](hardware/README.md).
 
+**Дополнение после аппаратного этапа 11.12.2026:** [H3–H6, H10 HARDWARE PASS](hardware/batch-2026-12-11/RESULTS.md). H10 подтвердил гипотезу B для PCINT18/PCINT2 при I=0 и I=1. Ниже сохранён исторический протокол модели до аппаратных измерений; он не изменён задним числом.
+
 ## Результаты
 
 | Опыт | Операций журнала | Сравнений полей | ISR | Результат |
