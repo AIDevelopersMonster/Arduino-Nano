@@ -1,7 +1,7 @@
 # AVR-PCINT-Lab — NANO-04.3H
 A. A. Malachevsky · KONTAKTS · ORCID 0009-0008-6009-3196
 
-**0.1.0 BUILD PASS · STATIC IMAGE REVIEW PASS · HARDWARE NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
+**0.1.0 BUILD PASS · H0.1 UART PREFLIGHT PASS (operator log, 89/89) · H1 ISR NOT RUN.** Separate from the accepted AVR Interrupt Lab 0.1.0 (INT0/INT1). First stage only PCINT2 on PD2/PD3, same loops and analyser probes. [Hardware programme](../../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md).
 
 ## Build only
 
@@ -27,7 +27,11 @@ SNAP: I PCICR PCIFR PCMSK2 PIND_RAW PD23 previous changed rising falling count r
 
 ## H0.1 — install and check wiring
 
-Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0 ZIP> -Upload` only after closing the old lab service and checking wiring. The script checks the exact H0 archive/HEX hashes, uses urclock at 115200 without fuse/lock writes, verifies application programming, then uses `host/preflight.py` at 38400 to check identity, all four PD2/PD3 combinations with masks and I=0, CFG and PCIE under CLI, and final STOP. Sends no commands after unknown framing/timeout. Saves ZIP with transcript and JSON. Windows execution pending.
+Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0 ZIP> -Upload` only after closing the old lab service and checking wiring. The script checks the exact H0 archive/HEX hashes, uses urclock at 115200 without fuse/lock writes, verifies application programming, then uses `host/preflight.py` at 38400 to check identity, all four PD2/PD3 combinations with masks and I=0, CFG and PCIE under CLI, and final STOP. Sends no commands after unknown framing/timeout. Saves ZIP with transcript and JSON. [H0.1 terminal record](docs/PREFLIGHT-2026-12-11.md): 89/89 checks reported by operator, archive review pending. Existing private pyserial directory was reused.
+
+## H1 — first physical PCINT2 experiment
+
+[host/run_h1.py](host/run_h1.py) reuses the existing preflight module. Use --self-test for synthetic CSV checks and --run for the physical experiment. Requires Logic 2 API enabled at localhost:10430, one physical device, existing loopback, and the same pyserial PYTHONPATH used in H0.1. Captures two marked PD2 edges, verifies register snapshots, and checks digital CSV for two D9 ISR pulses. No flash writes. Windows execution pending.
 
 ## Safety and scope
 
