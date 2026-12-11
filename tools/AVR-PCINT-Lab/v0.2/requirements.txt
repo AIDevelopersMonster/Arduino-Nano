@@ -1,0 +1,3 @@
+pyserial==3.5
+# Use the same major API family as the accepted PCINT2 scripts; record exact resolved dependencies.
+logic2-automation>=1.0,<2

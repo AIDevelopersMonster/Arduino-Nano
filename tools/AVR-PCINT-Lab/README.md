@@ -44,3 +44,7 @@ Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0
 ## Safety and scope
 
 Before eventual upload, stop the old service and review application image. D0/D1 reserved for UART0; only the two verified 1 kΩ loops, shared ground, voltage-compatible logic analyser. No other sources. Keep old firmware and restore it separately when required. Never retry a command after an unknown outcome. RESET or power off on lost transport. Future PCINT0/1/3 and capture service are not implemented.
+
+## Next stage — four PCINT groups
+
+[Separate v0.2.0 candidate](v0.2/README.md). Build-only [clean deployment script](v0.2/Build-PCINT4.ps1); AVRPCINT/2, incompatible with this v0.1.0 host. Existing accepted source remains unchanged. H7–H9 pending build, review, wiring preflight and hardware test.
