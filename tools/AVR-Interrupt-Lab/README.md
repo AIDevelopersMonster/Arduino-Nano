@@ -15,6 +15,9 @@ Channel 0/1; mode 0 LOW, 1 CHANGE, 2 FALLING, 3 RISING; budget 1..1000 entries p
 
 ## NANO-04.2 — INT0 / INT1 laboratory
 
+- [Creating the Monitor / setup video](https://youtu.be/DY6_YPodPP0) (5:25).
+- [Four trigger modes: physical tests P1–P8](https://youtu.be/gb5IpG6H-gU) (27:41).
+
 - [Laboratory guide (RU)](../../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) · **[Download PDF directly](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf)**.
 - [Hardware test results P1–P14](../../labs/NANO-04-Interrupts/02-INT0-INT1/RESULTS.md) · [Video](https://youtu.be/teEJPiBjg4Y).
 - [Python automation](../../labs/NANO-04-Interrupts/02-INT0-INT1/run_p9_p14.py) · [PowerShell launcher](../../labs/NANO-04-Interrupts/02-INT0-INT1/Run-P9-P14.ps1).

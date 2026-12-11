@@ -69,6 +69,8 @@ GUI — демонстрация, CLI — воспроизводимость, AP
 
 ## 4. Точка возобновления
 
+**[NANO-04 — все 7 видео в учебной последовательности](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts).**
+
 **NANO-04.3 — [PCINT](../labs/NANO-04-Interrupts/03-PCINT/README.md), [M1–M10 MODEL FUNCTIONAL PASS](../labs/NANO-04-Interrupts/03-PCINT/RESULTS.md) · [видео M1–M10](https://youtu.be/Mop8dy2Ndls); [PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf); [NANO-04.3H — H0 BUILD PASS](../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md), сборка принята, измерения ещё не выполнены. NANO-04.1: [архитектура прерываний](../labs/NANO-04-Interrupts/01-Architecture/README.md), функциональная модель PASS. NANO-04.2: [INT0/INT1](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md), 14/14 выбранных аппаратных сценариев PASS; [Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf) · [протокол](../labs/NANO-04-Interrupts/02-INT0-INT1/RESULTS.md) · [видео](https://youtu.be/teEJPiBjg4Y). NANO-03 — выбранные опыты R5–R7 завершены; R4 открыт.** NANO-01: [руководство](../labs/NANO-01-GPIO/README.md), [результаты](../labs/NANO-01-GPIO/RESULTS.md). NANO-02: [руководство и итоги](../labs/NANO-02-Clock/README.md), основной эксперимент закрыт 06.12.2026. Протокол результата сформирован из сообщений автора; исходные локальные артефакты требуют переноса. Не менять загрузчик и fuse без отдельной задачи.
 
 ## 5. Факультативы и перенос тем

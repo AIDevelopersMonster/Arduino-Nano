@@ -2,6 +2,16 @@
 
 **[Открыть видео раздела NANO-04 в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts)** · [Каталог с источниками](../../docs/VIDEO-INDEX-RU.md).
 
+## Видеоматериалы: порядок просмотра
+
+1. [Введение в аппаратные прерывания ATmega328PB](https://youtu.be/osfXXHdG5JI) — 3:42.
+2. [Архитектура системы прерываний](https://youtu.be/3eVZEEbrg7k) — 13:23.
+3. [Создаём аппаратный Monitor прерываний AVR Interrupt Lab](https://youtu.be/DY6_YPodPP0) — 5:25.
+4. [INT0/INT1: первое аппаратное испытание](https://youtu.be/141bcIJpQTA) — 6:49.
+5. [INT0 и INT1: LOW, CHANGE, FALLING, RISING — аппаратные испытания](https://youtu.be/gb5IpG6H-gU) — 27:41.
+6. [INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты](https://youtu.be/teEJPiBjg4Y) — 4:53.
+7. [PCINT: четыре группы прерываний, функциональные опыты M1–M10](https://youtu.be/Mop8dy2Ndls) — 29:12.
+
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранных сценариев)
 

@@ -2,7 +2,7 @@
 
 **[Открыть видеокаталог для зрителей](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** · [Канал KONTAKTS](https://www.youtube.com/@KONTAKTS) · [существующий плейлист AVR](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje)
 
-Дата ревизии: 11.12.2026. **35 уникальных видео (20 NANO вместе с введением и 15 AVR).** Источник: [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
+Дата ревизии: 11.12.2026. **38 уникальных видео (23 NANO вместе с введением и 15 AVR).** Источники: список YouTube Studio и три ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
 
 Основной маршрут NANO: введение → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
 
@@ -46,15 +46,17 @@
 
 ## NANO-04. Аппаратные прерывания
 
-| Порядок | Тема | Смотреть | Материалы | Источник URL |
-|---:|---|---|---|---|
-| 17 | Архитектура системы прерываний · NANO-04.1 | [YouTube](https://youtu.be/3eVZEEbrg7k) | [Документация](../labs/NANO-04-Interrupts/01-Architecture/README.md) | [GitHub](../README.md) |
-| 18 | INT0/INT1: первое аппаратное испытание · NANO-04.2 · P1 | [YouTube](https://youtu.be/141bcIJpQTA) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 19 | INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты · NANO-04.2 · P9–P14 | [YouTube](https://youtu.be/teEJPiBjg4Y) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 20 | PCINT: четыре группы прерываний, функциональные опыты M1–M10 · NANO-04.3 | [YouTube](https://youtu.be/Mop8dy2Ndls) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/README.md) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/README.md) |
+Все семь роликов из предоставленного автором списка YouTube Studio (10–11.12.2026) зарегистрированы. Номера слева — порядок просмотра в маршруте NANO.
 
-> **Пробел:** [NANO-04.2 — остальные ролики раздела](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) — В документации найдены две ссылки (P1 и P9–P14); остальные ролики не идентифицированы. Для непрерывного изучения раздела доступно полное PDF-пособие P1–P14, но оно не заменяет недостающие ссылки.
-
+| Порядок | Тема | Длительность | Смотреть | Материалы | Источник URL |
+|---:|---|---:|---|---|---|
+| 17 | Введение в аппаратные прерывания ATmega328PB · NANO-04 · Введение | 3:42 | [YouTube](https://youtu.be/osfXXHdG5JI) | [Документация](../labs/NANO-04-Interrupts/README.md) | [GitHub](../labs/NANO-04-Interrupts/README.md) |
+| 18 | Архитектура системы прерываний · NANO-04.1 | 13:23 | [YouTube](https://youtu.be/3eVZEEbrg7k) | [Документация](../labs/NANO-04-Interrupts/01-Architecture/README.md) | [GitHub](../README.md) |
+| 19 | Создаём аппаратный Monitor прерываний AVR Interrupt Lab · NANO-04.2 · Подготовка стенда | 5:25 | [YouTube](https://youtu.be/DY6_YPodPP0) | [Документация](../tools/AVR-Interrupt-Lab/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 20 | INT0/INT1: первое аппаратное испытание · NANO-04.2 · P1 | 6:49 | [YouTube](https://youtu.be/141bcIJpQTA) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 21 | INT0 и INT1: LOW, CHANGE, FALLING, RISING — аппаратные испытания · NANO-04.2 · P1–P8 | 27:41 | [YouTube](https://youtu.be/gb5IpG6H-gU) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 22 | INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты · NANO-04.2 · P9–P14 | 4:53 | [YouTube](https://youtu.be/teEJPiBjg4Y) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 23 | PCINT: четыре группы прерываний, функциональные опыты M1–M10 · NANO-04.3 | 29:12 | [YouTube](https://youtu.be/Mop8dy2Ndls) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/README.md) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/README.md) |
 
 ## AVR. Инструменты разработки и программирование
 

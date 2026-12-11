@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "source_revision": "c95b5a76a4e12f9bddc4d0565c46ae27536b30b7",
+  "source_revision": "8d840794941c6c7d4d7ba75e4b83010b630a2dc1",
   "updated": "2026-12-11",
   "counts": {
-    "NANO": 20,
+    "NANO": 23,
     "AVR": 15
   },
   "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
@@ -161,41 +161,70 @@
       "track": "NANO",
       "items": [
         {
+          "id": "osfXXHdG5JI",
+          "topic": "Введение в аппаратные прерывания ATmega328PB",
+          "lab": "NANO-04 · Введение",
+          "source": "labs/NANO-04-Interrupts/README.md",
+          "materials": "labs/NANO-04-Interrupts/README.md",
+          "duration": "3:42",
+          "published": "2026-12-10"
+        },
+        {
           "id": "3eVZEEbrg7k",
           "topic": "Архитектура системы прерываний",
           "lab": "NANO-04.1",
           "source": "README.md",
-          "materials": "labs/NANO-04-Interrupts/01-Architecture/README.md"
+          "materials": "labs/NANO-04-Interrupts/01-Architecture/README.md",
+          "duration": "13:23",
+          "published": "2026-12-10"
+        },
+        {
+          "id": "DY6_YPodPP0",
+          "topic": "Создаём аппаратный Monitor прерываний AVR Interrupt Lab",
+          "lab": "NANO-04.2 · Подготовка стенда",
+          "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "materials": "tools/AVR-Interrupt-Lab/README.md",
+          "duration": "5:25",
+          "published": "2026-12-10"
         },
         {
           "id": "141bcIJpQTA",
           "topic": "INT0/INT1: первое аппаратное испытание",
           "lab": "NANO-04.2 · P1",
           "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
-          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md"
+          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "duration": "6:49",
+          "published": "2026-12-10"
+        },
+        {
+          "id": "gb5IpG6H-gU",
+          "topic": "INT0 и INT1: LOW, CHANGE, FALLING, RISING — аппаратные испытания",
+          "lab": "NANO-04.2 · P1–P8",
+          "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "duration": "27:41",
+          "published": "2026-12-10"
         },
         {
           "id": "teEJPiBjg4Y",
           "topic": "INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты",
           "lab": "NANO-04.2 · P9–P14",
           "source": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
-          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md"
+          "materials": "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
+          "duration": "4:53",
+          "published": "2026-12-11"
         },
         {
           "id": "Mop8dy2Ndls",
           "topic": "PCINT: четыре группы прерываний, функциональные опыты M1–M10",
           "lab": "NANO-04.3",
           "source": "labs/NANO-04-Interrupts/03-PCINT/README.md",
-          "materials": "labs/NANO-04-Interrupts/03-PCINT/README.md"
+          "materials": "labs/NANO-04-Interrupts/03-PCINT/README.md",
+          "duration": "29:12",
+          "published": "2026-12-11"
         }
       ],
-      "notes": [
-        [
-          "NANO-04.2 — остальные ролики раздела",
-          "labs/NANO-04-Interrupts/02-INT0-INT1/README.md",
-          "В документации найдены две ссылки (P1 и P9–P14); остальные ролики не идентифицированы. Для непрерывного изучения раздела доступно полное PDF-пособие P1–P14, но оно не заменяет недостающие ссылки."
-        ]
-      ]
+      "registration_note": "Все семь роликов из списка YouTube Studio, предоставленного автором 11.12.2026, сопоставлены с прямыми URL. Три недостающие ссылки предоставлены автором в том же диалоге."
     },
     {
       "key": "avr",

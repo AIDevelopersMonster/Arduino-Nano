@@ -1,5 +1,7 @@
 # NANO-04.1 — Архитектура прерываний ATmega328PB
 
+[Введение в NANO-04 (3:42)](https://youtu.be/osfXXHdG5JI) · [Архитектура и практикум NANO-04.1 (13:23)](https://youtu.be/3eVZEEbrg7k).
+
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 v0.1 · 10.12.2026 · MODEL FUNCTIONAL PASS; HARDWARE NOT RUN
 
