@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KONTAKTS · NANO-04.3 · PCINT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#10243a;font:16px/1.5 system-ui,sans-serif}
+header{background:#10243a;color:white;padding:22px;border-bottom:5px solid #00838b}h1{font-size:clamp(22px,4vw,32px);margin:0}main{max-width:1280px;margin:auto;padding:16px;display:grid;gap:14px}
+section{background:white;border:1px solid #cbd9e3;border-radius:8px;padding:16px}h2{font-size:20px;margin-top:0;color:#00737b}h3{margin:5px 0;font-size:16px}button,select{font:inherit;padding:8px;border:1px solid #94a3b8;border-radius:5px}button{cursor:pointer;background:#00737b;color:white}button.off{background:#e8eff4;color:#10243a}button:disabled{opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #f59e0b}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.group{border:1px solid #cbd9e3;border-radius:8px;padding:12px;min-width:0}.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:6px 0 12px}.bits button,.bits span{padding:5px 1px;text-align:center;min-width:0;font:600 14px monospace;border-radius:4px}.bits small{display:block;font:10px system-ui}.bits .res{background:#e8eff4;color:#8794a2}.bits .set{background:#00737b;color:white}.reg{font:600 16px monospace;margin:5px 0}.warn{border-left:4px solid #d97706;background:#fff7e6;padding:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stat{background:#edf3f7;padding:8px}.stat b{display:block;font:700 20px monospace}.log{max-height:300px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid #d8e2e8;vertical-align:top}.pass{color:#087b45;font-weight:700}.fail{color:#b42318;font-weight:700}p{margin:8px 0}svg{width:100%;height:auto}.scroll{overflow-x:auto}small{color:#52677b}
+</style>
+<header><div>KONTAKTS · NANO-04.3 · MODEL v0.1</div><h1>PCINT — четыре группы прерываний</h1><div>ATmega328PB · А. А. Малачевский · ORCID 0009-0008-6009-3196</div></header>
+<main><div class="warn"><strong>Функциональная модель, не реальный MCU.</strong> Каждый шаг выполняется вручную; «Обслужить» моделирует завершённое обслуживание одного запроса с RETI, не машинную инструкцию. Нет временной модели, USART, стека, дребезга, синхронизации, гонок конфигурации. Изменения PCIE при запрете группы исследуются по двум гипотезам, а не утверждаются как проверенный факт.</div>
+<section><h2>1. Управление процессором и группами</h2><div class="controls"><button id="cli">CLI</button><button id="sei">SEI</button><button id="service">Обслужить следующий IRQ</button><button id="clear">W1C: все PCIF</button><button id="reset">Сброс модели</button><label>Гипотеза PCIE=0: <select id="gate"><option value="gated">A — флаг не формируется</option><option value="independent">B — флаг формируется</option></select></label></div><p><small>Смена гипотезы сбрасывает модель. Для обычных опытов PCIE=1 результаты совпадают.</small></p><div id="stats" class="stats"></div></section>
+<section><h2>2. Входы, маски и групповые флаги</h2><p>Щёлкните бит PCMSK, включите PCIE, задайте уровень PIN, сохраните исходный PIN («База»), установите I. Для проверки одновременного изменения двух битов используйте кнопку «Инверсия маски» — одна абстрактная операция, не физический фронт.</p><div id="groups" class="groups"></div></section>
+<section><h2>3. Программное определение изменившихся выводов</h2><p><code>changed = (PINx ^ previous) &amp; PCMSKx</code><br><code>rising = changed &amp; PINx; falling = changed &amp; ~PINx;</code></p><div class="scroll"><table><thead><tr><th>Группа</th><th>База previous</th><th>changed</th><th>rising</th><th>falling</th><th>События модели*</th><th>ISR</th></tr></thead><tbody id="counts"></tbody></table></div><small>*Счётчик операций модели, не регистр MCU. Если вывод успел вернуться к прежнему уровню до чтения, changed=0 при наличии запроса.</small></section>
+<section><h2>4. Пошаговая диаграмма (условная шкала)</h2><div class="scroll" id="diagram"></div><small>Показаны состояния после последних 12 операций, не осциллограмма. Физических единиц времени нет.</small></section>
+<section><h2>5. Журнал</h2><div class="controls"><button id="export">Экспорт JSON модели</button><button id="tests">Проверить модель M1–M10</button><span id="testSummary"></span></div><div id="testDetails"></div><div class="log scroll"><table><thead><tr><th>Шаг</th><th>Действие</th><th>I</th><th>PCICR</th><th>PCIFR</th><th>ISR 0/1/2/3</th></tr></thead><tbody id="journal"></tbody></table></div></section>
+</main><script>
+function createModel(gate="gated"){
+  const valid=[255,127,255,15],port=["B","C","D","E"],vector=[3,4,5,27];
+  const s={gate,I:0,pcicr:0,pcifr:0,mask:[0,0,0,0],pin:[0,0,0,0],prev:[0,0,0,0],count:[0,0,0,0],events:[0,0,0,0],last:[0,0,0,0],rising:[0,0,0,0],falling:[0,0,0,0],order:[],trace:[]};
+  function record(label){s.trace.push({step:s.trace.length+1,action:label,I:s.I,pcicr:s.pcicr,pcifr:s.pcifr,pin:s.pin.slice(),mask:s.mask.slice(),count:s.count.slice(),last:s.last.slice()});}
+  function setMask(g,v){s.mask[g]=v&valid[g];record("PCMSK"+g+"="+s.mask[g]);}
+  function setGroup(g,on){s.pcicr=on?s.pcicr|(1<<g):s.pcicr&~(1<<g);record("PCIE"+g+"="+Number(on));}
+  function global(on){s.I=Number(!!on);record(on?"SEI":"CLI");}
+  function clear(v){s.pcifr&=~(v&15);record("PCIFR W1C "+(v&15));}
+  function sample(g){s.prev[g]=s.pin[g];record("Baseline PIN"+port[g]);}
+  function change(g,value){
+    const old=s.pin[g];s.pin[g]=value&valid[g];const d=(old^s.pin[g])&s.mask[g];
+    if(d){s.events[g]++;if(gate==="independent"||(s.pcicr&(1<<g)))s.pcifr|=1<<g;}
+    record("PIN"+port[g]+" "+old+" -> "+s.pin[g]);}
+  function service(){
+    let p=s.I?s.pcicr&s.pcifr:0;if(!p){record("No eligible IRQ");return -1;}
+    let g=[0,1,2,3].find(k=>p&(1<<k));
+    s.pcifr&=~(1<<g);const now=s.pin[g],changed=(now^s.prev[g])&s.mask[g];
+    s.last[g]=changed;s.rising[g]=changed&now;s.falling[g]=changed&~now;s.prev[g]=now;s.count[g]++;s.order.push(g);
+    record("PCINT"+g+"_vect ("+vector[g]+") + RETI [functional]");return g;
+  }
+  return {s,valid,port,vector,setMask,setGroup,global,clear,sample,change,service};
+}
+function selfTest(){
+ const out=[];
+ function t(name,fn){try{if(!fn())throw Error("assertion failed");out.push({name,pass:true});}catch(e){out.push({name,pass:false,error:String(e)});}}
+ function configured(g=2,mask=4,gate="gated"){const m=createModel(gate);m.setMask(g,mask);m.setGroup(g,true);return m;}
+ t("M1: both directions",()=>{const m=configured();m.global(1);m.change(2,4);let a=m.service()===2&&m.s.rising[2]===4;m.change(2,0);return a&&m.service()===2&&m.s.falling[2]===4&&m.s.count[2]===2;});
+ t("M2: unmasked input ignored",()=>{const m=configured();m.global(1);m.change(2,8);return m.s.pcifr===0&&m.service()===-1;});
+ t("M3: two pins one vector",()=>{const m=configured(2,12);m.global(1);m.change(2,4);m.service();m.change(2,12);m.service();return m.s.count[2]===2&&m.s.last[2]===8;});
+ t("M4: two bits one sample",()=>{const m=configured(2,12);m.global(1);m.change(2,12);return m.service()===2&&m.s.last[2]===12&&m.s.count[2]===1;});
+ t("M5: pending at CLI",()=>{const m=configured();m.change(2,4);let a=m.s.pcifr===4&&m.service()===-1;m.global(1);return a&&m.service()===2&&m.s.pcifr===0;});
+ t("M6: return to baseline",()=>{const m=configured();m.change(2,4);m.change(2,0);m.global(1);return m.service()===2&&m.s.last[2]===0&&m.s.events[2]===2&&m.s.count[2]===1;});
+ t("M7: selective W1C",()=>{const m=configured(0,1);m.setMask(2,4);m.setGroup(2,true);m.change(0,1);m.change(2,4);m.clear(1);m.global(1);return m.s.pcifr===4&&m.service()===2&&m.service()===-1;});
+ t("M8: fourth group and reserved bits",()=>{const m=configured(3,255);m.setMask(1,255);m.change(3,12);m.global(1);return m.s.mask[3]===15&&m.s.mask[1]===127&&m.service()===3&&m.s.last[3]===12;});
+ t("M9: priority against arrival order",()=>{const m=configured(3,4);for(let g=0;g<3;g++){m.setMask(g,1);m.setGroup(g,true);}for(let g=3;g>=0;g--)m.change(g,g===3?4:1);m.global(1);for(let g=0;g<4;g++)if(m.service()!==g)return false;return m.s.pcifr===0;});
+ t("M10: two hypotheses for PCIE=0",()=>{const a=createModel("gated"),b=createModel("independent");for(const m of [a,b]){m.setMask(2,4);m.change(2,4);}return a.s.pcifr===0&&b.s.pcifr===4&&a.service()===-1&&b.service()===-1;});
+ return out;
+}
+let model=createModel();const $=id=>document.getElementById(id);
+const hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
+const regs=["0x6B","0x6C","0x6D","0x73"];
+function button(text,action,on=true,disabled=false){const b=document.createElement("button");b.type="button";b.className=on?"":"off";b.textContent=text;b.disabled=disabled;b.onclick=()=>{action();draw();};return b;}
+function textEl(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+function draw(){
+ const {s,valid,port,vector}=model;$("stats").replaceChildren();
+ for(const [k,v] of [["SREG.I · 0x5F",s.I],["PCICR · 0x68",hex(s.pcicr)],["PCIFR · 0x3B",hex(s.pcifr)],["Последний ISR",s.order.length?"PCINT"+s.order.at(-1):"—"]]){
+ const e=textEl("div",k,"stat");e.append(textEl("b",v));$("stats").append(e);}
+ $("groups").replaceChildren();
+ for(let g=0;g<4;g++){
+ const box=textEl("div","","group");box.append(textEl("h3","PCINT"+g+" · PORT"+port[g]+" · vector index "+vector[g]));
+ const controls=textEl("div","","controls");controls.append(button("PCIE"+g+"="+Number(!!(s.pcicr&(1<<g))),()=>model.setGroup(g,!(s.pcicr&(1<<g))),!!(s.pcicr&(1<<g))),button("PCIF"+g+"="+Number(!!(s.pcifr&(1<<g)))+" · W1C",()=>model.clear(1<<g),!!(s.pcifr&(1<<g))),button("База",()=>model.sample(g)),button("Инверсия маски",()=>model.change(g,s.pin[g]^s.mask[g])));
+ box.append(controls);
+ for(const [label,value,action] of [["PCMSK"+g+" · "+regs[g],s.mask[g],b=>model.setMask(g,s.mask[g]^(1<<b))],["PIN"+port[g],s.pin[g],b=>model.change(g,s.pin[g]^(1<<b))]]){
+ box.append(textEl("div",label+" = "+hex(value),"reg"));const grid=textEl("div","","bits");
+ for(let b=7;b>=0;b--){const enabled=!!(valid[g]&(1<<b));const e=enabled?button(String((value>>b)&1),()=>action(b),!!(value&(1<<b))):textEl("span","—","res");e.prepend(textEl("small",enabled?"b"+b:"RES"));if(enabled)e.title="PCINT"+(g*8+b);grid.append(e);}box.append(grid);}
+ $("groups").append(box);
+ }
+ $("counts").replaceChildren();for(let g=0;g<4;g++){let tr=document.createElement("tr");for(const v of ["PCINT"+g,hex(s.prev[g]),hex(s.last[g]),hex(s.rising[g]),hex(s.falling[g]),s.events[g],s.count[g]])tr.append(textEl("td",v));$("counts").append(tr);}
+ $("journal").replaceChildren();for(const e of s.trace.slice().reverse()){let tr=document.createElement("tr");for(const v of [e.step,e.action,e.I,hex(e.pcicr),hex(e.pcifr),e.count.join("/")])tr.append(textEl("td",v));$("journal").append(tr);}
+ drawDiagram(s.trace);
+}
+function drawDiagram(trace){
+ const entries=trace.slice(-12);const root=$("diagram");root.replaceChildren();if(!entries.length){root.textContent="Пока нет операций.";return;}
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 800 260");svg.style.minWidth="520px";
+ function el(tag,attrs,t){let e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;svg.append(e);}
+ const x=110,w=680/entries.length;const series=[["I",e=>e.I],...Array.from({length:4},(_,g)=>["PCIF"+g,e=>(e.pcifr>>g)&1])];
+ for(let i=0;i<entries.length;i++){el("line",{x1:x+i*w,y1:5,x2:x+i*w,y2:224,stroke:"#d8e2e8"});el("text",{x:x+(i+.5)*w,y:244,"text-anchor":"middle","font-size":11,fill:"#52677b"},entries[i].step);}
+ for(let k=0;k<series.length;k++){const [label,fn]=series[k],y=18+k*43;el("text",{x:5,y:y+15,fill:"#10243a","font-size":13},label);let d="";for(let i=0;i<entries.length;i++){const v=y+(fn(entries[i])?0:20);d+=(i?" V":"M"+x+" ")+v+" H"+(x+(i+1)*w);}el("path",{d,stroke:k?"#00838b":"#2563eb","stroke-width":2,fill:"none"});}
+ root.append(svg);
+}
+$("cli").onclick=()=>{model.global(0);draw()};$("sei").onclick=()=>{model.global(1);draw()};$("service").onclick=()=>{model.service();draw()};$("clear").onclick=()=>{model.clear(15);draw()};$("reset").onclick=()=>{model=createModel($("gate").value);draw()};$("gate").onchange=$("reset").onclick;
+$("tests").onclick=()=>{const tests=selfTest();const n=tests.filter(x=>x.pass).length;$("testSummary").textContent=n+"/"+tests.length+" MODEL CHECKS";$("testSummary").className=n===tests.length?"pass":"fail";$("testDetails").replaceChildren();for(const t of tests)$("testDetails").append(textEl("div",(t.pass?"PASS ":"FAIL ")+t.name+(t.error?" — "+t.error:""),t.pass?"pass":"fail"));};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify({origin:"FUNCTIONAL_MODEL",version:"0.1",...model.s},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NANO-04.3-PCINT-model.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+draw();$("tests").click();
+</script></html>
