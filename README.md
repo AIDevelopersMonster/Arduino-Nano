@@ -102,3 +102,11 @@
 - [Видео R6 — аппаратная синхронизация таймеров (TSM, PSRSYNC, PSRASY)](https://youtu.be/cKCTvFAetlI) · [Методика R6](labs/NANO-03-Timers/R6-Synchronization/README.md)
 - [Видео R7 — OCM, Timer3/Timer4, аппаратная логика AND/OR](https://youtu.be/kWpJsNH0zxw) · [Методика R7](labs/NANO-03-Timers/R7-OCM/README.md)
 - 03.1 и 03.2: HARDWARE PASS; 03.3–03.6: план (Timer0, Timer1, Timer2, Timer3/4). Каждая часть до 60 минут.
+
+
+### NANO-04 — аппаратные прерывания ATmega328PB
+
+- [Программа NANO-04](labs/NANO-04-Interrupts/README.md) · [Общая программа NANO](docs/NANO-COURSE.md).
+- [NANO-04.1 — архитектура прерываний](labs/NANO-04-Interrupts/01-Architecture/README.md) · [Видео](https://youtu.be/3eVZEEbrg7k).
+- [NANO-04.2 — INT0 и INT1](labs/NANO-04-Interrupts/02-INT0-INT1/README.md) · **[Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf)** · [Протокол P1–P14](labs/NANO-04-Interrupts/02-INT0-INT1/RESULTS.md) · [Видео P9–P14](https://youtu.be/teEJPiBjg4Y). 14/14 выбранных аппаратных сценариев PASS.
+- Следующий раздел NANO-04.3 — PCINT (PLAN).

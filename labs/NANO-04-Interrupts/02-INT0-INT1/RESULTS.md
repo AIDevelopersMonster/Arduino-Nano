@@ -1,5 +1,8 @@
 # NANO-04.2 — INT0 / INT1: результаты аппаратных экспериментов
 
+**[Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf)** · [Страница лабораторной работы](README.md) · [Видео P9–P14](https://youtu.be/teEJPiBjg4Y).
+
+
 10.12.2026 · KONTAKTS · ATmega328PB · **PASS_P1_INT0_RISING_SELECTED / PASS_P2_INT0_FALLING_SELECTED / PASS_P3_INT0_CHANGE_SELECTED / PASS_P4_INT0_LOW_SELECTED / PASS_P5_INT1_RISING_SELECTED / PASS_P6_INT1_FALLING_SELECTED / PASS_P7_INT1_CHANGE_SELECTED / PASS_P8_INT1_LOW_SELECTED**. Основная матрица четырёх режимов INT0/INT1: 8/8 PASS на выбранных сценариях. 11.12.2026: автоматизированная серия P9–P14 — 6/6 PASS; итог NANO-04.2 — 14/14 выбранных аппаратных сценариев PASS. Ручные захваты P9/P10 ниже являются предварительными; окончательная приёмка по автоматизированной серии.
 
 ## P1 — INT0 RISING
