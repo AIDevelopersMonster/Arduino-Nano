@@ -1,6 +1,6 @@
 # KONTAKTS · NANO-04.4H — Timer IRQ functional hardware lab
 
-**v0.1.0 — MCU PASS (15/15), 15 physical strobes; legacy wiring partial code validation.** Independent of [standalone browser v1.0](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md), accepted earlier monitors and prior dependencies. This is a functional peripheral monitor, not JTAG.
+**v0.1.0 — MCU PASS (15/15 sources); H6/H7 83/83 checks, 19 strobes; legacy wiring partial code validation.** Independent of [standalone browser v1.0](../../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md), accepted earlier monitors and prior dependencies. This is a functional peripheral monitor, not JTAG.
 
 ## Start
 
@@ -25,7 +25,7 @@ Open local URL after script starts. Connect/INFO, real SNAP and ORDER. CLI/SEI, 
 
 ## First automated subset
 
-One button **Пакет 15 Compare/Overflow**: one manual Logic 2 capture, five MARK windows. Each timer Normal mode, TCNT=MAX−20, OCRA=MAX−15, OCRB=MAX−10; 3 ms nominal run /1024 with mask=0 and I=1. Verify TIFR bits 0–2 = 07 and no ISR; CLI, TIMSK=07; verify pending; SEI with counter stopped, verify exactly three ISR in vector priority order, bits 0–2 cleared. Record all five full TIFR values; unrelated capture bits are outside this subset. Check 15 measured strobes and codes from CSV, one ZIP. This covers selected H1/H2/H4/H5 plus intra-timer ordering, not all H1–H7. H3 Capture, separate W1C/repetition and cross-timer priority tests remain open. [Operator run and independent review](../../labs/NANO-04-Interrupts/04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md): 15/15 MCU sources, 15 physical strobes, four observable code bits; full automated decoder not accepted. The initial proposed new wiring is not assumed to be installed.
+One button **Пакет 15 Compare/Overflow**: one manual Logic 2 capture, five MARK windows. Each timer Normal mode, TCNT=MAX−20, OCRA=MAX−15, OCRB=MAX−10; 3 ms nominal run /1024 with mask=0 and I=1. Verify TIFR bits 0–2 = 07 and no ISR; CLI, TIMSK=07; verify pending; SEI with counter stopped, verify exactly three ISR in vector priority order, bits 0–2 cleared. Record all five full TIFR values; unrelated capture bits are outside this subset. Check 15 measured strobes and codes from CSV, one ZIP. This covers selected H1/H2/H4/H5 plus intra-timer ordering, not all H1–H7. H3 Capture remains open. W1C/repetition and cross-timer priority for 15 sources passed in the separate CLI extension. [Operator run and independent review](../../labs/NANO-04-Interrupts/04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md): 15/15 MCU sources, 15 physical strobes, four observable code bits; full automated decoder not accepted. The initial proposed new wiring is not assumed to be installed.
 
 ## Protocol
 
@@ -38,3 +38,7 @@ Host dependencies: pyserial 3.5 and logic2-automation 1.0.11 (top-level versions
 ## Installer correction
 
 11.12.2026: corrected a generated PowerShell syntax defect in the COM enumeration block (previous revision 8497bd0). The duplicated script tail is removed. Firmware, host server, web UI and pinned dependencies are unchanged. Static structural inspection passed; PowerShell AST validation must run on the Windows host before executing the downloaded launcher. No upload occurred in the failed parser invocation.
+
+## H6–H7 CLI acceptance
+
+[CLI instructions](docs/H6-H7-CLI.md) · [Run-H6-H7.ps1](Run-H6-H7.ps1) · [actual results and raw CSV](../../labs/NANO-04-Interrupts/04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md). Existing wiring, same firmware. Three scenarios MCU PASS and partial-code physical PASS. No rewiring or reflash; H3 and full 18-source priority remain deferred.

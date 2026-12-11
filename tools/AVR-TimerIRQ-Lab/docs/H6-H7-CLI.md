@@ -1,6 +1,6 @@
 # NANO-04.4H — extension CLI, H6/H7
 
-Candidate, no hardware result until operator archive. Existing accepted Monitor AVRTIRQ/1 0.1.0; no upload, no changes to firmware/fuses/dependencies. Stop browser server with Ctrl+C in its terminal; retain Logic 2 API 10430 and existing wiring.
+PASS_SELECTED_SCOPE, 11.12.2026. [Actual operator result](../../../labs/NANO-04-Interrupts/04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md): 3/3 cases, 83/83 checks, 19/19 strobes; PARTIAL_CODE_PASS on legacy layout. Existing accepted Monitor AVRTIRQ/1 0.1.0; no upload, no changes to firmware/fuses/dependencies. Stop browser server with Ctrl+C in its terminal; retain Logic 2 API 10430 and existing wiring.
 
 - H6-W1C: Timer0 3 pending under CLI; write zero, then clear Compare A only; B and OVF serviced in order 15,16.
 - H6-REPEAT: Timer2, two nominal 100ms runs under CLI, OVF only enabled; remove mask, SEI, restore mask -> one ISR9; another run under CLI and SEI -> another ISR9. Flags from Compare remain masked. The number of actual wraps is not directly measured; duration and /1024 imply multiple wraps under known nominal clock.
