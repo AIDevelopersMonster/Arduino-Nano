@@ -39,7 +39,7 @@ Use `Install-PCINT.ps1 -Revision <full installer revision> -Archive <accepted H0
 
 ## Sequential batch
 
-[host/run_batch.py](host/run_batch.py) runs H3–H6 and H10-I1/H10-I0 in sequence with per-case 8 s captures and one evidence ZIP; same preflight.py and pyserial setup, no upload. H10 branches on observed flag. Run --self-test before --run. New batch candidate, not yet hardware verified. H7–H9 excluded.
+[host/run_batch.py](host/run_batch.py) runs H3–H6 and H10-I1/H10-I0 in sequence with per-case 8 s captures and one evidence ZIP; same preflight.py and pyserial setup, no upload. H10 branches on observed flag. Run --self-test before --run. First batch H3 reached both physical ISR markers and 92/92 checks but stopped on initial CSV levels. [Attempt record](../../labs/NANO-04-Interrupts/03-PCINT/hardware/H3/attempt-01/RESULTS.md). Revised startup analysis retains the raw discrepancy, adds CAPTURE_BASE before CFG, and passed local regression/self-tests; full hardware rerun pending. H7–H9 excluded.
 
 ## Safety and scope
 

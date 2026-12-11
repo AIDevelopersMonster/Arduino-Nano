@@ -109,11 +109,33 @@ def analyse(path, phases):
                     if a!=b: edges[ch].append((t,b))
             prev,last=values,t
     need(first is not None and last>0,"Empty capture")
-    need(all(first[ch]==0 for ch in WATCH),"Initial levels")
     mark=edges[7]
     need([v for _,v in mark]==[1,0]*len(phases),"MARK count")
     windows=[(a[0],b[0]) for a,b in zip(mark[::2],mark[1::2])]
-    need(all(lo<hi for lo,hi in windows),"MARK width")
+    need(bool(windows) and all(lo<hi for lo,hi in windows)
+         and all(a[1]<b[0] for a,b in zip(windows,windows[1:])), "MARK width/order")
+    first_mark=windows[0][0]
+    need(first_mark>RATE//10,"Missing startup guard")
+    need(all(first[ch]==0 for ch in (2,3,7)),"Initial marker/reserve levels")
+    startup=[]
+    # Preserve the raw CSV. A capture may begin with stale/high loopback levels.
+    # Only paired HIGH->LOW settling in the first 5 ms is admitted.
+    # Do not admit any ISR, reserve or unpaired transitions outside MARK.
+    for gen,pin in ((0,6),(4,5)):
+        need(first[gen]==first[pin],"Initial loopback mismatch")
+        ge=[e for e in edges[gen] if e[0]<first_mark]
+        pe=[e for e in edges[pin] if e[0]<first_mark]
+        if first[gen]==0:
+            need(not ge and not pe,"Unexpected startup transition")
+        else:
+            need(len(ge)==len(pe)==1 and ge[0][1]==pe[0][1]==0,
+                 "Startup did not settle to LOW")
+            need(0<ge[0][0]<=RATE//200 and 0<pe[0][0]<=RATE//200
+                 and abs(ge[0][0]-pe[0][0])<=2,"Startup settling outside allowed guard")
+            startup.append(dict(generator=gen,pin=pin,generator_s=ge[0][0]/RATE,
+                                pin_s=pe[0][0]/RATE,from_level=1,to_level=0))
+            edges[gen]=edges[gen][1:]
+            edges[pin]=edges[pin][1:]
     for ch in WATCH[:-1]:
         need(all(sum(lo<t<hi for lo,hi in windows)==1 for t,_ in edges[ch]),
              f"CH{ch} transitions outside MARK")
@@ -146,6 +168,7 @@ def analyse(path, phases):
            4:int(bool(pin&8)),5:int(bool(pin&8)),2:0,3:0,7:0}
     need(all(prev[ch]==v for ch,v in final.items()),"Final levels")
     return dict(status="PASS",capture_duration_s=last/RATE,phases=results,
+                startup_settling=startup,initial_levels=list(first),
                 CH1_reserved_transitions=len(edges[1]))
 
 
@@ -192,10 +215,6 @@ def hardware(port, output):
                         m.send("LEVEL 1 0")
                         m.snap(case+"/BASE",dict(I=0,PCICR=0,PCIFR=0,PCMSK2=0,PD23=0,
                                                 EIMSK=0,DDRD=(0xCC,0xC0),DDRB=(0x0E,0x0E)))
-                        m.send(f"CFG {mask} 100")
-                        if pc:
-                            m.send("PCIE 1")
-                        m.snap(case+"/CONFIG",expected(mask,0,pc,0,0,0,0,0,0,0))
                         cfg=automation.LogicDeviceConfiguration(enabled_digital_channels=list(range(8)),
                                                                 digital_sample_rate=RATE)
                         timed=automation.CaptureConfiguration(
@@ -205,6 +224,13 @@ def hardware(port, output):
                                                    device_configuration=cfg,capture_configuration=timed) as cap:
                             try:
                                 time.sleep(.25)
+                                # Keep masks and I=0 during capture startup.
+                                m.snap(case+"/CAPTURE_BASE",dict(I=0,PCICR=0,PCIFR=0,
+                                    PCMSK2=0,PD23=0,EIMSK=0,DDRD=(0xCC,0xC0),DDRB=(0x0E,0x0E)))
+                                m.send(f"CFG {mask} 100")
+                                if pc:
+                                    m.send("PCIE 1")
+                                m.snap(case+"/CONFIG",expected(mask,0,pc,0,0,0,0,0,0,0))
                                 m.send(f"GLOBAL {i}")
                                 m.snap(case+"/ARMED",expected(mask,i,pc,0,0,0,0,0,0,0))
                                 j=0
@@ -286,7 +312,7 @@ def synthetic(path, phases, extra=False, missing=False):
     values=[0]*8
     events=[]
     for j,p in enumerate(phases):
-        t=1000*(j+1)
+        t=400000+1000*(j+1)
         events.append((t,7,1))
         for n,v in p["inputs"]:
             g,pin=((0,6),(4,5))[n]
@@ -303,7 +329,7 @@ def synthetic(path, phases, extra=False, missing=False):
         for t in sorted(set(t for t,_,_ in events)):
             for _,ch,v in (e for e in events if e[0]==t):values[ch]=v
             w.writerow([str(Decimal(t)/RATE)]+values)
-        w.writerow(["0.01"]+values)
+        w.writerow(["0.25"]+values)
 
 
 def self_test():
@@ -321,6 +347,26 @@ def self_test():
                     try:analyse(path,phases)
                     except RuntimeError:bad+=1
                     else:raise RuntimeError("Invalid capture accepted")
+        _,_,_,phases=plan("H3")
+        synthetic(path,phases)
+        raw=path.read_text().splitlines()
+        # Regression: stale/high initial loopback values, paired LOW at 512 us.
+        startup=[raw[0],"0,1,0,0,0,1,1,1,0",
+                 "0.000512,0,0,0,0,0,0,0,0"]+raw[2:]
+        def put(lines):
+            path.write_text("\n".join(lines)+"\n")
+        put(startup)
+        need(len(analyse(path,phases)["startup_settling"])==2,"Startup regression")
+        good+=1
+        for line,value in ((2,"0.006,0,0,0,0,0,0,0,0"),
+                           (1,"0,1,0,0,0,1,1,0,0"),
+                           (1,"0,1,0,1,0,1,1,1,0")):
+            invalid=startup.copy()
+            invalid[line]=value
+            put(invalid)
+            try:analyse(path,phases)
+            except RuntimeError:bad+=1
+            else:raise RuntimeError("Invalid startup accepted")
     print(f"SELFTEST PASS: {good} valid + {bad} rejected invalid captures (synthetic only)")
 
 
