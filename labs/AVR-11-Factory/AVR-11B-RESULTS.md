@@ -1,5 +1,7 @@
 # AVR-11B — preliminary Port E observation, 2026-12-03
 
+Видео AVR-11B-2 (ссылка предоставлена автором 11.12.2026): [Прошиваем Urboot + InfoBlink через USBasp — полный образ Flash Arduino Nano ATmega328PB](https://youtu.be/1d9NZfH8Ivs). Видеозапись дополняет протокол, не заменяя первичные артефакты испытаний.
+
 Operator supplied the InfoBlink UART output below and confirmed that PE0 and PE1 are separately exposed on this board.
 
 ```text

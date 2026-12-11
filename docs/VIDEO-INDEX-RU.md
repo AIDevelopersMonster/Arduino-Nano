@@ -2,9 +2,9 @@
 
 **[Открыть видеокаталог для зрителей](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** · [Канал KONTAKTS](https://www.youtube.com/@KONTAKTS) · [существующий плейлист AVR](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje)
 
-Дата ревизии: 11.12.2026. **40 уникальных видео (24 NANO вместе с введением и 16 AVR).** Источники: список YouTube Studio и три ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
+Дата ревизии: 11.12.2026. **42 уникальных видео (25 NANO вместе с введением и 17 AVR).** Источники: список YouTube Studio и ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
 
-Основной маршрут NANO: введение → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
+Основной маршрут NANO: введение → подготовка измерительного стенда → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
 
 ## Введение
 
@@ -18,27 +18,28 @@
 
 | Порядок | Тема | Смотреть | Материалы | Источник URL |
 |---:|---|---|---|---|
-| 03 | GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1 · NANO-01 | [YouTube](https://youtu.be/3xCSLFWAyJU) | [Документация](../labs/NANO-01-GPIO/README.md) | [GitHub](../labs/NANO-01-GPIO/README.md) |
-| 04 | CLKPR и системное тактирование: от Arduino IDE до CLI, API и MCP · NANO-02 | [YouTube](https://youtu.be/275291BBSDU) | [Документация](../labs/NANO-02-Clock/PRACTICAL-GUIDE.md) | [GitHub](../labs/NANO-02-Clock/README.md) |
+| 03 | Saleae Logic 2, PulseView, sigrok-cli и Codex MCP — подготовка измерительного стенда · NANO-01.0 | [YouTube](https://youtu.be/EuHW4KbSn9E) | [Документация](../labs/NANO-01-GPIO/RESULTS.md) | [GitHub](../labs/NANO-01-GPIO/README.md) |
+| 04 | GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1 · NANO-01 | [YouTube](https://youtu.be/3xCSLFWAyJU) | [Документация](../labs/NANO-01-GPIO/README.md) | [GitHub](../labs/NANO-01-GPIO/README.md) |
+| 05 | CLKPR и системное тактирование: от Arduino IDE до CLI, API и MCP · NANO-02 | [YouTube](https://youtu.be/275291BBSDU) | [Документация](../labs/NANO-02-Clock/PRACTICAL-GUIDE.md) | [GitHub](../labs/NANO-02-Clock/README.md) |
 
 
 ## NANO-03. Таймеры
 
 | Порядок | Тема | Смотреть | Материалы | Источник URL |
 |---:|---|---|---|---|
-| 05 | Пять таймеров и автономность периферии относительно CPU · NANO-03.1–03.2 | [YouTube](https://youtu.be/20PJWRaTMWM) | [Документация](../labs/NANO-03-Timers/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
-| 06 | Timer0: от аппаратной архитектуры к C и ассемблеру AVR · NANO-03.3H | [YouTube](https://youtu.be/aW0lj1X_FeA) | [Документация](../labs/NANO-03-Timers/03-Timer0/README.md) | [GitHub](../labs/NANO-03-Timers/03-Timer0/README.md) |
-| 07 | Timer1 — работа с имитатором · NANO-03.4 | [YouTube](https://youtu.be/Y-E239nb364) | [Документация](../labs/NANO-03-Timers/04-Timer1/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
-| 08 | Автоматизированное исследование пяти таймеров через Logic 2 API · AVR Peripheral Lab | [YouTube](https://youtu.be/XSVQhPi6m-U) | [Документация](../tools/AVR-Peripheral-Lab/README.md) | [GitHub](../labs/NANO-03-Timers/README.md) |
-| 09 | Короткая демонстрация автоматизированного стенда · Shorts | [YouTube](https://youtu.be/KyKOEJJHXkQ) | [Документация](../tools/AVR-Peripheral-Lab/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
-| 10 | Normal, TEMP и W1C: счётчики и флаги · R5.1 | [YouTube](https://youtu.be/RZnht5VM11U) | [Документация](../labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md) | [GitHub](../labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md) |
-| 11 | Компараторы A/B, CTC4/12, COM и FOC · R5.2 | [YouTube](https://youtu.be/Cb7n8UJddww) | [Документация](../labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md) | [GitHub](../labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md) |
-| 12 | Динамическая перенастройка TOP · R5.3 | [YouTube](https://youtu.be/7wJLqL2b4JQ) | [Документация](../labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md) | [GitHub](../labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md) |
-| 13 | Внешний счёт · R5.4 | [YouTube](https://youtu.be/LpJuFTtJevc) | [Документация](../labs/NANO-03-Timers/R5.4-External-Clock/README.md) | [GitHub](../labs/NANO-03-Timers/R5.4-External-Clock/README.md) |
-| 14 | Input Capture: аппаратное измерение времени и захват событий · R5.5 | [YouTube](https://youtu.be/WdDfmNKllZM) | [Документация](../labs/NANO-03-Timers/R5.5-Input-Capture/README.md) | [GitHub](../labs/NANO-03-Timers/R5.5-Input-Capture/README.md) |
-| 15 | Тактовые домены: асинхронный Timer2, ASSR и RTC · R5.6 | [YouTube](https://youtu.be/JeZg380al6k) | [Документация](../labs/NANO-03-Timers/R5.6-Clock-Domains/README.md) | [GitHub](../labs/NANO-03-Timers/R5.6-Clock-Domains/README.md) |
-| 16 | TSM, PSRSYNC, PSRASY: аппаратная координация пяти таймеров · R6 | [YouTube](https://youtu.be/cKCTvFAetlI) | [Документация](../labs/NANO-03-Timers/R6-Synchronization/README.md) | [GitHub](../labs/NANO-03-Timers/R6-Synchronization/README.md) |
-| 17 | OCM, Timer3 и Timer4: аппаратная логика AND/OR · R7 | [YouTube](https://youtu.be/kWpJsNH0zxw) | [Документация](../labs/NANO-03-Timers/R7-OCM/README.md) | [GitHub](../labs/NANO-03-Timers/R7-OCM/README.md) |
+| 06 | Пять таймеров и автономность периферии относительно CPU · NANO-03.1–03.2 | [YouTube](https://youtu.be/20PJWRaTMWM) | [Документация](../labs/NANO-03-Timers/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
+| 07 | Timer0: от аппаратной архитектуры к C и ассемблеру AVR · NANO-03.3H | [YouTube](https://youtu.be/aW0lj1X_FeA) | [Документация](../labs/NANO-03-Timers/03-Timer0/README.md) | [GitHub](../labs/NANO-03-Timers/03-Timer0/README.md) |
+| 08 | Timer1 — работа с имитатором · NANO-03.4 | [YouTube](https://youtu.be/Y-E239nb364) | [Документация](../labs/NANO-03-Timers/04-Timer1/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
+| 09 | Автоматизированное исследование пяти таймеров через Logic 2 API · AVR Peripheral Lab | [YouTube](https://youtu.be/XSVQhPi6m-U) | [Документация](../tools/AVR-Peripheral-Lab/README.md) | [GitHub](../labs/NANO-03-Timers/README.md) |
+| 10 | Короткая демонстрация автоматизированного стенда · Shorts | [YouTube](https://youtu.be/KyKOEJJHXkQ) | [Документация](../tools/AVR-Peripheral-Lab/README.md) | [GitHub](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) |
+| 11 | Normal, TEMP и W1C: счётчики и флаги · R5.1 | [YouTube](https://youtu.be/RZnht5VM11U) | [Документация](../labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md) | [GitHub](../labs/NANO-03-Timers/R5.1-Counter-Flags-TEMP/README.md) |
+| 12 | Компараторы A/B, CTC4/12, COM и FOC · R5.2 | [YouTube](https://youtu.be/Cb7n8UJddww) | [Документация](../labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md) | [GitHub](../labs/NANO-03-Timers/R5.2-Compare-CTC-COM-FOC/README.md) |
+| 13 | Динамическая перенастройка TOP · R5.3 | [YouTube](https://youtu.be/7wJLqL2b4JQ) | [Документация](../labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md) | [GitHub](../labs/NANO-03-Timers/R5.3-Dynamic-TOP/README.md) |
+| 14 | Внешний счёт · R5.4 | [YouTube](https://youtu.be/LpJuFTtJevc) | [Документация](../labs/NANO-03-Timers/R5.4-External-Clock/README.md) | [GitHub](../labs/NANO-03-Timers/R5.4-External-Clock/README.md) |
+| 15 | Input Capture: аппаратное измерение времени и захват событий · R5.5 | [YouTube](https://youtu.be/WdDfmNKllZM) | [Документация](../labs/NANO-03-Timers/R5.5-Input-Capture/README.md) | [GitHub](../labs/NANO-03-Timers/R5.5-Input-Capture/README.md) |
+| 16 | Тактовые домены: асинхронный Timer2, ASSR и RTC · R5.6 | [YouTube](https://youtu.be/JeZg380al6k) | [Документация](../labs/NANO-03-Timers/R5.6-Clock-Domains/README.md) | [GitHub](../labs/NANO-03-Timers/R5.6-Clock-Domains/README.md) |
+| 17 | TSM, PSRSYNC, PSRASY: аппаратная координация пяти таймеров · R6 | [YouTube](https://youtu.be/cKCTvFAetlI) | [Документация](../labs/NANO-03-Timers/R6-Synchronization/README.md) | [GitHub](../labs/NANO-03-Timers/R6-Synchronization/README.md) |
+| 18 | OCM, Timer3 и Timer4: аппаратная логика AND/OR · R7 | [YouTube](https://youtu.be/kWpJsNH0zxw) | [Документация](../labs/NANO-03-Timers/R7-OCM/README.md) | [GitHub](../labs/NANO-03-Timers/R7-OCM/README.md) |
 
 > **Пробел:** [Timer2, Timer3, Timer4 — индивидуальные занятия](../labs/NANO-03-Timers/NANO-03-REMAINING-PROGRAMME.md) — Документация есть; отдельные URL в проверенной карте работ не зафиксированы. Переход к общему стенду не означает, что эти занятия отсутствуют.
 
@@ -49,13 +50,13 @@
 
 | Порядок | Тема | Длительность | Смотреть | Материалы | Источник URL |
 |---:|---|---:|---|---|---|
-| 18 | Введение в аппаратные прерывания ATmega328PB · NANO-04 · Введение | 3:42 | [YouTube](https://youtu.be/osfXXHdG5JI) | [Документация](../labs/NANO-04-Interrupts/README.md) | [GitHub](../labs/NANO-04-Interrupts/README.md) |
-| 19 | Архитектура системы прерываний · NANO-04.1 | 13:23 | [YouTube](https://youtu.be/3eVZEEbrg7k) | [Документация](../labs/NANO-04-Interrupts/01-Architecture/README.md) | [GitHub](../README.md) |
-| 20 | Создаём аппаратный Monitor прерываний AVR Interrupt Lab · NANO-04.2 · Подготовка стенда | 5:25 | [YouTube](https://youtu.be/DY6_YPodPP0) | [Документация](../tools/AVR-Interrupt-Lab/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 21 | INT0/INT1: первое аппаратное испытание · NANO-04.2 · P1 | 6:49 | [YouTube](https://youtu.be/141bcIJpQTA) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 22 | INT0 и INT1: LOW, CHANGE, FALLING, RISING — аппаратные испытания · NANO-04.2 · P1–P8 | 27:41 | [YouTube](https://youtu.be/gb5IpG6H-gU) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 23 | INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты · NANO-04.2 · P9–P14 | 4:53 | [YouTube](https://youtu.be/teEJPiBjg4Y) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
-| 24 | PCINT: четыре группы прерываний, функциональные опыты M1–M10 · NANO-04.3 | 29:12 | [YouTube](https://youtu.be/Mop8dy2Ndls) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/README.md) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/README.md) |
+| 19 | Введение в аппаратные прерывания ATmega328PB · NANO-04 · Введение | 3:42 | [YouTube](https://youtu.be/osfXXHdG5JI) | [Документация](../labs/NANO-04-Interrupts/README.md) | [GitHub](../labs/NANO-04-Interrupts/README.md) |
+| 20 | Архитектура системы прерываний · NANO-04.1 | 13:23 | [YouTube](https://youtu.be/3eVZEEbrg7k) | [Документация](../labs/NANO-04-Interrupts/01-Architecture/README.md) | [GitHub](../README.md) |
+| 21 | Создаём аппаратный Monitor прерываний AVR Interrupt Lab · NANO-04.2 · Подготовка стенда | 5:25 | [YouTube](https://youtu.be/DY6_YPodPP0) | [Документация](../tools/AVR-Interrupt-Lab/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 22 | INT0/INT1: первое аппаратное испытание · NANO-04.2 · P1 | 6:49 | [YouTube](https://youtu.be/141bcIJpQTA) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 23 | INT0 и INT1: LOW, CHANGE, FALLING, RISING — аппаратные испытания · NANO-04.2 · P1–P8 | 27:41 | [YouTube](https://youtu.be/gb5IpG6H-gU) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 24 | INT0/INT1: флаги, маски, CLI/SEI и аппаратные приоритеты · NANO-04.2 · P9–P14 | 4:53 | [YouTube](https://youtu.be/teEJPiBjg4Y) | [Документация](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) | [GitHub](../labs/NANO-04-Interrupts/02-INT0-INT1/README.md) |
+| 25 | PCINT: четыре группы прерываний, функциональные опыты M1–M10 · NANO-04.3 | 29:12 | [YouTube](https://youtu.be/Mop8dy2Ndls) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/README.md) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/README.md) |
 
 ## AVR. Инструменты разработки и программирование
 
@@ -77,6 +78,7 @@
 | 14 | Прошивка Urboot прямо из браузера: WebUSB + USBasp · AVR-11A · Чистый Urboot | [YouTube](https://youtu.be/aUjaJHv8rcU) | [Документация](../labs/AVR-11-Factory/AVR-11A-RESULTS.md) | [GitHub](../labs/AVR-11-Factory/AVR-11A-RESULTS.md) |
 | 15 | Urboot + InfoBlink: электронный паспорт Arduino Nano ATmega328PB · AVR-11A | [YouTube](https://youtu.be/GYJGBoo96Qk) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
 | 16 | Локальный WebUSB-программатор: Urboot и InfoBlink через USBasp · AVR-11B | [YouTube](https://youtu.be/F8H0DrCYYZw) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../README.md) |
+| 17 | Прошиваем Urboot + InfoBlink через USBasp — полный образ Flash Arduino Nano ATmega328PB · AVR-11B-2 | [YouTube](https://youtu.be/1d9NZfH8Ivs) | [Документация](../labs/AVR-11-Factory/AVR-11B-README.md) | [GitHub](../labs/AVR-11-Factory/AVR-11B-README.md) |
 
 ## Правило сопровождения
 

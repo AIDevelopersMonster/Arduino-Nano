@@ -1,5 +1,7 @@
 # NANO-01 — GPIO: от строки программы до электрического сигнала
 
+**Подготовка измерительного стенда (NANO-01.0):** [Saleae Logic 2, PulseView, sigrok-cli и Codex MCP — подготовка измерительного стенда](https://youtu.be/EuHW4KbSn9E) · [протокол подготовки](RESULTS.md).
+
 **Видео:** [NANO-01 — GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1](https://youtu.be/3xCSLFWAyJU). · [Видеокурс в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#gpio).
 
 **KONTAKTS · ATmega328PB · 05.12.2026 · редакция 0.2**

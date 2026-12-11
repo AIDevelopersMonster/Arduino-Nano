@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "source_revision": "c375198ba1347f55d0e4cf9af615d53cb2b2102a",
+  "source_revision": "2172f189dc6e5158a9c8fd43cc46cac45391f207",
   "updated": "2026-12-11",
   "counts": {
-    "NANO": 24,
-    "AVR": 16
+    "NANO": 25,
+    "AVR": 17
   },
   "scope": "Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.",
   "groups": [
@@ -34,6 +34,13 @@
       "title": "NANO-01 и NANO-02. Вводы, выводы и тактирование",
       "track": "NANO",
       "items": [
+        {
+          "id": "EuHW4KbSn9E",
+          "topic": "Saleae Logic 2, PulseView, sigrok-cli и Codex MCP — подготовка измерительного стенда",
+          "lab": "NANO-01.0",
+          "source": "labs/NANO-01-GPIO/README.md",
+          "materials": "labs/NANO-01-GPIO/RESULTS.md"
+        },
         {
           "id": "3xCSLFWAyJU",
           "topic": "GPIO ATmega328PB — digitalWrite, PORTB, PINB, ассемблер и аппаратный Timer1",
@@ -341,6 +348,13 @@
           "topic": "Локальный WebUSB-программатор: Urboot и InfoBlink через USBasp",
           "lab": "AVR-11B",
           "source": "README.md",
+          "materials": "labs/AVR-11-Factory/AVR-11B-README.md"
+        },
+        {
+          "id": "1d9NZfH8Ivs",
+          "topic": "Прошиваем Urboot + InfoBlink через USBasp — полный образ Flash Arduino Nano ATmega328PB",
+          "lab": "AVR-11B-2",
+          "source": "labs/AVR-11-Factory/AVR-11B-README.md",
           "materials": "labs/AVR-11-Factory/AVR-11B-README.md"
         }
       ]

@@ -35,4 +35,4 @@
 | AVR-09 | [ATmega328PB: MPLAB, Codex, Urboot и аппаратные испытания](labs/AVR-09-MPLAB-PB/README.md) | BOARD PASS: UART, PB5, Timer1, запись и verify через VS Code; [протокол](labs/AVR-09-MPLAB-PB/RESULTS.md); [видео](https://youtu.be/9TX7789VWbs) |
 | AVR-10 | [WebUSB / USBasp — чтение](labs/AVR-10-WebUSB/README.md) | Аппаратное чтение подтверждено; [Shorts](https://youtube.com/shorts/Rq0T9VrpL5s) |
 | AVR-11A | [Urboot и InfoBlink](labs/AVR-11-Factory/AVR-11A-RESULTS.md) | Запись чистого Urboot: HARDWARE ISP PASS; [видео WebUSB + USBasp](https://youtu.be/aUjaJHv8rcU); [видео Urboot + InfoBlink](https://youtu.be/GYJGBoo96Qk) |
-| AVR-11B | [Локальные WebUSB-программаторы](labs/AVR-11-Factory/AVR-11B-README.md) | [Видео трёх режимов](https://youtu.be/F8H0DrCYYZw); [протокол](labs/AVR-11-Factory/AVR-11B-RESULTS.md) |
+| AVR-11B | [Локальные WebUSB-программаторы](labs/AVR-11-Factory/AVR-11B-README.md) | [Видео трёх режимов](https://youtu.be/F8H0DrCYYZw); [AVR-11B-2: полный образ Flash](https://youtu.be/1d9NZfH8Ivs); [протокол](labs/AVR-11-Factory/AVR-11B-RESULTS.md) |

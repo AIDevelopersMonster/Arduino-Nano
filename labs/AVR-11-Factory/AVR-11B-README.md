@@ -9,6 +9,7 @@ AVR-11A programmer and pure Urboot image unchanged. AVR-11B v0.4 provides two in
 - [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk) — электронный паспорт и WebUSB-программатор.
 
 - [AVR-11B — Собственный WebUSB-программатор Arduino Nano ATmega328PB: Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw). Демонстрация записи чистого Urboot, отдельной записи InfoBlink и полной прошивки одним действием.
+- [AVR-11B-2 — Прошиваем Urboot + InfoBlink через USBasp — полный образ Flash Arduino Nano ATmega328PB](https://youtu.be/1d9NZfH8Ivs).
 
 ## Запуск онлайн (GitHub Pages)
 

@@ -4,7 +4,7 @@
 
 ## Видеокурс: с какого ролика начать
 
-**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 24 видео NANO (включая введение) и 16 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
+**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 25 видео NANO (включая введение) и 17 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
 
 ## Веб-программаторы KONTAKTS — запуск онлайн
 
@@ -43,6 +43,7 @@
 
 Самостоятельный образовательный и исследовательский цикл KONTAKTS. [Программа курса NANO](docs/NANO-COURSE.md).
 
+- NANO-01.0 — [Saleae Logic 2, PulseView, sigrok-cli и Codex MCP — подготовка измерительного стенда](https://youtu.be/EuHW4KbSn9E) · [стенд и подготовка](labs/NANO-01-GPIO/RESULTS.md).
 - NANO-01 — [GPIO и машинные команды AVR](labs/NANO-01-GPIO/README.md) · [результаты](labs/NANO-01-GPIO/RESULTS.md) · [видео: digitalWrite, PORTB, PINB, ассемблер и Timer1](https://youtu.be/3xCSLFWAyJU).
 - NANO-02 — [CLKPR и системное тактирование ATmega328PB — от Arduino IDE до CLI, API и MCP](https://youtu.be/275291BBSDU) · [пошаговые методические указания](labs/NANO-02-Clock/PRACTICAL-GUIDE.md) · [лабораторная работа и результаты](labs/NANO-02-Clock/README.md).
   - Публикационные материалы: [DOI / Zenodo](https://doi.org/10.5281/zenodo.24885549) · [NotebookLM (презентационные материалы / presentation materials)](https://notebook.google.com/notebook/a5a4c17c-6777-4afd-9923-076e85ec39f4).
@@ -69,6 +70,7 @@
 12. [AVR-11A: запись чистого Urboot через WebUSB](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · HARDWARE ISP PASS; [видео: прошивка Urboot прямо из браузера](https://youtu.be/aUjaJHv8rcU).
 13. [AVR-11A | Urboot + InfoBlink — электронный паспорт Arduino Nano ATmega328PB и WebUSB-программатор](https://youtu.be/GYJGBoo96Qk) · [InfoBlink и документация AVR-11](labs/AVR-11-Factory/AVR-11B-README.md).
 14. [AVR-11B: собственный локальный WebUSB-программатор Arduino Nano ATmega328PB — Urboot и InfoBlink через USBasp](https://www.youtube.com/watch?v=F8H0DrCYYZw) · Три режима записи: чистый Urboot, отдельно InfoBlink, полный образ. [Лабораторная работа](labs/AVR-11-Factory/AVR-11B-README.md).
+15. [AVR-11B-2 — Прошиваем Urboot + InfoBlink через USBasp — полный образ Flash Arduino Nano ATmega328PB](https://youtu.be/1d9NZfH8Ivs) · [документация](labs/AVR-11-Factory/AVR-11B-README.md).
 
 ### Лекции по AVR
 
@@ -96,6 +98,7 @@
 - [AVR-11A: протокол записи чистого Urboot](labs/AVR-11-Factory/AVR-11A-RESULTS.md) · [Видео: прошивка Urboot прямо из браузера](https://youtu.be/aUjaJHv8rcU).
 - [AVR-11A: Urboot + InfoBlink — электронный паспорт](https://youtu.be/GYJGBoo96Qk).
 - [AVR-11B: локальные веб-программаторы и запуск Windows](labs/AVR-11-Factory/AVR-11B-README.md) · [Видео](https://www.youtube.com/watch?v=F8H0DrCYYZw).
+- [AVR-11B-2 — полный образ Flash через USBasp](https://youtu.be/1d9NZfH8Ivs).
 - [Протокол испытаний AVR-11B](labs/AVR-11-Factory/AVR-11B-RESULTS.md).
 
 
