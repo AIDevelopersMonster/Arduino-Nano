@@ -6,6 +6,8 @@
 
 [Открыть автономный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](02-PRACTICE.md) · [Самопроверка](MODEL-TESTS.md) · [Аппаратная программа](03-HARDWARE-PLAN.md) · [Предыдущая 04.4](../04-Timer-IRQ/README.md) · [Видеокурс](https://aidevelopersmonster.github.io/Arduino-Nano/videos/).
 
+**Видео:** [NANO-04.5 | Arduino Nano ATmega328PB ISR, ABI, машинный код и контекст](https://youtu.be/Jss7v-m3k1Y).
+
 ## Цель
 
 В 04.4 изучали формирование и арбитраж 18 запросов. Теперь исследуем то, что происходит после выбора источника. Повторно проверять все пять таймеров не нужно. Берём Timer2 COMPA (вектор index 7, word 0x000E, byte 0x001C), уже испытанный в 04.4. Аппаратный вход сохраняет два байта PC и очищает I, а сохранение SREG и используемых регистров выполняется программно. RETI возвращает PC, устанавливает I, но не восстанавливает прочие биты SREG. После RETI исполняется инструкция основной программы до следующего IRQ.
