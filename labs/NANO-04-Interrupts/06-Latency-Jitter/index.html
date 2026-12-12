@@ -1,0 +1,108 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NANO-04.6 — Латентность, джиттер, загрузка CPU</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font:16px/1.45 system-ui,sans-serif}header{background:#102a43;color:#fff;padding:22px max(16px,calc((100vw - 1200px)/2));}h1{font-size:clamp(22px,3vw,34px);margin:0 0 8px}header p{margin:5px 0;color:#dbeafe}main{max-width:1200px;margin:auto;padding:16px;display:grid;gap:14px}section{background:white;border:1px solid #d5dee9;border-radius:12px;padding:18px}h2{font-size:19px;margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}input,select,button{font:inherit;border:1px solid #94a3b8;border-radius:6px;padding:8px;min-width:0}button{background:#1d4ed8;color:#fff;border:0;cursor:pointer;font-weight:600}button.secondary{background:#475569}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b}small,.muted{color:#475569}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.bar input[type=number]{width:90px}#tick{flex:1;min-width:100px}.metric{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:5px}.metric b{font-size:19px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}#timeline{overflow-x:auto}#timeline svg{width:100%;min-width:560px;display:block}.tablewrap{overflow:auto;max-height:390px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:7px;border-bottom:1px solid #e2e8f0}th{position:sticky;top:0;background:#e2e8f0}tr[data-id]{cursor:pointer}tr.selected{background:#dbeafe}pre{white-space:pre-wrap;font-size:13px}a{color:#1d4ed8}#err{color:#b91c1c}details summary{cursor:pointer;font-weight:700}img{max-width:100%;height:auto}.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:13px}.legend span{padding:4px 8px;border-radius:4px;color:#0f172a}footer{font-size:13px;color:#475569;text-align:center;padding:12px}
+</style></head><body><header><h1>NANO-04.6 — Латентность, джиттер, загрузка CPU</h1><p>ATmega328PB · KONTAKTS · BROWSER MODEL v0.1.0 · А. А. Малачевский · 12.12.2026</p><p>Тактовая модель одного периодического IRQ · не аппаратный захват и не AVR ISA-эмулятор</p></header><main>
+<section><h2>1. Выберите опыт и параметры</h2><div class="controls"><label>Учебный опыт<select id="preset"><option>L1</option><option>L2</option><option>L3</option><option>L4</option><option>L5</option><option>L6</option><option>L7</option></select></label><label title="Период установки OCF2A в модели, не обязательно допустимая конфигурация OCR2A">Период события (такты)<input id="period" type="number" min="1" max="4096"></label><label title="Первое событие, от 0 до period−1">Фаза первого события<input id="phase" type="number" min="0"></label><label>Окно (такты CPU)<input id="horizon" type="number" min="1" max="20000"></label><label title="Циклическая последовательность длительностей инструкций main 1–4 такта">Main: такты инструкций<input id="pattern" type="text"></label><label title="Программное сохранение затронутого контекста">Пролог (такты)<input id="prologue" type="number" min="0" max="200"></label><label>Тело ISR (такты)<input id="body" type="number" min="1" max="200"></label><label>Эпилог (такты)<input id="epilogue" type="number" min="0" max="200"></label><label title="Номинальная частота, только для перевода тактов в время">CPU (МГц)<input id="clock" type="number" min="1" max="20" step="1" value="16"></label></div><div class="bar"><button id="run">Рассчитать</button><button id="save" class="secondary">Экспорт JSON</button><button id="test" class="secondary">Самопроверка</button><span id="case" class="muted"></span></div><p id="err" role="alert"></p><p class="muted">L1 минимум · L2 остаток инструкции · L3 контекст · L4 сравнение профилей · L5 джиттер · L6 загрузка · L7 перегрузка. <a href="02-PRACTICE.md">Подробный практикум</a>.</p><pre id="testout" aria-live="polite"></pre></section>
+<section><h2>2. Итоги расчёта</h2><div id="metrics" class="metrics"></div><p id="balance"></p><p class="muted">Требуемый ресурс C/T может быть больше 100%. Фактическая занятость в модели ограничена окном. Статистика L тела исключает события, которые не достигли тела ISR.</p></section>
+<section><h2>3. Шкала событий и исполнения CPU</h2><div class="legend"><span style="background:#94a3b8">Main</span><span style="background:#60a5fa">ENTRY / VECTOR</span><span style="background:#fbbf24">Пролог / эпилог</span><span style="background:#86efac">Тело ISR</span><span style="background:#c4b5fd">RETI</span><span>красный — событие; серый — объединено</span></div><div class="bar"><label>IRQ №<input id="irq" type="number" min="1"></label><button id="prev" class="secondary">−1 такт</button><button id="step" class="secondary">+1 такт</button><input id="tick" type="range" min="0" aria-label="Такт CPU"></div><div id="timeline"></div><p id="details" aria-live="polite"></p></section>
+<section><h2>4. Журнал принятых IRQ (первые 200; полный JSON)</h2><div class="tablewrap"><table><thead><tr><th>№</th><th>event</th><th>accept</th><th>vector</th><th>body</th><th>return</th><th>L body</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">Нажмите строку для перехода к соответствующему событию. «—» — стадия ещё не наступила в окне.</p></section>
+<section><h2>5. Теория: ISR, ABI и контекст</h2><p><strong>ISR</strong> — обработчик прерывания; <strong>ABI</strong> — соглашение взаимодействия машинного кода. CPU сохраняет PC и сбрасывает I; программный код сохраняет нужные регистры и SREG. RETI восстанавливает PC и устанавливает I.</p><div style="overflow:auto"><img src="figures/isr-abi.svg" alt="Схема ISR и распределение регистров по AVR ABI"></div><details><summary>Регистры и границы модели</summary><p>SREG: data 0x5F, I/O 0x3F, I bit7 (0x80); TIFR2: data 0x37, I/O 0x17, OCF2A bit1 (0x02), W1C; TIMSK2: data 0x70, OCIE2A bit1 (0x02), R/W. I выключен при обслуживании. Флаг очищается в начале вектора; совпадение очистки и события — условный порядок модели. После RETI одна инструкция main. Без sleep, вложенности, внешней синхронизации, произвольных AVR инструкций.</p></details><p><a href="01-THEORY.md">Полная теория и источники</a> · <a href="03-HARDWARE-PLAN.md">План аппаратной проверки</a> · <a href="../05-ISR-Context/README.md">Предыдущая 04.5</a></p></section>
+</main><footer>Результаты MODEL ≠ HARDWARE. Номинальные 16 MHz; 2 MS/s не разрешают одиночные такты.</footer><script>
+function simulate(o){
+  const {period,phase,horizon,pattern,prologue,body,epilogue}=o;
+  if(![period,phase,horizon,prologue,body,epilogue,...pattern].every(Number.isInteger)||period<1||period>4096||phase<0||phase>=period||horizon<1||horizon>20000||!pattern.length||pattern.some(n=>n<1||n>4)||prologue<0||prologue>200||body<1||body>200||epilogue<0||epilogue>200)throw Error("Некорректные параметры модели");
+  let pending=null,events=[],records=[],segments=[],state=null,queue=[],active=null,forceMain=false,mainIndex=0,irqTicks=0,coalesced=0,acked=0;
+  const stages=[["ENTRY",4],["VECTOR",3],["PROLOGUE",prologue],["BODY",body],["EPILOGUE",epilogue],["RETI",4]].filter(x=>x[1]>0);
+  function begin(kind,t,n){
+    state={kind,start:t,end:t+n,id:kind==="MAIN"?null:active.id};segments.push(state);
+    if(kind==="VECTOR"){pending=null;acked++;active.vector=t;}
+    if(kind==="BODY")active.bodyStart=t;
+  }
+  for(let t=0;t<horizon;t++){
+    if(state&&t===state.end){
+      if(state.kind==="MAIN"){state=null;forceMain=false;}
+      else if(queue.length){const [k,n]=queue.shift();begin(k,t,n);}
+      else{active.returnAt=t;active=null;state=null;forceMain=true;}
+    }
+    if(t>=phase&&(t-phase)%period===0){
+      const e={t,coalesced:pending!==null};
+      if(e.coalesced)coalesced++;else pending=t;
+      events.push(e);
+    }
+    if(!state){
+      if(pending!==null&&!forceMain){
+        active={id:records.length+1,event:pending,accept:t,vector:null,bodyStart:null,returnAt:null,plannedEnd:t+11+prologue+body+epilogue};
+        records.push(active);queue=stages.slice();const [k,n]=queue.shift();begin(k,t,n);
+      }else{begin("MAIN",t,pattern[mainIndex%pattern.length]);mainIndex++;}
+    }
+    if(state.kind!=="MAIN")irqTicks++;
+  }
+  if(active&&state.kind==="RETI"&&state.end===horizon)active.returnAt=horizon;
+  const lat=records.filter(r=>r.bodyStart!==null).map(r=>r.bodyStart-r.event);
+  const completed=records.filter(r=>r.returnAt!==null).length;
+  const mean=lat.length?lat.reduce((a,b)=>a+b,0)/lat.length:null;
+  return {config:o,events,records,segments:segments.map(s=>({...s,end:Math.min(s.end,horizon)})),summary:{events:events.length,accepted:records.length,acked,completed,coalesced,pending:pending===null?0:1,irqTicks,mainTicks:horizon-irqTicks,load:100*irqTicks/horizon,demand:100*(11+prologue+body+epilogue)/period,latMin:lat.length?Math.min(...lat):null,latMax:lat.length?Math.max(...lat):null,latMean:mean,jitter:lat.length?Math.max(...lat)-Math.min(...lat):null}};
+}
+const presets={"L1":{"period":64,"phase":4,"horizon":64,"pattern":[1],"prologue":0,"body":4,"epilogue":0},"L2":{"period":64,"phase":1,"horizon":128,"pattern":[4],"prologue":0,"body":4,"epilogue":0},"L3":{"period":64,"phase":4,"horizon":128,"pattern":[1],"prologue":8,"body":4,"epilogue":7},"L4":{"period":64,"phase":4,"horizon":256,"pattern":[1],"prologue":8,"body":4,"epilogue":7},"L5":{"period":53,"phase":1,"horizon":530,"pattern":[1,2,3,4],"prologue":8,"body":4,"epilogue":7},"L6":{"period":64,"phase":0,"horizon":640,"pattern":[1],"prologue":0,"body":4,"epilogue":0},"L7":{"period":4,"phase":0,"horizon":80,"pattern":[1],"prologue":0,"body":4,"epilogue":0}};
+function selfTests(){
+ const b=presets.L1, a=simulate(b), m=simulate(presets.L2), c=simulate(presets.L3), d=simulate(presets.L6), over=simulate(presets.L7), tests=[];
+ const check=(name,ok)=>tests.push({name,pass:!!ok});
+ check("T01: аппаратный вход 4 такта",a.records[0].vector-a.records[0].accept===4);
+ check("T02: JMP 3 такта, тело на 11",a.records[0].bodyStart===11);
+ check("T03: полный цикл 15 тактов, RETI 4",a.records[0].returnAt===19&&a.segments.some(s=>s.kind==="RETI"&&s.end-s.start===4));
+ check("T04: ожидание конца 4-тактной инструкции",m.records[0].accept===4&&m.records[0].bodyStart-m.records[0].event===10);
+ check("T05: пролог 8, эпилог 7",c.records[0].bodyStart===19&&c.records[0].returnAt===34);
+ check("T06: 10 событий, 10 возвратов",d.summary.events===10&&d.summary.completed===10);
+ check("T07: 150/640 тактов = 23.4375%",d.summary.irqTicks===150&&d.summary.load===23.4375);
+ check("T08: перегрузка 20=5+14+1",over.summary.events===20&&over.summary.acked===5&&over.summary.coalesced===14&&over.summary.pending===1);
+ check("T09: одна инструкция main между ISR",over.records.every((r,i)=>i===0||r.accept===over.records[i-1].returnAt+1));
+ check("T10: 75/80 тактов CPU при перегрузке",over.summary.irqTicks===75&&over.summary.mainTicks===5);
+ check("T11: баланс на границе окна до вектора",(()=>{let s=simulate({...b,phase:0,horizon:3}).summary;return s.events===1&&s.accepted===1&&s.acked===0&&s.pending===1&&s.completed===0})());
+ check("T12: возврат точно на границе окна",simulate({...b,phase:0,horizon:15}).summary.completed===1);
+ check("T13: нет событий в окне",simulate({...b,phase:4,horizon:3}).summary.events===0);
+ let ok=true;for(let p=1;p<=32;p++)for(let ph=0;ph<p;ph++){const s=simulate({...b,period:p,phase:ph,horizon:127,pattern:[1,2,3,4]}),z=s.summary;if(z.events!==z.acked+z.coalesced+z.pending||z.irqTicks+z.mainTicks!==127||z.completed>z.acked||s.segments.some((x,i)=>i&&s.segments[i-1].end!==x.start)){ok=false;break;}}
+ check("T14: 528 комбинаций, баланс событий и тактов",ok);
+ return tests;
+}
+(function browserUI(){
+ const $=id=>document.getElementById(id);
+ const ids=["period","phase","horizon","pattern","prologue","body","epilogue"];
+ let result=null,selected=1,cursor=0;
+ const fmt=n=>n===null?"—":Number(n).toLocaleString("ru-RU",{maximumFractionDigits:4});
+ const clock=()=>Math.max(1,Math.min(20,Number($("clock").value)||16));
+ function setPreset(k){const p=presets[k];for(const id of ids)$(id).value=id==="pattern"?p[id].join(","):p[id];$("case").textContent=k;calculate();}
+ function read(){let p={};for(const id of ids){const v=$(id).value.trim();p[id]=id==="pattern"?v.split(",").map(x=>Number(x.trim())):v===""?NaN:Number(v)}return p;}
+ const names={MAIN:"Main",ENTRY:"Вход",VECTOR:"JMP",PROLOGUE:"Пролог",BODY:"Тело ISR",EPILOGUE:"Эпилог",RETI:"RETI"};
+ const colors={MAIN:"#94a3b8",ENTRY:"#2563eb",VECTOR:"#60a5fa",PROLOGUE:"#f59e0b",BODY:"#16a34a",EPILOGUE:"#d97706",RETI:"#7c3aed"};
+ function calculate(){try{result=simulate(read());selected=1;cursor=result.records[0]?.event??0;$("err").textContent="";drawAll();}catch(e){result=null;$("err").textContent=e.message;$("metrics").innerHTML="";$("rows").innerHTML="";$("timeline").innerHTML="";$("details").textContent="";}}
+ function drawAll(){if(!result)return;const s=result.summary,us=n=>n===null?"—":fmt(n/clock())+" мкс";
+ const cards=[["События / векторы / RETI",s.events+" / "+s.acked+" / "+s.completed],["Объединены / pending",s.coalesced+" / "+s.pending],["Занятость CPU",fmt(s.load)+" %"],["Требуемый ресурс",fmt(s.demand)+" %"],["L тела min / max",fmt(s.latMin)+" / "+fmt(s.latMax)+" такт."],["Джиттер J_pp",fmt(s.jitter)+" такт. · "+us(s.jitter)],["Средняя L тела",fmt(s.latMean)+" такт. · "+us(s.latMean)],["IRQ / main",s.irqTicks+" / "+s.mainTicks+" такт."]];
+ $("metrics").innerHTML=cards.map(([k,v])=>'<div class="metric"><small>'+k+'</small><b>'+v+'</b></div>').join("");
+ $("balance").textContent="Баланс: "+s.events+" = "+s.acked+" + "+s.coalesced+" + "+s.pending+". Занятые такты: "+s.irqTicks+" из "+result.config.horizon+".";
+ $("rows").innerHTML=result.records.slice(0,200).map(r=>'<tr data-id="'+r.id+'" tabindex="0"><td>'+r.id+'</td>'+[r.event,r.accept,r.vector,r.bodyStart,r.returnAt,r.bodyStart===null?null:r.bodyStart-r.event].map(v=>"<td>"+fmt(v)+"</td>").join("")+"</tr>").join("");
+ for(const row of $("rows").querySelectorAll("tr")){const pick=()=>{selected=Number(row.dataset.id);cursor=result.records[selected-1].event;drawTimeline();};row.addEventListener("click",pick);row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});}
+ $("irq").max=Math.max(1,result.records.length);$("irq").value=selected;$("irq").disabled=!result.records.length;
+ $("tick").max=result.config.horizon-1;$("tick").value=cursor;drawTimeline();}
+ function drawTimeline(){if(!result)return;const H=result.config.horizon,r=result.records[selected-1], span=Math.min(H,Math.max(48,r? r.plannedEnd-r.event+12:48)),lo=Math.max(0,Math.min(H-span,cursor-Math.floor(span/4))),hi=lo+span;
+ const x=t=>60+(t-lo)*860/span;const p=[];
+ p.push('<rect x="60" y="38" width="860" height="40" fill="#e2e8f0"/>');
+ for(const s of result.segments){let a=Math.max(s.start,lo),b=Math.min(s.end,hi);if(b<=a)continue;const w=x(b)-x(a);p.push('<rect x="'+x(a)+'" y="38" width="'+w+'" height="40" fill="'+colors[s.kind]+'" stroke="#fff" stroke-width=".6"><title>'+names[s.kind]+' '+s.start+'–'+s.end+'</title></rect>');if(w>44)p.push('<text x="'+(x(a)+w/2)+'" y="62" font-size="12" text-anchor="middle" fill="#111827">'+names[s.kind]+'</text>');}
+ for(const e of result.events){if(e.t<lo||e.t>=hi)continue;p.push('<path d="M'+x(e.t)+' 15 v20" stroke="'+(e.coalesced?"#64748b":"#dc2626")+'" stroke-width="2"><title>Событие '+e.t+(e.coalesced?", объединено":"")+'</title></path>');}
+ const stride=Math.max(1,Math.ceil(span/12));for(let t=lo;t<=hi;t+=stride)p.push('<path d="M'+x(t)+' 80 v7" stroke="#64748b"/><text x="'+x(t)+'" y="102" font-size="11" text-anchor="middle" fill="#334155">'+t+'</text>');
+ if(cursor>=lo&&cursor<hi)p.push('<path d="M'+x(cursor)+' 8 V90" stroke="#0f172a" stroke-dasharray="4 3" stroke-width="2"/>');
+ $("timeline").innerHTML='<svg viewBox="0 0 960 110" role="img" aria-label="Временная диаграмма"><text x="5" y="26" font-size="12" fill="#334155">IRQ</text><text x="5" y="61" font-size="12" fill="#334155">CPU</text>'+p.join("")+'</svg>';
+ $("tick").value=cursor;$("irq").value=selected;const stage=result.segments.find(s=>s.start<=cursor&&cursor<s.end);
+ $("details").textContent="Такт "+cursor+" ("+fmt(cursor/clock())+" мкс) · "+(stage?names[stage.kind]:"—")+(r?" · IRQ "+r.id+": event "+r.event+", accept "+r.accept+", vector "+fmt(r.vector)+", body "+fmt(r.bodyStart)+", return "+fmt(r.returnAt):" · нет принятого IRQ");
+ for(const tr of $("rows").querySelectorAll("tr"))tr.classList.toggle("selected",Number(tr.dataset.id)===selected);
+ }
+ $("preset").addEventListener("change",()=>setPreset($("preset").value));
+ $("run").addEventListener("click",()=>{$("case").textContent="Пользовательские параметры";calculate();});
+ $("clock").addEventListener("change",drawAll);
+ $("irq").addEventListener("change",()=>{if(!result?.records.length)return;selected=Math.max(1,Math.min(result.records.length,Math.floor(Number($("irq").value)||1)));cursor=result.records[selected-1].event;drawTimeline();});
+ $("tick").addEventListener("input",()=>{cursor=Number($("tick").value);drawTimeline();});
+ $("step").addEventListener("click",()=>{if(result){cursor=Math.min(result.config.horizon-1,cursor+1);drawTimeline();}});
+ $("prev").addEventListener("click",()=>{if(result){cursor=Math.max(0,cursor-1);drawTimeline();}});
+ $("test").addEventListener("click",()=>{const t=selfTests();$("testout").textContent=t.filter(x=>x.pass).length+"/"+t.length+" PASS\n"+t.map(x=>(x.pass?"PASS ":"FAIL ")+x.name).join("\n");});
+ $("save").addEventListener("click",()=>{if(!result)return;const blob=new Blob([JSON.stringify({version:"0.1.0",mode:"MODEL",cpuMHz:clock(),...result},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="NANO-04.6-model.json";a.click();URL.revokeObjectURL(u);});
+ setPreset("L1");
+})();
+</script></body></html>
