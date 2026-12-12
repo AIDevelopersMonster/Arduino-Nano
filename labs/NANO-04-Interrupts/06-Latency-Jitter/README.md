@@ -1,7 +1,7 @@
 # NANO-04.6 — Латентность, джиттер, загрузка CPU
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · 12.12.2026.
-**BROWSER v0.1.0 — CORE TESTS PASS 14/14; UI/Pages manual check pending; HARDWARE PLAN.**
+**BROWSER v0.1.0 — CORE TESTS PASS 14/14; UI/Pages manual check pending; HARDWARE SOURCE CANDIDATE.**
 
 [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория (ISR и ABI, регистры, время)](01-THEORY.md) · [Практикум L1–L7](02-PRACTICE.md) · [Проверки модели](MODEL-TESTS.md) · [Аппаратный план](03-HARDWARE-PLAN.md) · [Предыдущая 04.5](../05-ISR-Context/README.md).
 
@@ -12,10 +12,12 @@
 
 ## Три режима
 1. BROWSER MODEL — самостоятельная страница, вычислительное ядро проверено в V8; ручная браузерная приёмка впереди.
-2. HARDWARE WEB — отдельный Monitor и локальный интерфейс на основе 04.5H, план.
-3. HARDWARE CLI — те же физические сценарии и пакетная регистрация, план.
+2. HARDWARE WEB — [AVR Timing Lab v0.1.0](../../../tools/AVR-Timing-Lab/README.md), отдельный Monitor и локальный интерфейс, исходники опубликованы; сборка и измерения предстоят.
+3. HARDWARE CLI — тот же кандидат, пакет шести физических сценариев; приёмка предстоит.
 
 ## Опыты
 L1 минимум; L2 ожидание завершения инструкции; L3 пролог/эпилог; L4 сравнение учебных ASM и классического профиля, не реальный GCC; L5 джиттер; L6 загрузка; L7 объединение событий и перегрузка. [Теория](01-THEORY.md) включает визуальное объяснение ISR и ABI с распределением R0–R31 и примером MUL/CLR r1.
 
 Важное ограничение: 2 MS/s = 8 номинальных тактов на отсчёт, поэтому физическая потактовая латентность не установлена. Никакие прежние исходники или прошивка не изменяются.
+
+[Аппаратная реализация 04.6H](../../../tools/AVR-Timing-Lab/README.md) · [Зафиксированный исходный выпуск](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/2d8c42362faee28c2ac8a5ce415df25b935a2635/tools/AVR-Timing-Lab). Сохранены щупы D9/D10: Timer1 OC1A — аппаратная метка, D10 — ISR; Timer3 — ограничение окна. Начать со сборки без прошивки.
