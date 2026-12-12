@@ -28,7 +28,7 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 | [04.3](03-PCINT/README.md) | PCINT, четыре группы · [PDF 04.3H](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf) · [Видео 04.3H](https://youtu.be/6uzG8dATvhY) | MODEL PASS; HARDWARE PASS (H1–H6, H10; 8/8 захватов, 857/857 сравнений); H7–H9 отложены; этап курса завершён |
 | [04.4](04-Timer-IRQ/README.md) | IRQ пяти таймеров · [Видео](https://youtu.be/NXcQAPUFYIY) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) | **BROWSER v1.0 MODEL PASS; [MCU PASS 15/15](04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md); [H6–H7 PASS 83/83](04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md); 34 физических строба, частичная идентификация; H3 отложен** |
 | [04.5](05-ISR-Context/README.md) | ISR, ABI, машинный код и контекст · [Видео](https://youtu.be/Jss7v-m3k1Y) | BROWSER v1.0 MODEL PASS (14/14 + [M2](05-ISR-Context/MODEL-ACCEPTANCE.md)); [HARDWARE PASS_SELECTED_SCOPE 3/3, 63/63](05-ISR-Context/hardware/2026-12-12/RESULTS.md) |
-| [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; [HARDWARE SOURCE CANDIDATE](../../tools/AVR-Timing-Lab/README.md) |
+| [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; [HARDWARE PASS_SELECTED_SCOPE H1–H5](06-Latency-Jitter/hardware/2026-12-12/) (6 сценариев, H4a — отдельная проверка CSV); H6 RESEARCH OPEN; МУ/итоговое видео предстоят |
 | 04.7 | Конкуренция запросов, приоритеты, вложенность | PLAN |
 | 04.8 | Атомарность, потеря событий, обмен с main | PLAN |
 | 04.9 | IRQ и sleep | PLAN |
@@ -40,6 +40,8 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 
 **NANO-04.3H:** [HARDWARE PASS по выполненной программе](03-PCINT/hardware/README.md), [протокол](03-PCINT/hardware/batch-2026-12-11/RESULTS.md); H7–H9 — расчётные сценарии, проверка отложена.
 
-**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](06-Latency-Jitter/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория](06-Latency-Jitter/01-THEORY.md) · [Практикум](06-Latency-Jitter/02-PRACTICE.md). CORE TESTS PASS 14/14; браузерная ручная приёмка и аппаратный этап открыты.
+**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](06-Latency-Jitter/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория](06-Latency-Jitter/01-THEORY.md) · [Практикум](06-Latency-Jitter/02-PRACTICE.md). CORE TESTS PASS 14/14; H1–H5 выполнены по выбранному объёму; отдельная исследовательская ветка H6 открыта.
 
-**NANO-04.6H:** [AVR Timing Lab v0.1.0](../../tools/AVR-Timing-Lab/README.md) — исходники опубликованы; сборка и физическая приёмка открыты.
+**NANO-04.6H:** [AVR Timing Lab v0.1.0](../../tools/AVR-Timing-Lab/README.md) — сборка принята, шесть физических сценариев выполнены; H4a проверен отдельно.
+
+**Исследование NANO-04.6H6:** [препринт v0.1, DOI 10.5281/zenodo.25134882](https://doi.org/10.5281/zenodo.25134882); причина однотактного расхождения открыта. [Решение о продолжении курса](06-Latency-Jitter/README.md): сначала единое МУ и итоговое видео 04.6, затем 04.7 → 04.8 → 04.9 → 04.10. H6 не блокирует учебную последовательность; дополнительные опыты при содержательной связи, только автоматизированно.
