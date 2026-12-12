@@ -72,7 +72,9 @@ GUI — демонстрация, CLI — воспроизводимость, AP
 
 ## 4. Точка возобновления
 
-**Текущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](../labs/NANO-04-Interrupts/05-ISR-Context/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html). BROWSER v1.0 MODEL PASS 14/14 + [M2](../labs/NANO-04-Interrupts/05-ISR-Context/MODEL-ACCEPTANCE.md); [04.5H HARDWARE PASS_SELECTED_SCOPE, 3/3, 63/63, 3 физических захвата](../labs/NANO-04-Interrupts/05-ISR-Context/hardware/2026-12-12/RESULTS.md). 04.4 завершена по принятому объёму; CAP не принят.
+**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md).** BROWSER v0.1.0 CORE TESTS PASS 14/14; ручная браузерная приёмка открыта, HARDWARE PLAN.
+
+**Предыдущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](../labs/NANO-04-Interrupts/05-ISR-Context/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html). BROWSER v1.0 MODEL PASS 14/14 + [M2](../labs/NANO-04-Interrupts/05-ISR-Context/MODEL-ACCEPTANCE.md); [04.5H HARDWARE PASS_SELECTED_SCOPE, 3/3, 63/63, 3 физических захвата](../labs/NANO-04-Interrupts/05-ISR-Context/hardware/2026-12-12/RESULTS.md). 04.4 завершена по принятому объёму; CAP не принят.
 
 **NANO-04.4 / 04.4H:** [Видео](https://youtu.be/NXcQAPUFYIY) · [методическое пособие v1.0 RU](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [аппаратно-программный комплекс](../tools/AVR-TimerIRQ-Lab/README.md).
 
