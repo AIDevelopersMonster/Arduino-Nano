@@ -5,6 +5,8 @@
 
 [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория (ISR и ABI, регистры, время)](01-THEORY.md) · [Практикум L1–L7](02-PRACTICE.md) · [Проверки модели](MODEL-TESTS.md) · [Аппаратный план](03-HARDWARE-PLAN.md) · [Предыдущая 04.5](../05-ISR-Context/README.md).
 
+**Видео (BROWSER MODEL, L1–L7):** [NANO-04.6 — Латентность, джиттер, загрузка CPU | Программный имитатор ATmega328PB](https://youtu.be/SbWM5UDDtEc). · [Видеокурс](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts).
+
 ## Цель
 Отделить аппаратное время входа, переход по вектору, программный контекст, тело и RETI; измерять в модели задержку до тела, размах джиттера, требуемый и фактически занятый ресурс CPU. Модель использует один периодический флаг Timer2 COMPA, номинально 16 MHz. L1–L7, ручные настройки, пошаговый курсор, журнал и JSON. Это тактовое расписание, не аппаратный измеритель или эмулятор всех AVR инструкций.
 
