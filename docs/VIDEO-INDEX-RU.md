@@ -2,7 +2,7 @@
 
 **[Открыть видеокаталог для зрителей](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** · [Канал KONTAKTS](https://www.youtube.com/@KONTAKTS) · [существующий плейлист AVR](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje)
 
-Дата ревизии: 11.12.2026. **44 уникальных видео (27 NANO вместе с введением и 17 AVR).** Источники: список YouTube Studio и ссылки, предоставленные автором 11.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
+Дата ревизии: 12.12.2026. **46 уникальных видео (29 NANO вместе с введением и 17 AVR).** Источники: список YouTube Studio и ссылки, предоставленные автором 11–12.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
 
 Основной маршрут NANO: введение → подготовка измерительного стенда → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
 
@@ -46,7 +46,7 @@
 
 ## NANO-04. Аппаратные прерывания
 
-Все семь роликов из предоставленного автором списка YouTube Studio (10–11.12.2026) зарегистрированы. Номера слева — порядок просмотра в маршруте NANO.
+В разделе зарегистрировано 11 роликов, включая два видео, предоставленные автором 12.12.2026. Номера слева — порядок просмотра в маршруте NANO.
 
 | Порядок | Тема | Длительность | Смотреть | Материалы | Источник URL |
 |---:|---|---:|---|---|---|
@@ -59,6 +59,8 @@
 | 25 | PCINT: четыре группы прерываний, функциональные опыты M1–M10 · NANO-04.3 | 29:12 | [YouTube](https://youtu.be/Mop8dy2Ndls) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/README.md) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/README.md) |
 | 26 | PCINT: аппаратные опыты H1–H10, Monitor и временные диаграммы · NANO-04.3H | — | [YouTube](https://youtu.be/6uzG8dATvhY) | [Документация](../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf) | [GitHub](../labs/NANO-04-Interrupts/03-PCINT/hardware/README.md) |
 | 27 | Прерывания пяти таймеров ATmega328PB — теория, имитаторы и аппаратные эксперименты · NANO-04.4 / NANO-04.4H | — | [YouTube](https://youtu.be/NXcQAPUFYIY) | [Документация](../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html?v=1.0) | [GitHub](../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md) |
+| 28 | NANO-04.5 | Arduino Nano ATmega328PB ISR, ABI, машинный код и контекст | — | [YouTube](https://youtu.be/Jss7v-m3k1Y) | [Документация](../labs/NANO-04-Interrupts/05-ISR-Context/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Аппаратный стенд](../tools/AVR-Context-Lab/README.md) | [GitHub](../labs/NANO-04-Interrupts/05-ISR-Context/README.md) |
+| 29 | NANO-04.6 — Латентность, джиттер, загрузка CPU | Программный имитатор ATmega328PB | — | [YouTube](https://youtu.be/SbWM5UDDtEc) | [Документация](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Сценарий демонстрации](../labs/NANO-04-Interrupts/06-Latency-Jitter/04-VIDEO-DEMO-RU.md) | [GitHub](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) |
 
 ## AVR. Инструменты разработки и программирование
 
