@@ -26,7 +26,7 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 | [04.3](03-PCINT/README.md) | PCINT, четыре группы · [PDF 04.3H](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf) · [Видео 04.3H](https://youtu.be/6uzG8dATvhY) | MODEL PASS; HARDWARE PASS (H1–H6, H10; 8/8 захватов, 857/857 сравнений); H7–H9 отложены; этап курса завершён |
 | [04.4](04-Timer-IRQ/README.md) | IRQ пяти таймеров · [Видео](https://youtu.be/NXcQAPUFYIY) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) | **BROWSER v1.0 MODEL PASS; [MCU PASS 15/15](04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md); [H6–H7 PASS 83/83](04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md); 34 физических строба, частичная идентификация; H3 отложен** |
 | [04.5](05-ISR-Context/README.md) | ISR, ABI, машинный код и контекст | BROWSER v1.0 MODEL PASS (14/14 + [M2](05-ISR-Context/MODEL-ACCEPTANCE.md)); [HARDWARE PASS_SELECTED_SCOPE 3/3, 63/63](05-ISR-Context/hardware/2026-12-12/RESULTS.md) |
-| 04.6 | Латентность, джиттер, загрузка CPU | PLAN |
+| [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; HARDWARE PLAN |
 | 04.7 | Конкуренция запросов, приоритеты, вложенность | PLAN |
 | 04.8 | Атомарность, потеря событий, обмен с main | PLAN |
 | 04.9 | IRQ и sleep | PLAN |
@@ -34,6 +34,8 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 
 Методика: теория → регистровая карта → имитатор → C/ASM и листинг → физический эксперимент → воспроизводимые результаты. Детализация 04.3–04.10 предварительная. Старый AVR Peripheral Lab работает с отключёнными глобальными прерываниями; его не изменяем. Отдельная прошивка, подключение и физические опыты требуют согласования. Urboot и fuse сохраняем. 2 MS/s при 16 МГц соответствует восьми номинальным тактам CPU на отсчёт, поэтому не позволяет непосредственно разрешить отдельные такты.
 
-**Текущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](05-ISR-Context/README.md).** [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](05-ISR-Context/02-PRACTICE.md). NANO-04.4 принята по выполненной программе; H3 Input Capture отложен.
+**Предыдущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](05-ISR-Context/README.md).** [Открыть имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](05-ISR-Context/02-PRACTICE.md). NANO-04.4 принята по выполненной программе; H3 Input Capture отложен.
 
 **NANO-04.3H:** [HARDWARE PASS по выполненной программе](03-PCINT/hardware/README.md), [протокол](03-PCINT/hardware/batch-2026-12-11/RESULTS.md); H7–H9 — расчётные сценарии, проверка отложена.
+
+**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](06-Latency-Jitter/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория](06-Latency-Jitter/01-THEORY.md) · [Практикум](06-Latency-Jitter/02-PRACTICE.md). CORE TESTS PASS 14/14; браузерная ручная приёмка и аппаратный этап открыты.
