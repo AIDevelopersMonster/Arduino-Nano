@@ -13,6 +13,8 @@
 7. [PCINT: четыре группы прерываний, функциональные опыты M1–M10](https://youtu.be/Mop8dy2Ndls) — 29:12.
 8. [NANO-04.3H — PCINT: аппаратные опыты H1–H10, Monitor и временные диаграммы](https://youtu.be/6uzG8dATvhY) · [аппаратный практикум](03-PCINT/hardware/README.md) · [PDF аппаратного практикума](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf).
 9. [NANO-04.4 — Прерывания пяти таймеров ATmega328PB — теория, имитаторы и аппаратные эксперименты](https://youtu.be/NXcQAPUFYIY) · [практикум](04-Timer-IRQ/README.md) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
+10. [NANO-04.5 | Arduino Nano ATmega328PB ISR, ABI, машинный код и контекст](https://youtu.be/Jss7v-m3k1Y) · [Практикум](05-ISR-Context/README.md).
+11. [NANO-04.6 — Латентность, джиттер, загрузка CPU | Программный имитатор ATmega328PB](https://youtu.be/SbWM5UDDtEc) · [Практикум](06-Latency-Jitter/README.md) · [Сценарий демонстрации](06-Latency-Jitter/04-VIDEO-DEMO-RU.md).
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранных сценариев)
@@ -25,8 +27,8 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 | [04.2](02-INT0-INT1/README.md) | INT0/INT1 · [Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf) · [Протокол](02-INT0-INT1/RESULTS.md) · [Видео](https://youtu.be/teEJPiBjg4Y) | 14/14 HARDWARE PASS (выбранные сценарии) |
 | [04.3](03-PCINT/README.md) | PCINT, четыре группы · [PDF 04.3H](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf) · [Видео 04.3H](https://youtu.be/6uzG8dATvhY) | MODEL PASS; HARDWARE PASS (H1–H6, H10; 8/8 захватов, 857/857 сравнений); H7–H9 отложены; этап курса завершён |
 | [04.4](04-Timer-IRQ/README.md) | IRQ пяти таймеров · [Видео](https://youtu.be/NXcQAPUFYIY) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) | **BROWSER v1.0 MODEL PASS; [MCU PASS 15/15](04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md); [H6–H7 PASS 83/83](04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md); 34 физических строба, частичная идентификация; H3 отложен** |
-| [04.5](05-ISR-Context/README.md) | ISR, ABI, машинный код и контекст | BROWSER v1.0 MODEL PASS (14/14 + [M2](05-ISR-Context/MODEL-ACCEPTANCE.md)); [HARDWARE PASS_SELECTED_SCOPE 3/3, 63/63](05-ISR-Context/hardware/2026-12-12/RESULTS.md) |
-| [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; HARDWARE PLAN |
+| [04.5](05-ISR-Context/README.md) | ISR, ABI, машинный код и контекст · [Видео](https://youtu.be/Jss7v-m3k1Y) | BROWSER v1.0 MODEL PASS (14/14 + [M2](05-ISR-Context/MODEL-ACCEPTANCE.md)); [HARDWARE PASS_SELECTED_SCOPE 3/3, 63/63](05-ISR-Context/hardware/2026-12-12/RESULTS.md) |
+| [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; HARDWARE PLAN |
 | 04.7 | Конкуренция запросов, приоритеты, вложенность | PLAN |
 | 04.8 | Атомарность, потеря событий, обмен с main | PLAN |
 | 04.9 | IRQ и sleep | PLAN |
