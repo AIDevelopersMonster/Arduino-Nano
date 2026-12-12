@@ -1,0 +1,313 @@
+{
+  "version": "0.1.0",
+  "mode": "MODEL",
+  "cpuMHz": 16,
+  "config": {
+    "period": 4,
+    "phase": 0,
+    "horizon": 80,
+    "pattern": [
+      1
+    ],
+    "prologue": 0,
+    "body": 4,
+    "epilogue": 0
+  },
+  "events": [
+    {
+      "t": 0,
+      "coalesced": false
+    },
+    {
+      "t": 4,
+      "coalesced": false
+    },
+    {
+      "t": 8,
+      "coalesced": true
+    },
+    {
+      "t": 12,
+      "coalesced": true
+    },
+    {
+      "t": 16,
+      "coalesced": true
+    },
+    {
+      "t": 20,
+      "coalesced": false
+    },
+    {
+      "t": 24,
+      "coalesced": true
+    },
+    {
+      "t": 28,
+      "coalesced": true
+    },
+    {
+      "t": 32,
+      "coalesced": true
+    },
+    {
+      "t": 36,
+      "coalesced": false
+    },
+    {
+      "t": 40,
+      "coalesced": true
+    },
+    {
+      "t": 44,
+      "coalesced": true
+    },
+    {
+      "t": 48,
+      "coalesced": true
+    },
+    {
+      "t": 52,
+      "coalesced": false
+    },
+    {
+      "t": 56,
+      "coalesced": true
+    },
+    {
+      "t": 60,
+      "coalesced": true
+    },
+    {
+      "t": 64,
+      "coalesced": true
+    },
+    {
+      "t": 68,
+      "coalesced": false
+    },
+    {
+      "t": 72,
+      "coalesced": true
+    },
+    {
+      "t": 76,
+      "coalesced": true
+    }
+  ],
+  "records": [
+    {
+      "id": 1,
+      "event": 0,
+      "accept": 0,
+      "vector": 4,
+      "bodyStart": 7,
+      "returnAt": 15,
+      "plannedEnd": 15
+    },
+    {
+      "id": 2,
+      "event": 4,
+      "accept": 16,
+      "vector": 20,
+      "bodyStart": 23,
+      "returnAt": 31,
+      "plannedEnd": 31
+    },
+    {
+      "id": 3,
+      "event": 20,
+      "accept": 32,
+      "vector": 36,
+      "bodyStart": 39,
+      "returnAt": 47,
+      "plannedEnd": 47
+    },
+    {
+      "id": 4,
+      "event": 36,
+      "accept": 48,
+      "vector": 52,
+      "bodyStart": 55,
+      "returnAt": 63,
+      "plannedEnd": 63
+    },
+    {
+      "id": 5,
+      "event": 52,
+      "accept": 64,
+      "vector": 68,
+      "bodyStart": 71,
+      "returnAt": 79,
+      "plannedEnd": 79
+    }
+  ],
+  "segments": [
+    {
+      "kind": "ENTRY",
+      "start": 0,
+      "end": 4,
+      "id": 1
+    },
+    {
+      "kind": "VECTOR",
+      "start": 4,
+      "end": 7,
+      "id": 1
+    },
+    {
+      "kind": "BODY",
+      "start": 7,
+      "end": 11,
+      "id": 1
+    },
+    {
+      "kind": "RETI",
+      "start": 11,
+      "end": 15,
+      "id": 1
+    },
+    {
+      "kind": "MAIN",
+      "start": 15,
+      "end": 16,
+      "id": null
+    },
+    {
+      "kind": "ENTRY",
+      "start": 16,
+      "end": 20,
+      "id": 2
+    },
+    {
+      "kind": "VECTOR",
+      "start": 20,
+      "end": 23,
+      "id": 2
+    },
+    {
+      "kind": "BODY",
+      "start": 23,
+      "end": 27,
+      "id": 2
+    },
+    {
+      "kind": "RETI",
+      "start": 27,
+      "end": 31,
+      "id": 2
+    },
+    {
+      "kind": "MAIN",
+      "start": 31,
+      "end": 32,
+      "id": null
+    },
+    {
+      "kind": "ENTRY",
+      "start": 32,
+      "end": 36,
+      "id": 3
+    },
+    {
+      "kind": "VECTOR",
+      "start": 36,
+      "end": 39,
+      "id": 3
+    },
+    {
+      "kind": "BODY",
+      "start": 39,
+      "end": 43,
+      "id": 3
+    },
+    {
+      "kind": "RETI",
+      "start": 43,
+      "end": 47,
+      "id": 3
+    },
+    {
+      "kind": "MAIN",
+      "start": 47,
+      "end": 48,
+      "id": null
+    },
+    {
+      "kind": "ENTRY",
+      "start": 48,
+      "end": 52,
+      "id": 4
+    },
+    {
+      "kind": "VECTOR",
+      "start": 52,
+      "end": 55,
+      "id": 4
+    },
+    {
+      "kind": "BODY",
+      "start": 55,
+      "end": 59,
+      "id": 4
+    },
+    {
+      "kind": "RETI",
+      "start": 59,
+      "end": 63,
+      "id": 4
+    },
+    {
+      "kind": "MAIN",
+      "start": 63,
+      "end": 64,
+      "id": null
+    },
+    {
+      "kind": "ENTRY",
+      "start": 64,
+      "end": 68,
+      "id": 5
+    },
+    {
+      "kind": "VECTOR",
+      "start": 68,
+      "end": 71,
+      "id": 5
+    },
+    {
+      "kind": "BODY",
+      "start": 71,
+      "end": 75,
+      "id": 5
+    },
+    {
+      "kind": "RETI",
+      "start": 75,
+      "end": 79,
+      "id": 5
+    },
+    {
+      "kind": "MAIN",
+      "start": 79,
+      "end": 80,
+      "id": null
+    }
+  ],
+  "summary": {
+    "events": 20,
+    "accepted": 5,
+    "acked": 5,
+    "completed": 5,
+    "coalesced": 14,
+    "pending": 1,
+    "irqTicks": 75,
+    "mainTicks": 5,
+    "load": 93.75,
+    "demand": 375,
+    "latMin": 7,
+    "latMax": 19,
+    "latMean": 16.6,
+    "jitter": 12
+  }
+}
