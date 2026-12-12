@@ -72,7 +72,7 @@ GUI — демонстрация, CLI — воспроизводимость, AP
 
 ## 4. Точка возобновления
 
-**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md).** [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc). BROWSER v0.1.0 CORE TESTS PASS 14/14; ручная браузерная приёмка открыта, HARDWARE PLAN.
+**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md).** [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc). BROWSER v0.1.0 CORE TESTS PASS 14/14; ручная браузерная приёмка полностью не подтверждена; HARDWARE PASS_SELECTED_SCOPE H1–H5 (6 сценариев, H4a — отдельная проверка CSV); МУ и итоговое видео предстоят. [Самостоятельный препринт H6, DOI 10.5281/zenodo.25134882](https://doi.org/10.5281/zenodo.25134882). Причина расхождения открыта; исследование не блокирует курс. После МУ и видео — 04.7, затем 04.8–04.10.
 
 **Предыдущая работа — [NANO-04.5: ISR, ABI, машинный код и контекст](../labs/NANO-04-Interrupts/05-ISR-Context/README.md).** [Видео](https://youtu.be/Jss7v-m3k1Y). [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html). BROWSER v1.0 MODEL PASS 14/14 + [M2](../labs/NANO-04-Interrupts/05-ISR-Context/MODEL-ACCEPTANCE.md); [04.5H HARDWARE PASS_SELECTED_SCOPE, 3/3, 63/63, 3 физических захвата](../labs/NANO-04-Interrupts/05-ISR-Context/hardware/2026-12-12/RESULTS.md). 04.4 завершена по принятому объёму; CAP не принят.
 
