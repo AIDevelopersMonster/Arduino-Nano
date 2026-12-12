@@ -48,8 +48,17 @@ foreach($f in $files){
 $oldPath=$env:PYTHONPATH;$oldHome=$env:PYTHONHOME;$oldSite=$env:PYTHONNOUSERSITE
 $env:PYTHONPATH=$null;$env:PYTHONHOME=$null;$env:PYTHONNOUSERSITE="1"
 Push-Location $lab
-Start-Transcript -Path ("lab-"+(Get-Date -Format "yyyyMMdd-HHmmssfff")+".log")
+$stamp=Get-Date -Format "yyyyMMdd-HHmmssfff"
+$transcript=Join-Path $lab ("lab-"+$stamp+".log")
+$buildStatus="INCOMPLETE_OR_FAIL"
+Start-Transcript -Path $transcript
 try{
+ # Never mix stale outputs from an earlier build with a new receipt.
+ foreach($n in @("monitor.elf","monitor.hex","monitor.map","monitor.nm","monitor.lst","monitor.disasm","gcc-version.txt","build-info.json")){
+  $p=Join-Path $lab ("firmware\"+$n)
+  if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p}
+ }
+ if(Test-Path -LiteralPath HEX_SHA256.txt){Remove-Item -LiteralPath HEX_SHA256.txt}
  $Revision | Set-Content -Encoding ascii SOURCE_REVISION.txt
  & $Python -I -m py_compile service/server.py firmware/verify_image.py firmware/verify_build.py
  & $Python -I service/server.py --self-test
@@ -73,6 +82,7 @@ try{
  & $Python -I firmware/verify_build.py
  $hash=Get-FileHash firmware/monitor.hex -Algorithm SHA256
  $hash.Hash | Set-Content -Encoding ascii HEX_SHA256.txt
+ $buildStatus="BUILD_PASS"
  Write-Host "BUILD PASS; HEX_SHA256=$($hash.Hash); strong ISR vectors 2/2"
  if(!$Upload -and !$Run){Write-Host "Build only. No MCU writes. $lab";return}
  foreach($p in @(8765,8766,8767,8768,8769)){if(Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue){throw "Close old lab service on $p first."}}
@@ -107,5 +117,16 @@ try{
 }finally{
  $env:PYTHONPATH=$oldPath;$env:PYTHONHOME=$oldHome;$env:PYTHONNOUSERSITE=$oldSite
  Stop-Transcript
+ if(!$Upload -and !$Run){
+  try{
+   $receipt=Join-Path $lab ("build-"+$stamp+".json")
+   [ordered]@{status=$buildStatus;source_revision=$Revision;upload=$false;run=$false} | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8
+   $selected=@($transcript,$receipt,(Join-Path $lab "firmware"),(Join-Path $lab "service"),(Join-Path $lab "web"),(Join-Path $lab "README.md"),(Join-Path $lab "SOURCE_REVISION.txt"))
+   if(Test-Path -LiteralPath (Join-Path $lab "HEX_SHA256.txt")){$selected+=Join-Path $lab "HEX_SHA256.txt"}
+   $archive=Join-Path $lab ("BUILD-"+$stamp+".zip")
+   Compress-Archive -LiteralPath $selected -DestinationPath $archive
+   Write-Host "BUILD_ARCHIVE=$archive"
+  }catch{Write-Warning ("Build archive failed; preserve transcript: "+$transcript+" : "+$_.Exception.Message)}
+ }
  Pop-Location
 }
