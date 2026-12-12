@@ -1,6 +1,6 @@
 # KONTAKTS · NANO-04.5H — AVR Context Lab
 
-**SOURCE CANDIDATE v0.1.0; Windows build and hardware acceptance pending.** Same ATmega328PB 16 MHz, Urboot/COM at 115200, UART polling 38400, Logic 2 API 10430, 2 MS/s. Reuses proven 04.4H transport, HEX guard, PowerShell launcher and capture pattern, with isolated directory and new protocol AVRCXT/1. Browser-only [04.5 v1.0](../../labs/NANO-04-Interrupts/05-ISR-Context/README.md) unchanged.
+**v0.1.0 — HARDWARE PASS_SELECTED_SCOPE (3/3 cases, 63/63 checks, 3/3 physical captures).** Same ATmega328PB 16 MHz, Urboot/COM at 115200, UART polling 38400, Logic 2 API 10430, 2 MS/s. Reuses proven 04.4H transport, HEX guard, PowerShell launcher and capture pattern, with isolated directory and new protocol AVRCXT/1. Browser-only [04.5 v1.0](../../labs/NANO-04-Interrupts/05-ISR-Context/README.md) unchanged.
 
 ## Wiring
 
@@ -31,3 +31,7 @@ ELF/HEX/MAP/NM/LST/disasm/GCC version, build-info.json with hashes, actual vecto
 INFO VERSION STOP PROBE 0|1|2; one outstanding request; record 124 bytes with offsets in firmware/probe.h. 255 sentinel for unavailable C entry/frame fields. Actual registers snapshot by STS, PC stack bytes read with LDD, rest captured by instructions; observed flags before SEI have I=0; after RETI I=1. Timer2 other two pending flags remain masked. No arbitrary memory access, nested IRQ, or C calls with nonzero r1 outside controlled ASM sequence. Loopback-only token-protected HTTP. Synthetic record/CSV self-test at launch, not hardware acceptance.
 
 Sources: [ATmega328PB stack pointer](https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-725139B3-9796-40F3-8AD8-5A18E04048C7.html), [avr-libc ABI](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/FAQ.html), [GCC 15.1 AVR attributes](https://gcc.gnu.org/onlinedocs/gcc-15.1.0/gcc/AVR-Function-Attributes.html).
+
+## Hardware acceptance, 2026-12-12
+
+[Actual result, evidence hashes, UART, CSV and listing excerpts](../../labs/NANO-04-Interrupts/05-ISR-Context/hardware/2026-12-12/RESULTS.md). Source revision cac15bdd3bbad86e0043b4eeb29030e01c24b32f. The initial web panel label CANDIDATE is retained in the tested software; acceptance is recorded here without changing the executable source. The two remaining cases ran with --batch --cases 0 2. No further manual tests required for selected scope.

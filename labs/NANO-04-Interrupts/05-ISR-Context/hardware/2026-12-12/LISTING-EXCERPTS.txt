@@ -1,0 +1,51 @@
+Extracted from actual linked build, byte addresses and little-endian instruction bytes.
+ASM vector 7 entry 0x0428; excerpt (entry snapshots omitted).
+04B8 1f 92 push r1
+04BA 0f 92 push r0
+04BC 0f b6 in r0, 0x3f
+04BE 00 92 ed 01 sts 0x01ED, r0
+04C2 0f 92 push r0
+04C4 11 24 eor r1, r1
+04C6 2f 93 push r18
+... stack snapshots and body ...
+050E 29 9a sbi 0x05, 1
+...
+0662 29 98 cbi 0x05, 1
+0664 2f 91 pop r18
+0666 0f 90 pop r0
+0668 0f be out 0x3f, r0
+066A 0f 90 pop r0
+066C 1f 90 pop r1
+066E 18 95 reti
+
+GCC vector 8 full block (comments omitted).
+02A0 8f 93 push r24
+02A2 8f b7 in r24, 0x3f
+02A4 8f 93 push r24
+02A6 9f 93 push r25
+02A8 ef 93 push r30
+02AA ff 93 push r31
+02AC 8f b7 in r24, 0x3f
+02AE 80 93 ee 01 sts 0x01EE, r24
+02B2 8d b7 in r24, 0x3d
+02B4 80 93 e8 01 sts 0x01E8, r24
+02B8 8e b7 in r24, 0x3e
+02BA 80 93 e9 01 sts 0x01E9, r24
+02BE 29 9a sbi 0x05, 1
+02C0 e6 ef ldi r30, 0xF6
+02C2 f1 e0 ldi r31, 0x01
+02C4 80 81 ld r24, Z
+02C6 8f 5f subi r24, 0xFF
+02C8 80 83 st Z, r24
+02CA 88 e2 ldi r24, 0x28
+02CC 90 e0 ldi r25, 0x00
+02CE 01 97 sbiw r24, 0x01
+02D0 f1 f7 brne .-4
+02D2 29 98 cbi 0x05, 1
+02D4 ff 91 pop r31
+02D6 ef 91 pop r30
+02D8 9f 91 pop r25
+02DA 8f 91 pop r24
+02DC 8f bf out 0x3f, r24
+02DE 8f 91 pop r24
+02E0 18 95 reti

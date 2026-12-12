@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-12",
+  "status": "PASS_SELECTED_SCOPE",
+  "source_revision": "cac15bdd3bbad86e0043b4eeb29030e01c24b32f",
+  "archives": [
+    {
+      "name": "20261212T020828Z-e0d6350e.zip",
+      "bytes": 73908,
+      "sha256": "16920b372f3885be5fd8717f831a5c62fddac034963d5990cf4468ca0d1ffb57",
+      "summary_sha256": "f9c9c33e83b0dc31390f71e9ca35af92c24e821951ee67b7c8a79bec15dfd45a"
+    },
+    {
+      "name": "20261212T021559Z-18fe638b.zip",
+      "bytes": 78299,
+      "sha256": "6e9794b8763bc57a68fa4dc4b9cdd0c232592f1331376baa53c97a6079721692",
+      "summary_sha256": "696b47e2f04723cbb41434d109ebf5c7abdecd6cb98f281859b0014f0923af53"
+    }
+  ],
+  "build": {
+    "gcc": "15.1.0 / AVR_8_bit_GNU_Toolchain_4.0.0_52",
+    "hex_data_bytes": 2810,
+    "hex_last_byte": 2809,
+    "note": "Both archives contain identical seven build artifacts; original ZIP/ELF/SAL not copied into this publication.",
+    "resume_word": 456,
+    "resume_byte": 912,
+    "vector7_byte": 1064,
+    "vector8_byte": 672,
+    "verified_listing_instructions": 271,
+    "sha256": {
+      "monitor.elf": "57dedf2588f334c2fcb6bff490693211d909cc80d4588ac5e7907936081280cf",
+      "monitor.hex": "a4d1da386ddcbea79c64df6af7e42ef2d5da1eff769d4d4a2a14caaaeef74235",
+      "monitor.map": "ca068e30da3b029be8c896d763c898e58698d84bde6fa4cff44ec2240e64b4fd",
+      "monitor.nm": "dc0c7d0a0cae512883e22f91642873c3b7cb7584ce73960a2da7c0bd1ec70d98",
+      "monitor.lst": "e91a7d531cf7351ae7df69378571848b8b37b5835b91f6955775da9598eb46bd",
+      "monitor.disasm": "161bb3cee514e5aec1222491e830f3cad2ab9a66968c37f83fa912ac98b0325f",
+      "gcc-version.txt": "7734915a26f881240a96dd4305c3922ac864c45892aed941819a13ceb7d83ef9"
+    }
+  },
+  "cases": [
+    {
+      "case": "ASM_MUL",
+      "mode": 1,
+      "checks": 23,
+      "uart_pairs": 3,
+      "raw_fields": 124,
+      "SP": [
+        2191,
+        2189,
+        2185,
+        2191
+      ],
+      "SREG": [
+        36,
+        36,
+        34,
+        164
+      ],
+      "frame": [
+        60,
+        36,
+        64,
+        18,
+        1,
+        200
+      ],
+      "D9_us": 10.5,
+      "MARK_us": 31,
+      "csv": {
+        "bytes": 264,
+        "sha256": "30cbd3f004ecaa6ab2a1097b3f208b60bc17df4737d0f9c8fbcad1362594875f",
+        "git_blob": "eeba2a0ed53fafed2afdb1742fbbc3df3eb70f96"
+      },
+      "sal": {
+        "bytes": 3050,
+        "sha256": "f8892b03da4f28e5109de992e69d2923aa14e3e4e3560d023543e80c7fd79cc3"
+      }
+    },
+    {
+      "case": "ASM_ZERO",
+      "mode": 0,
+      "checks": 23,
+      "uart_pairs": 3,
+      "raw_fields": 124,
+      "SP": [
+        2191,
+        2189,
+        2185,
+        2191
+      ],
+      "SREG": [
+        38,
+        38,
+        34,
+        166
+      ],
+      "frame": [
+        60,
+        38,
+        0,
+        0,
+        1,
+        200
+      ],
+      "D9_us": 11,
+      "MARK_us": 31,
+      "csv": {
+        "bytes": 264,
+        "sha256": "3ea9a0b632b9afc0fbb4d6b52a53731c09184f9e549bb5547cb2cfd1dd572def",
+        "git_blob": "03e5dec187be835ccd0eb6ec53ad429b03a6994c"
+      },
+      "sal": {
+        "bytes": 3041,
+        "sha256": "b75fb4b93c88150ddf15ecff4a1347fbf96f492c4de4a47d93b1afd4d8162771"
+      }
+    },
+    {
+      "case": "GCC_MUL",
+      "mode": 2,
+      "checks": 17,
+      "uart_pairs": 3,
+      "raw_fields": 124,
+      "SP": [
+        2191,
+        null,
+        2184,
+        2191
+      ],
+      "SREG": [
+        36,
+        null,
+        36,
+        164
+      ],
+      "frame": null,
+      "D9_us": 11,
+      "MARK_us": 24.5,
+      "csv": {
+        "bytes": 264,
+        "sha256": "c337c22de992d1c1ef7104b4152152f7b97b26c29a383f0f831ef8513f128c7f",
+        "git_blob": "d7629662d66cfe2f69d5ae805563fbef2fa26a12"
+      },
+      "sal": {
+        "bytes": 3048,
+        "sha256": "36a981599b1b1839ad66258d820edd890735df3b95e29f329cec895c994611be"
+      }
+    }
+  ]
+}

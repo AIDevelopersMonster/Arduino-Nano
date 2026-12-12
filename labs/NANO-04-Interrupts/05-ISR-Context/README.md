@@ -2,7 +2,7 @@
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · 11.12.2026.
 
-**BROWSER v1.0 — MODEL PASS 14/14 + M2 (247/247 сравнений журнала). HARDWARE SOURCE CANDIDATE v0.1.0 (build/run pending).**
+**BROWSER v1.0 — MODEL PASS 14/14 + M2 (247/247 сравнений журнала). HARDWARE PASS_SELECTED_SCOPE v0.1.0 — 3/3 опыта, 63/63 сравнений, 3/3 физических захвата.**
 
 [Открыть автономный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Практикум](02-PRACTICE.md) · [Самопроверка](MODEL-TESTS.md) · [Аппаратная программа](03-HARDWARE-PLAN.md) · [Предыдущая 04.4](../04-Timer-IRQ/README.md) · [Видеокурс](https://aidevelopersmonster.github.io/Arduino-Nano/videos/).
 
@@ -41,3 +41,7 @@ R0 временный, R1 обычно нулевой в C; он может бы
 [Протокол приёмки браузерного выпуска 1.0](MODEL-ACCEPTANCE.md).
 
 [Аппаратный комплекс 04.5H](../../../tools/AVR-Context-Lab/README.md) · локальная панель `http://127.0.0.1:8768/` после установки. Прежняя разводка; два источника Timer2 COMPA/B, три опыта, один бинарный образ.
+
+## Приёмка 04.5H
+
+[Протокол и исходные данные](hardware/2026-12-12/RESULTS.md). Один ручной ASM_MUL, два автоматических ASM_ZERO / GCC_MUL. Все 32 регистра и SP восстановлены в каждом опыте. Глубина измеренной точки стека 6/6/7 байт; PC из SRAM ASM совпал с фактическим ELF. Подготовка общего PDF и видео — следующий шаг.
