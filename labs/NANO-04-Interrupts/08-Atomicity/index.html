@@ -1,0 +1,135 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-04.8 — Атомарность и обмен событиями</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#18253a;font:16px/1.5 system-ui,Arial,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 10px}header p{margin:3px 0;color:#d4e5f8}main{max-width:1220px;margin:auto;padding:16px}section{background:white;border:1px solid #d5e0eb;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.check{flex-direction:row;align-items:center;padding:8px 0}input,select,button{font:inherit}select,input[type=text],input[type=number]{width:100%;padding:8px;border:1px solid #9aacc0;border-radius:6px;background:white;color:#18253a}input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}button{border:0;border-radius:7px;padding:9px 16px;background:#1d4ed8;color:white;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:disabled{opacity:.5;cursor:default}button:focus-visible,abbr:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar input[type=range]{flex:1;min-width:120px}.metrics,.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.metric,.cells span,.op{background:#f1f5f9;border:1px solid #dce5ef;border-radius:8px;padding:10px}.metric small,.op small{display:block;color:#52647a}.metric b{font-size:22px}.cells b{display:block;font: bold 20px ui-monospace,monospace}.op b{font:14px ui-monospace,monospace}.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.active{background:#e0edff!important;outline:2px solid #2563eb;outline-offset:-2px}svg{display:block;width:100%;height:auto}.scroll{overflow:auto;max-height:520px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid #e0e6ee;text-align:left;white-space:nowrap}td:last-child{white-space:normal;min-width:220px}th{position:sticky;top:0;background:#e7eef6}tr[data-step]{cursor:pointer}abbr[data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}sup{color:#2563eb;font-size:10px}#tip{position:sticky;bottom:8px;background:#163858;color:white;padding:14px;border:2px solid #77b8ff;border-radius:8px;z-index:5;box-shadow:0 3px 12px #0003;max-width:100%}#closeTip{float:right}#error{color:#b91c1c}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}footer{max-width:1200px;margin:auto;padding:16px;color:#52647a}a{color:#1d4ed8}header a{color:white}</style></head><body>
+<header><h1>NANO-04.8 — Атомарность, потеря событий и обмен ISR ↔ main</h1><p>KONTAKTS · ATmega328PB · BROWSER MODEL v0.1.0</p><p>А. А. Малачевский · ORCID 0009-0008-6009-3196 · 13.12.2026</p></header><main>
+<section><h2>1. Выберите опыт</h2><p>События вводятся номерами границ <b>0…7</b> перед инструкциями main. Измените только один параметр, нажмите «Рассчитать» и сравните. Термины с «?» имеют пояснения.</p><div class="controls"><label>Учебный сценарий<select id="preset"></select></label><label>Начальное x (десятичное)<input id="initial" type="number" min="0" max="65535"></label><label>События (границы через запятую)<input id="events" type="text"></label><label>Способ выхода из блока<select id="restore"><option value="saved">Восстановить сохранённый I</option><option value="sei">Принудительный SEI</option></select></label><label>Программный накопитель<select id="mode"><option value="flag">Флаг 0/1</option><option value="count">Счётчик 0…255 с насыщением</option></select></label><label class="check"><input type="checkbox" id="protect">Защита: сохранить I / CLI / выход</label><label class="check"><input type="checkbox" id="I">Начальное I = 1</label><label class="check"><input type="checkbox" id="mask">Маска источника OCIE = 1</label></div><div class="bar"><button id="run">Рассчитать</button><button class="secondary" id="test">Самопроверка</button><button class="secondary" id="save">Экспорт JSON</button></div><p id="error" role="alert"></p><pre id="testout"></pre><p class="note">Модель межинструкционных границ, не потактовая симуляция. ISR без вложенности и новых событий внутри него; ACK и возврат условны. NOP-заполнители сохраняют одинаковые границы для парного сравнения. Не моделируются полный SREG, электрическая синхронизация, compiler reordering, аппаратный TEMP таймеров или точные задержки OUT SREG. Переменная x размещена в условной SRAM.</p></section>
+<div id="out"><section><h2>2. Что получилось</h2><p id="goal"></p><div id="metrics" class="metrics"></div><div id="balance"></div></section><section><h2>3. Пройдите по шагам и наблюдайте SRAM</h2><div class="ops" id="ops"></div><div class="bar"><button id="prev" class="secondary">−1 шаг</button><button id="next" class="secondary">+1 шаг</button><input id="step" type="range" min="0" aria-label="Шаг журнала"></div><div id="state" aria-live="polite"></div><div id="timeline"></div><p>Цвет точки: синий — main, зелёный — ISR, оранжевый — аппаратное событие. Нажмите строку журнала, чтобы перейти к этому состоянию.</p></section><section><h2>4. Полный журнал изменений</h2><div class="scroll"><table><thead><tr><th>Шаг</th><th>Граница</th><th>Контекст</th><th>Операция</th><th>I</th><th>OCF</th><th>SRAM</th><th>rL</th><th>rH</th><th>r</th><th>Копия</th><th>Что изменилось</th></tr></thead><tbody id="journal"></tbody></table></div></section></div><section><h2>5. Словарь и материалы</h2><p id="glossary"></p><p><a href="01-THEORY.md">Теория</a> · <a href="02-PRACTICE.md">Практикум</a> · <a href="MODEL-TESTS.md">Проверки</a> · <a href="03-HARDWARE-PLAN.md">Аппаратная программа</a></p></section><div id="tip" hidden role="status"><button class="secondary" id="closeTip" aria-label="Закрыть подсказку">×</button><span id="tiptext"></span></div></main><footer>Учебная модель. Все значения вычисляются, физические измерения здесь не выполняются.</footer><script>
+const presets=[
+{id:"P1",title:"Один байт: согласованное чтение",kind:"read8",initial:127,events:"3",protect:false,I:true,mask:true,restore:"saved",mode:"count",goal:"Прочитать старое или новое значение, но не смесь байтов."},
+{id:"P2",title:"Разорванное чтение 16 бит",kind:"read16",initial:255,events:"3",protect:false,I:true,mask:true,restore:"saved",mode:"count",goal:"Получить 0x01FF, хотя счётчик был 0x00FF и стал 0x0100."},
+{id:"P3",title:"Атомарная копия 16 бит",kind:"read16",initial:255,events:"3",protect:true,I:true,mask:true,restore:"saved",mode:"count",goal:"Сохранить согласованную копию и отложить ISR."},
+{id:"P4",title:"Потерянное обновление ++",kind:"rmw",initial:7,events:"3",protect:false,I:true,mask:true,restore:"saved",mode:"count",goal:"Два увеличения дают 8 вместо 9."},
+{id:"P5",title:"Защищённое обновление ++",kind:"rmw",initial:7,events:"3",protect:true,I:true,mask:true,restore:"saved",mode:"count",goal:"Два увеличения дают 9."},
+{id:"P6",title:"Флаг: прочитать и очистить",kind:"exchange",initial:1,events:"4",protect:false,I:true,mask:true,restore:"saved",mode:"flag",goal:"Новый запрос ISR приходит между чтением и очисткой."},
+{id:"P7",title:"Флаг или счётчик событий",kind:"exchange",initial:0,events:"0,1,2",protect:false,I:true,mask:true,restore:"saved",mode:"flag",goal:"Сравнить булев флаг и счётчик при трёх обслуженных IRQ."},
+{id:"P8",title:"Аппаратный флаг не является очередью",kind:"exchange",initial:0,events:"2,3,4",protect:true,I:true,mask:true,restore:"saved",mode:"count",goal:"Три аппаратных события дают только один ISR."},
+{id:"P9",title:"Восстановить I, а не включать вслепую",kind:"restore",initial:0,events:"2",protect:true,I:false,mask:true,restore:"saved",mode:"count",goal:"Если I был 0, после блока он должен остаться 0."},
+{id:"P10",title:"Счётчик: атомарное забрать и обнулить",kind:"exchange",initial:2,events:"4",protect:false,I:true,mask:true,restore:"saved",mode:"count",goal:"Даже счётчик теряет обновление при незащищённом read-clear."},
+{id:"P11",title:"Переполнение ёмкости счётчика",kind:"exchange",initial:254,events:"0,1,2",protect:false,I:true,mask:true,restore:"saved",mode:"count",goal:"При насыщении 255 два события не помещаются; потери явные."}
+];
+const hx=(n,w=2)=>n===null?"—":"0x"+n.toString(16).toUpperCase().padStart(w,"0");
+function parseEvents(s){if(!s.trim())return [];const a=s.split(",").map(x=>{if(!/^[0-7]$/.test(x.trim()))throw Error("Границы — целые 0…7, через запятую");return Number(x)});if(a.length>32)throw Error("Не более 32 событий");return a.sort((a,b)=>a-b)}
+function simulate(c){
+ if(!["read8","read16","rmw","exchange","restore"].includes(c.kind)||!["saved","sei"].includes(c.restore)||!["flag","count"].includes(c.mode)||![c.I,c.mask,c.protect].every(x=>typeof x==="boolean"))throw Error("Недопустимый сценарий");
+ const max=c.kind==="read16"?65535:c.kind==="exchange"&&c.mode==="flag"?1:255;
+ if(!Number.isInteger(c.initial)||c.initial<0||c.initial>max)throw Error("Начальное значение: 0…"+max);
+ const events=parseEvents(c.events);let I=c.I,F=0,guard=0,saved=null,m=c.initial,lo=null,hi=null,r=null,out=null,mainWrites=0,ack=0,merged=0,generated=0,swMerge=0,overflow=0,consumed=0,clearLoss=0;
+ const journal=[],states=[],values=[m],ops=[
+ c.protect?"IN rS,SREG":"NOP (без защиты)",
+ c.protect?"CLI":"NOP (без защиты)",
+ c.kind==="read16"?"LDS rL,xL":c.kind==="restore"?"NOP":"LDS r,x",
+ c.kind==="read16"?"LDS rH,xH":c.kind==="rmw"?"INC r":"NOP",
+ c.kind==="rmw"?"STS x,r":c.kind==="exchange"?"STS x,zero":"NOP",
+ c.protect?(c.restore==="saved"?"OUT SREG,rS":"SEI"):"NOP (без защиты)",
+ "NOP","NOP"];
+ function log(b,who,op,detail){journal.push({b,who,op,detail,I:+I,F,mask:+c.mask,guard,m,lo,hi,r,out,ack,merged,generated,swMerge,overflow,consumed,clearLoss})}
+ log(0,"INIT","INIT","Исходное состояние; initial для exchange — ранее накопленные события.");
+ for(let b=0;b<8;b++){
+   for(const e of events.filter(x=>x===b)){generated++;if(F){merged++;log(b,"HW","EVENT / MERGED","OCF уже 1; отдельная заявка не накоплена")}else{F=1;log(b,"HW","EVENT","OCF установлен")}}
+   if(F&&I&&c.mask&&!guard){
+     I=false;F=0;ack++;log(b,"ISR","ACK","Вектор принят, OCF очищен, I=0");
+     const before=m;
+     if(c.kind==="exchange"){if(c.mode==="flag"){if(m===1)swMerge++;else m=1}else{if(m===255)overflow++;else m++}}
+     else m=(m+1)&max;
+     if(m!==before)values.push(m);
+     log(b,"ISR",c.kind==="exchange"?(c.mode==="flag"?"SET mailbox":"SAT INC mailbox"):"INC x (сохранённый контекст)","SRAM "+hx(before,c.kind==="read16"?4:2)+" → "+hx(m,c.kind==="read16"?4:2));
+     I=true;guard=1;log(b,"ISR","RETI","Возврат; следующая инструкция main защищена от нового IRQ")
+   }
+   const protectedStep=guard>0;
+   let detail="";
+   if(b===0&&c.protect){saved=I;detail="Сохранён исходный I="+(+saved)}
+   if(b===1&&c.protect){I=false;detail="Глобальные IRQ запрещены; периферия продолжает формировать события"}
+   if(b===2){if(c.kind==="read16"){lo=m&255;detail="Младший байт → "+hx(lo)}else if(c.kind!=="restore"){r=m;detail="Копия SRAM → r="+hx(r);if(c.kind==="read8"||c.kind==="exchange")out=r}}
+   if(b===3){if(c.kind==="read16"){hi=(m>>8)&255;out=(hi<<8)|lo;detail="Старший байт → "+hx(hi)+"; копия "+hx(out,4)}else if(c.kind==="rmw"){r=(r+1)&255;detail="INC локальной копии → "+hx(r)}}
+   if(b===4){if(c.kind==="rmw"){m=r;mainWrites++;values.push(m);out=m;detail="Запись локальной копии в SRAM"}else if(c.kind==="exchange"){consumed+=Math.min(m,r);clearLoss+=Math.max(0,m-r);m=0;values.push(m);detail="Забрано "+consumed+"; уничтожено сверх копии "+clearLoss}}
+   if(protectedStep)guard=0;
+   if(b===5&&c.protect){if(c.restore==="saved"){I=saved;detail="Возвращён сохранённый I="+(+I)}else{I=true;guard=1;detail="I принудительно 1; защита следующей инструкции"}}
+   log(b,"main",ops[b],detail||"Переход к следующей границе");
+   states.push({b,I:+I,F,m,lo,hi,r,out,ack,generated,merged,guard})
+ }
+ const hwOK=generated===ack+merged+F;
+ const swOK=c.kind!=="exchange"||c.initial+ack===consumed+m+swMerge+overflow+clearLoss;
+ const expected=c.kind==="rmw"?(c.initial+ack+mainWrites)&255:null;
+ return {version:"NANO-04.8 v0.1.0",config:{...c},ops,journal,states,result:{I:+I,F,m,lo,hi,r,out,ack,merged,generated,swMerge,overflow,consumed,clearLoss,expected,consistent:c.kind==="read16"?values.includes(out):c.kind==="read8"?values.includes(out):null,hwOK,swOK}}
+}
+function selfTests(){
+ const tests=[],test=(label,f)=>{try{tests.push({label,ok:!!f()})}catch(e){tests.push({label,ok:false,error:String(e)})}};
+ const R=presets.map(p=>simulate(p).result),alt=(i,patch)=>simulate({...presets[i-1],...patch}).result;
+ test("P1: old coherent byte",()=>R[0].out===127&&R[0].m===128&&R[0].consistent);
+ test("P1: new coherent byte",()=>alt(1,{events:"2"}).out===128);
+ test("P2: torn 0x01FF",()=>R[1].out===511&&R[1].m===256&&!R[1].consistent);
+ test("P3: atomic 0x00FF",()=>R[2].out===255&&R[2].m===256&&R[2].ack===1&&R[2].consistent);
+ test("P4: lost increment",()=>R[3].m===8&&R[3].expected===9);
+ test("P5: protected increment",()=>R[4].m===9&&R[4].expected===9);
+ test("P6: flag merges while occupied",()=>R[5].swMerge===1&&R[5].consumed===1&&R[5].m===0);
+ test("P6: protect exchange",()=>{const r=alt(6,{protect:true});return r.swMerge===0&&r.consumed===1&&r.m===1});
+ test("P7: flag capacity",()=>R[6].ack===3&&R[6].consumed===1&&R[6].swMerge===2);
+ test("P7: counter capacity",()=>{const r=alt(7,{mode:"count"});return r.ack===3&&r.consumed===3&&!r.swMerge});
+ test("P8: hardware merge",()=>R[7].ack===1&&R[7].merged===2&&R[7].m===1&&R[7].consumed===0);
+ test("P9: saved I=0",()=>R[8].I===0&&R[8].F===1&&R[8].ack===0);
+ test("P9: forced SEI",()=>{const s=simulate({...presets[8],restore:"sei"});return s.result.I===1&&s.result.ack===1&&s.journal.find(x=>x.op==="ACK").b===7});
+ test("P10: read-clear loses new count",()=>R[9].consumed===2&&R[9].clearLoss===1&&R[9].m===0);
+ test("P10: atomic read-clear",()=>{const r=alt(10,{protect:true});return r.consumed===2&&r.clearLoss===0&&r.m===1});
+ test("P11: saturation",()=>R[10].consumed===255&&R[10].overflow===2);
+ test("Mask blocks ISR, not event",()=>{const r=alt(2,{mask:false});return r.F===1&&r.ack===0&&r.generated===1});
+ test("Same boundary arrivals merge",()=>{const r=alt(7,{mode:"count",events:"0,0,0"});return r.ack===1&&r.merged===2&&r.consumed===1});
+ test("Counter wraps for uint16_t",()=>alt(3,{initial:65535,events:"3"}).m===0);
+ test("Bad input rejected",()=>{try{alt(2,{events:"8"});return false}catch{return true}});
+ test("All presets conserve both balances",()=>R.every(r=>r.hwOK&&r.swOK));
+ test("704 combinations: balances + atomic reads/RMW",()=>{for(const p of presets)for(let b=0;b<8;b++)for(const I of [false,true])for(const mask of [false,true])for(const protect of [false,true]){const r=simulate({...p,events:String(b),I,mask,protect}).result;if(!r.hwOK||!r.swOK||protect&&p.kind==="read16"&&!r.consistent||protect&&p.kind==="rmw"&&r.m!==r.expected)return false}return true});
+ return {tests,R}
+}
+
+
+const terms={IRQ:"Interrupt Request — запрос аппаратного прерывания; для обслуживания нужны флаг, маска и I.",ISR:"Interrupt Service Routine — обработчик; здесь целый обработчик рассматривается как одна завершённая транзакция без вложенности.",main:"Основная программа, прерываемая между машинными инструкциями.",SREG:"Status Register — регистр состояния AVR, data 0x5F, I/O 0x3F; I — бит 7, маска 0x80.",I:"Глобальное разрешение IRQ, SREG bit 7, mask 0x80.",OCF:"Output Compare Match Flag — аппаратный флаг совпадения. Для Timer2 COMPA: OCF2A, TIFR2 data 0x37/I/O 0x17, bit 1, mask 0x02; W1C.",OCIE:"Output Compare Match Interrupt Enable — маска источника. OCIE2A: TIMSK2 data 0x70, bit 1, mask 0x02.",SRAM:"Static Random Access Memory — память данных; x, xL, xH здесь символические адреса переменных, не адреса регистров таймера.",LDS:"Load Direct from Data Space — загрузка байта из памяти данных в регистр.",STS:"Store Direct to Data Space — запись байта из регистра в память данных.",IN:"Read I/O Location — чтение регистра I/O, здесь SREG.",OUT:"Write I/O Location — запись регистра I/O, здесь восстановление SREG.",CLI:"Clear Global Interrupt Enable — I=0; не прекращает работу таймера.",SEI:"Set Global Interrupt Enable — I=1; следующая инструкция исполняется перед новым IRQ.",RETI:"Return from Interrupt — возврат, I=1; следующая инструкция продолженного контекста защищена.",INC:"Increment — увеличение байта в регистре на 1.",NOP:"No Operation — инструкция без полезного действия.",ACK:"Acknowledge — подтверждение запроса, очистка флага при обслуживании вектора; здесь граница условная.",volatile:"Квалификатор C: доступ к объекту должен соблюдаться компилятором; не делает многобайтные и составные операции неделимыми.",RMW:"Read–Modify–Write — прочитать, изменить копию, записать обратно; между операциями возможен IRQ.",W1C:"Write One to Clear — запись единицы очищает соответствующий флаг; ноль его сохраняет.",MERGED:"Два или более аппаратных событий представлены одним установленным флагом.",ATOMIC_RESTORESTATE:"Режим avr-libc ATOMIC_BLOCK: при выходе восстанавливается ранее сохранённое состояние SREG.",ATOMIC_FORCEON:"Режим avr-libc ATOMIC_BLOCK: при выходе IRQ принудительно разрешаются; подходит только при явно известном контракте.",mailbox:"Программная ячейка для передачи события или числа событий из ISR в main.",Pending:"Ожидающий аппаратный флаг: ещё не обслужен.",SAT:"Saturating — насыщение: значение не увеличивается сверх 255; потерю учитываем отдельно."};
+const $=id=>document.getElementById(id);let result=null,cursor=0;
+const escape=s=>String(s??"—").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+function term(t){return '<abbr tabindex="0" role="button" aria-label="'+escape(t)+': '+escape(terms[t]||"")+'" title="'+escape(terms[t]||"")+'" data-tip="'+escape(terms[t]||"")+'">'+escape(t)+'<sup>?</sup></abbr>'}
+function annotate(s){const re=new RegExp("\\b("+Object.keys(terms).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");return String(s??"—").split(re).map(x=>terms[x]?term(x):escape(x)).join("")}
+function choose(){const p=presets.find(p=>p.id===$("preset").value);$("initial").value=p.initial;$("events").value=p.events;$("protect").checked=p.protect;$("I").checked=p.I;$("mask").checked=p.mask;$("restore").value=p.restore;$("mode").value=p.mode;run()}
+function config(){const p=presets.find(p=>p.id===$("preset").value);return {...p,initial:Number($("initial").value),events:$("events").value,protect:$("protect").checked,I:$("I").checked,mask:$("mask").checked,restore:$("restore").value,mode:$("mode").value}}
+function run(){try{result=simulate(config());cursor=0;$("error").textContent="";$("out").hidden=false;$("save").disabled=false;render()}catch(e){result=null;$("out").hidden=true;$("save").disabled=true;$("error").textContent=e.message}}
+function render(){
+ const {config:c,result:r,journal:j,ops}=result,w=c.kind==="read16"?4:2;
+ $("goal").textContent=c.goal;
+ $("mode").disabled=c.kind!=="exchange";$("restore").disabled=!c.protect;
+ const metrics=[["Копия / результат main",hx(r.out,w)],["SRAM в конце",hx(r.m,w)],["События / ISR",r.generated+" / "+r.ack],["Флаг OCF / I",r.F+" / "+r.I]];
+ if(c.kind==="rmw")metrics.push(["Должно быть при всех обновлениях",hx(r.expected,w)]);
+ if(r.consistent!==null)metrics.push(["Копия совпала с реальным состоянием",r.consistent?"ДА":"НЕТ"]);
+ $("metrics").innerHTML=metrics.map(([a,b])=>'<div class="metric"><small>'+annotate(a)+'</small><b>'+escape(b)+'</b></div>').join("");
+ $("balance").innerHTML='<p><b>Аппаратный баланс:</b> '+r.generated+' = '+r.ack+' (ACK) + '+r.merged+' (объединены) + '+r.F+' (pending). '+(r.hwOK?"PASS":"FAIL")+'</p>'+(c.kind==="exchange"?'<p><b>Программный баланс:</b> '+c.initial+' (было) + '+r.ack+' (ISR) = '+r.consumed+' (забрано) + '+r.m+' (осталось) + '+r.swMerge+' (слияние флага) + '+r.overflow+' (насыщение) + '+r.clearLoss+' (потеря при очистке). '+(r.swOK?"PASS":"FAIL")+'</p>':"");
+ $("ops").innerHTML=ops.map((op,i)=>'<div class="op"><small>граница '+i+'</small><b>'+annotate(op)+'</b></div>').join("");
+ $("journal").innerHTML=j.map((s,i)=>'<tr data-step="'+i+'"><td>'+i+'</td><td>'+s.b+'</td><td>'+annotate(s.who)+'</td><td>'+annotate(s.op)+'</td><td>'+s.I+'</td><td>'+s.F+'</td><td>'+hx(s.m,w)+'</td><td>'+hx(s.lo)+'</td><td>'+hx(s.hi)+'</td><td>'+hx(s.r,w)+'</td><td>'+hx(s.out,w)+'</td><td>'+annotate(s.detail)+'</td></tr>').join("");
+ $("step").max=j.length-1;draw();
+}
+function draw(){if(!result)return;cursor=Math.max(0,Math.min(result.journal.length-1,cursor));$("step").value=cursor;const s=result.journal[cursor],w=result.config.kind==="read16"?4:2;
+ $("state").innerHTML='<b>Шаг '+cursor+' · граница '+s.b+' · '+annotate(s.who)+' / '+annotate(s.op)+'</b><p>'+annotate(s.detail)+'</p><div class="cells"><span>SRAM x <b>'+hx(s.m,w)+'</b></span><span>LOW <b>'+hx(s.m&255)+'</b></span><span>HIGH '+(w===4?'<b>'+hx(s.m>>8)+'</b>':'—')+'</span><span>копия LOW <b>'+hx(s.lo)+'</b></span><span>копия HIGH <b>'+hx(s.hi)+'</b></span><span>r <b>'+hx(s.r,w)+'</b></span><span>результат <b>'+hx(s.out,w)+'</b></span><span>I / OCF / OCIE <b>'+s.I+' / '+s.F+' / '+s.mask+'</b></span></div>';
+ document.querySelectorAll("tr[data-step]").forEach(t=>t.classList.toggle("active",Number(t.dataset.step)===cursor));
+ document.querySelectorAll(".op").forEach((t,i)=>t.classList.toggle("active",i===s.b));
+ const j=result.journal,n=j.length,x=i=>48+i*650/Math.max(1,n-1),colors={INIT:"#64748b",HW:"#d97706",ISR:"#16723a",main:"#2563eb"};let g='<svg viewBox="0 0 720 164" role="img" aria-label="Последовательность шагов, I и OCF"><rect width="720" height="164" fill="white"/>';
+ for(let i=0;i<n;i++){let p=j[i],xx=x(i);g+='<line x1="'+xx+'" x2="'+xx+'" y1="22" y2="137" stroke="#e2e8f0"/><circle cx="'+xx+'" cy="24" r="5" fill="'+colors[p.who]+'"><title>'+escape(p.op)+'</title></circle>';if(i%Math.ceil(n/25)===0)g+='<text x="'+xx+'" y="12" font-size="9" text-anchor="middle">'+i+'</text>'}
+ for(const [key,y,label,col] of [["I",78,"I","#7c3aed"],["F",130,"OCF","#d97706"]]){let d="M"+x(0)+" "+(y-j[0][key]*22);for(let i=1;i<n;i++)d+=" H"+x(i)+" V"+(y-j[i][key]*22);g+='<text x="5" y="'+(y-5)+'" font-size="12">'+label+'</text><path d="'+d+'" stroke="'+col+'" fill="none" stroke-width="2.5"/>'}
+ g+='<line x1="'+x(cursor)+'" x2="'+x(cursor)+'" y1="15" y2="140" stroke="#0f172a" stroke-dasharray="4 3"/><text x="360" y="156" font-size="11" text-anchor="middle">Шаги журнала, не такты CPU</text></svg>';$("timeline").innerHTML=g;
+}
+function tooltip(el){$("tiptext").textContent=el.dataset.tip;$("tip").hidden=false}
+document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]");if(el)tooltip(el)});
+document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el)tooltip(el)});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-tip]");if(el)tooltip(el)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("tip").hidden=true;if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-tip]")){e.preventDefault();tooltip(e.target)}});
+$("closeTip").onclick=()=>$("tip").hidden=true;
+$("preset").innerHTML=presets.map(p=>'<option value="'+p.id+'">'+escape(p.id+" — "+p.title)+'</option>').join("");
+$("preset").onchange=choose;$("run").onclick=run;$("prev").onclick=()=>{cursor--;draw()};$("next").onclick=()=>{cursor++;draw()};$("step").oninput=()=>{cursor=Number($("step").value);draw()};
+$("journal").onclick=e=>{const t=e.target.closest("tr[data-step]");if(t){cursor=Number(t.dataset.step);draw()}};
+$("test").onclick=()=>{const t=selfTests().tests;$("testout").textContent=t.map(x=>(x.ok?"PASS ":"FAIL ")+x.label+(x.error||"")).join("\n")+"\n"+t.filter(x=>x.ok).length+"/"+t.length+" PASS"};
+$("save").onclick=()=>{if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="NANO-04.8-"+result.config.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$("glossary").innerHTML=Object.keys(terms).map(t=>term(t)).join(" · ");choose();
+</script></body></html>
