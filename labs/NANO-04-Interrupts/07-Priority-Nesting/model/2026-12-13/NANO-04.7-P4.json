@@ -1,0 +1,3393 @@
+{
+  "version": "NANO-04.7 v0.1.0",
+  "config": {
+    "id": "P4",
+    "h": 130,
+    "budget": 40,
+    "I": true,
+    "control": "none",
+    "src": [
+      [
+        "2",
+        30,
+        true,
+        true
+      ],
+      [
+        "20",
+        6,
+        true,
+        false
+      ],
+      [
+        "",
+        6,
+        true,
+        false
+      ]
+    ]
+  },
+  "elapsed": 130,
+  "stop": null,
+  "counts": [
+    {
+      "events": 1,
+      "merged": 0,
+      "accepted": 1,
+      "ack": 1,
+      "completed": 1,
+      "cleared": 0,
+      "source": "A",
+      "pending": 0,
+      "mask": 1
+    },
+    {
+      "events": 1,
+      "merged": 0,
+      "accepted": 1,
+      "ack": 1,
+      "completed": 1,
+      "cleared": 0,
+      "source": "B",
+      "pending": 0,
+      "mask": 1
+    },
+    {
+      "events": 0,
+      "merged": 0,
+      "accepted": 0,
+      "ack": 0,
+      "completed": 0,
+      "cleared": 0,
+      "source": "C",
+      "pending": 0,
+      "mask": 1
+    }
+  ],
+  "irq": [
+    {
+      "id": 1,
+      "source": "A",
+      "event": 2,
+      "accept": 2,
+      "vector": 6,
+      "body": 16,
+      "return": 90,
+      "depth": 1,
+      "parent": null
+    },
+    {
+      "id": 2,
+      "source": "B",
+      "event": 20,
+      "accept": 20,
+      "vector": 24,
+      "body": 34,
+      "return": 51,
+      "depth": 2,
+      "parent": 1
+    }
+  ],
+  "eventLog": [
+    {
+      "id": 1,
+      "t": 2,
+      "source": "A",
+      "status": "accepted"
+    },
+    {
+      "id": 2,
+      "t": 20,
+      "source": "B",
+      "status": "accepted"
+    }
+  ],
+  "journal": [
+    {
+      "t": 2,
+      "kind": "EVENT",
+      "source": "A",
+      "detail": "Установлен флаг"
+    },
+    {
+      "t": 2,
+      "kind": "ACCEPT",
+      "source": "A",
+      "detail": "Глубина 1; I=0"
+    },
+    {
+      "t": 6,
+      "kind": "ACK",
+      "source": "A",
+      "detail": "Флаг очищен в начале JMP"
+    },
+    {
+      "t": 16,
+      "kind": "SEI",
+      "source": "A",
+      "detail": "I=1; ещё одна инструкция"
+    },
+    {
+      "t": 20,
+      "kind": "EVENT",
+      "source": "B",
+      "detail": "Установлен флаг"
+    },
+    {
+      "t": 20,
+      "kind": "ACCEPT",
+      "source": "B",
+      "detail": "Глубина 2; I=0"
+    },
+    {
+      "t": 24,
+      "kind": "ACK",
+      "source": "B",
+      "detail": "Флаг очищен в начале JMP"
+    },
+    {
+      "t": 50,
+      "kind": "RETI",
+      "source": "B",
+      "detail": "Завершение на t=51; возврат в A"
+    },
+    {
+      "t": 78,
+      "kind": "CLI",
+      "source": "A",
+      "detail": "I=0"
+    },
+    {
+      "t": 89,
+      "kind": "RETI",
+      "source": "A",
+      "detail": "Завершение на t=90; возврат в main"
+    }
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 0,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 1,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 1,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 2,
+      "owner": "A",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 2,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        1,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 0,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 3,
+      "owner": "A",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 2,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        1,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 0,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 4,
+      "owner": "A",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 2,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        1,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 0,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 5,
+      "owner": "A",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 2,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        1,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 0,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 6,
+      "owner": "A",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 6,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 7,
+      "owner": "A",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 6,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 8,
+      "owner": "A",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 6,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 9,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 9,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 10,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 9,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 11,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "IN r24,SREG",
+      "start": 11,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 12,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 12,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 13,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 12,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 14,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r25",
+      "start": 14,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 4,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 15,
+      "owner": "A",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r25",
+      "start": 14,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 4,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 16,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "SEI",
+      "start": 16,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 17,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 17,
+      "I": 1,
+      "guard": 1,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 18,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 18,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 19,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 19,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 20,
+      "owner": "B",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 20,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        1,
+        0
+      ],
+      "depth": 2,
+      "stack": 5,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 21,
+      "owner": "B",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 20,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        1,
+        0
+      ],
+      "depth": 2,
+      "stack": 5,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 22,
+      "owner": "B",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 20,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        1,
+        0
+      ],
+      "depth": 2,
+      "stack": 5,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 23,
+      "owner": "B",
+      "phase": "ENTRY",
+      "instruction": "ENTRY",
+      "start": 20,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        1,
+        0
+      ],
+      "depth": 2,
+      "stack": 5,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 24,
+      "owner": "B",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 24,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 25,
+      "owner": "B",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 24,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 26,
+      "owner": "B",
+      "phase": "VECTOR",
+      "instruction": "JMP",
+      "start": 24,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 27,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 27,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 28,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 27,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 29,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "IN r24,SREG",
+      "start": 29,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 30,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 30,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 31,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r24",
+      "start": 30,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 32,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r25",
+      "start": 32,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 9,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 33,
+      "owner": "B",
+      "phase": "PROLOGUE",
+      "instruction": "PUSH r25",
+      "start": 32,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 9,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 34,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 34,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 35,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 35,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 36,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 36,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 37,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 37,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 38,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 38,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 39,
+      "owner": "B",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 39,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 40,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r25",
+      "start": 40,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 41,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r25",
+      "start": 40,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 10,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 42,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 42,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 9,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 43,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 42,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 9,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 44,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "OUT SREG,r24",
+      "start": 44,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 45,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 45,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 46,
+      "owner": "B",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 45,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 8,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 47,
+      "owner": "B",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 47,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 48,
+      "owner": "B",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 47,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 49,
+      "owner": "B",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 47,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 50,
+      "owner": "B",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 47,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 2,
+      "stack": 7,
+      "frames": [
+        "A#1",
+        "B#2"
+      ],
+      "active": 2
+    },
+    {
+      "t": 51,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 51,
+      "I": 1,
+      "guard": 1,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 52,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 52,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 53,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 53,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 54,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 54,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 55,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 55,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 56,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 56,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 57,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 57,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 58,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 58,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 59,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 59,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 60,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 60,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 61,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 61,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 62,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 62,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 63,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 63,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 64,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 64,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 65,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 65,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 66,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 66,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 67,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 67,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 68,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 68,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 69,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 69,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 70,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 70,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 71,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 71,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 72,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 72,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 73,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 73,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 74,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 74,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 75,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 75,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 76,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 76,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 77,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "NOP",
+      "start": 77,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 78,
+      "owner": "A",
+      "phase": "BODY",
+      "instruction": "CLI",
+      "start": 78,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 79,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r25",
+      "start": 79,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 80,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r25",
+      "start": 79,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 5,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 81,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 81,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 4,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 82,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 81,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 4,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 83,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "OUT SREG,r24",
+      "start": 83,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 84,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 84,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 85,
+      "owner": "A",
+      "phase": "EPILOGUE",
+      "instruction": "POP r24",
+      "start": 84,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 3,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 86,
+      "owner": "A",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 86,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 87,
+      "owner": "A",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 86,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 88,
+      "owner": "A",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 86,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 89,
+      "owner": "A",
+      "phase": "RETI",
+      "instruction": "RETI",
+      "start": 86,
+      "I": 0,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 1,
+      "stack": 2,
+      "frames": [
+        "A#1"
+      ],
+      "active": 1
+    },
+    {
+      "t": 90,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 90,
+      "I": 1,
+      "guard": 1,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 91,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 91,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 92,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 92,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 93,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 93,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 94,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 94,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 95,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 95,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 96,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 96,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 97,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 97,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 98,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 98,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 99,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 99,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 100,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 100,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 101,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 101,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 102,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 102,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 103,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 103,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 104,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 104,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 105,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 105,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 106,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 106,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 107,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 107,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 108,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 108,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 109,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 109,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 110,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 110,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 111,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 111,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 112,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 112,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 113,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 113,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 114,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 114,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 115,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 115,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 116,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 116,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 117,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 117,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 118,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 118,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 119,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 119,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 120,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 120,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 121,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 121,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 122,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 122,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 123,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 123,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 124,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 124,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 125,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 125,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 126,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 126,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 127,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 127,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 128,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 128,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 129,
+      "owner": "main",
+      "phase": "MAIN",
+      "instruction": "NOP",
+      "start": 129,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    },
+    {
+      "t": 130,
+      "owner": "END",
+      "phase": "END",
+      "instruction": "—",
+      "start": 130,
+      "I": 1,
+      "guard": 0,
+      "mask": [
+        1,
+        1,
+        1
+      ],
+      "flag": [
+        0,
+        0,
+        0
+      ],
+      "depth": 0,
+      "stack": 0,
+      "frames": [],
+      "active": null
+    }
+  ],
+  "peak": 10,
+  "maxDepth": 2,
+  "mainTicks": 42,
+  "irqTicks": 88
+}
