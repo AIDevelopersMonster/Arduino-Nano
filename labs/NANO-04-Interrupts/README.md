@@ -15,6 +15,7 @@
 9. [NANO-04.4 — Прерывания пяти таймеров ATmega328PB — теория, имитаторы и аппаратные эксперименты](https://youtu.be/NXcQAPUFYIY) · [практикум](04-Timer-IRQ/README.md) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf).
 10. [NANO-04.5 | Arduino Nano ATmega328PB ISR, ABI, машинный код и контекст](https://youtu.be/Jss7v-m3k1Y) · [Практикум](05-ISR-Context/README.md).
 11. [NANO-04.6 — Латентность, джиттер, загрузка CPU | Программный имитатор ATmega328PB](https://youtu.be/SbWM5UDDtEc) · [Практикум](06-Latency-Jitter/README.md) · [Сценарий демонстрации](06-Latency-Jitter/04-VIDEO-DEMO-RU.md).
+12. [NANO-04.7 — ATmega328PB изнутри: приоритеты и вложенность прерываний](https://youtu.be/tj95JuLAj4E) · [Практикум](07-Priority-Nesting/README.md).
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196  
 v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранных сценариев)
@@ -29,7 +30,7 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 | [04.4](04-Timer-IRQ/README.md) | IRQ пяти таймеров · [Видео](https://youtu.be/NXcQAPUFYIY) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) | **BROWSER v1.0 MODEL PASS; [MCU PASS 15/15](04-Timer-IRQ/hardware/batch-2026-12-11/RESULTS.md); [H6–H7 PASS 83/83](04-Timer-IRQ/hardware/H6-H7-2026-12-11/RESULTS.md); 34 физических строба, частичная идентификация; H3 отложен** |
 | [04.5](05-ISR-Context/README.md) | ISR, ABI, машинный код и контекст · [Видео](https://youtu.be/Jss7v-m3k1Y) | BROWSER v1.0 MODEL PASS (14/14 + [M2](05-ISR-Context/MODEL-ACCEPTANCE.md)); [HARDWARE PASS_SELECTED_SCOPE 3/3, 63/63](05-ISR-Context/hardware/2026-12-12/RESULTS.md) |
 | [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; [HARDWARE PASS_SELECTED_SCOPE H1–H5](06-Latency-Jitter/hardware/2026-12-12/) (6 сценариев, H4a — отдельная проверка CSV); H6 RESEARCH OPEN; МУ/итоговое видео предстоят |
-| [04.7](07-Priority-Nesting/README.md) | Конкуренция запросов, приоритеты, вложенность | BROWSER MODEL: 17/17 CORE TESTS PASS; ручная проверка P4; HARDWARE PLAN |
+| [04.7](07-Priority-Nesting/README.md) | Конкуренция запросов, приоритеты, вложенность · [Видео](https://youtu.be/tj95JuLAj4E) | MODEL 17/17; P4 PASS; [H4 WEB PASS](07-Priority-Nesting/hardware/2026-12-13/H4-WEB/ACCEPTANCE.md); CLI PASS_SELECTED_SCOPE 7/7; МУ v1.0 RU подготовлены |
 | 04.8 | Атомарность, потеря событий, обмен с main | PLAN |
 | 04.9 | IRQ и sleep | PLAN |
 | 04.10 | Автономная периферия, polling, IRQ | PLAN |
@@ -40,12 +41,14 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 
 **NANO-04.3H:** [HARDWARE PASS по выполненной программе](03-PCINT/hardware/README.md), [протокол](03-PCINT/hardware/batch-2026-12-11/RESULTS.md); H7–H9 — расчётные сценарии, проверка отложена.
 
-**Текущая работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](06-Latency-Jitter/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория](06-Latency-Jitter/01-THEORY.md) · [Практикум](06-Latency-Jitter/02-PRACTICE.md). CORE TESTS PASS 14/14; H1–H5 выполнены по выбранному объёму; отдельная исследовательская ветка H6 открыта.
+**Завершённая учебная работа — [NANO-04.6: Латентность, джиттер, загрузка CPU](06-Latency-Jitter/README.md).** [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Теория](06-Latency-Jitter/01-THEORY.md) · [Практикум](06-Latency-Jitter/02-PRACTICE.md). CORE TESTS PASS 14/14; H1–H5 выполнены по выбранному объёму; отдельная исследовательская ветка H6 открыта.
 
 **NANO-04.6H:** [AVR Timing Lab v0.1.0](../../tools/AVR-Timing-Lab/README.md) — сборка принята, шесть физических сценариев выполнены; H4a проверен отдельно.
 
 **Исследование NANO-04.6H6:** [препринт v0.1, DOI 10.5281/zenodo.25134882](https://doi.org/10.5281/zenodo.25134882); причина однотактного расхождения открыта. [Решение о продолжении курса](06-Latency-Jitter/README.md): сначала единое МУ и итоговое видео 04.6, затем 04.7 → 04.8 → 04.9 → 04.10. H6 не блокирует учебную последовательность; дополнительные опыты при содержательной связи, только автоматизированно.
 
+**NANO-04.7 — [завершена по выбранной программе](07-Priority-Nesting/README.md).** [Видео](https://youtu.be/tj95JuLAj4E) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/07-Priority-Nesting/index.html). Следующий этап: NANO-04.8.
+
 ## Стандарт интерфейса учебных имитаторов — 13.12.2026
 
-Все новые и обновляемые имитаторы должны объяснять технические термины непосредственно в интерфейсе: английская расшифровка, русский перевод, назначение, а для регистров и битов — адрес, позиция и маска, если применимо. Подсказка при наведении, фокусе клавиатуры или касании; закрытие Esc. Пунктирное подчёркивание обозначает термин. Динамические таблицы и журнал тоже должны поддерживать пояснения. Словарь не должен менять модель, вычисления и формат результатов. Офлайн-работа сохраняется. В 04.6 и 04.7 добавлены 97 терминов; интерфейсная приёмка в реальном браузере предстоит. Ручной опыт 04.7 ограничен P4 по решению автора; остальные сценарии доступны для самостоятельной и автоматизированной проверки.
+Все новые и обновляемые имитаторы должны объяснять технические термины непосредственно в интерфейсе: английская расшифровка, русский перевод, назначение, а для регистров и битов — адрес, позиция и маска, если применимо. Подсказка при наведении, фокусе клавиатуры или касании; закрытие Esc. Пунктирное подчёркивание обозначает термин. Динамические таблицы и журнал тоже должны поддерживать пояснения. Словарь не должен менять модель, вычисления и формат результатов. Офлайн-работа сохраняется. В 04.6 и 04.7 добавлены 97 терминов; подсказки 04.7 проверены автором в реальном браузере. Ручной опыт 04.7 ограничен P4 по решению автора; остальные сценарии доступны для самостоятельной и автоматизированной проверки.
