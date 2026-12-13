@@ -63,7 +63,7 @@ def expected_edges(mode):
             for s,p,d in EXPECTED[mode] if s in (1,2)]
 def read_wave(path,layout,mode,rate):
     a,b=MAPS[layout]
-    last=None;prev=None;edges=[];rows=0
+    last=None;first=None;prev=None;edges=[];rows=0
     with Path(path).open(encoding="utf-8-sig",newline="") as f:
         reader=csv.reader(f)
         need(next(reader)==["Time [s]"]+["Channel "+str(i) for i in range(8)],"CSV header")
@@ -71,7 +71,9 @@ def read_wave(path,layout,mode,rate):
             need(len(row)==9 and all(x in ("0","1") for x in row[1:]),"CSV row")
             t=Decimal(row[0]);need(t.is_finite() and (last is None or t>last),"CSV timestamp order")
             pins=(int(row[a+1]),int(row[b+1]))
-            if prev is None:need(pins==(0,0),"Capture starts high; preserve and inspect, no automatic trimming")
+            if prev is None:
+                first=t
+                need(t==0 and pins==(0,0),"Capture starts high or not at t=0; preserve and inspect, no automatic trimming")
             else:
                 changed=[i for i in (0,1) if pins[i]!=prev[i]]
                 need(len(changed)<=1,"Coincident marker changes unresolved")
@@ -79,6 +81,7 @@ def read_wave(path,layout,mode,rate):
                     i=changed[0];edges.append({"edge":"AB"[i]+("+" if pins[i] else "-"),"seconds":str(t)})
             prev=pins;last=t;rows+=1
     need(rows>0 and prev==(0,0),"Capture missing or ends high")
+    need(first==0 and last>=Decimal("2.5"),"Incomplete timed capture; no quiet-capture acceptance")
     need([x["edge"] for x in edges]==expected_edges(mode),"GPIO edge order differs from expected")
     return {"origin":"LOGIC2_DIGITAL_CSV","rows":rows,"sample_rate":rate,
             "marker_edges":edges,"edge_order":[x["edge"] for x in edges],
@@ -112,10 +115,13 @@ def self_test():
             for i,e in enumerate(expected_edges(mode),1):
                 pins[2 if e[0]=="A" else 3]=int(e[1]=="+")
                 rows.append([str(Decimal(i)/1000)]+pins.copy())
+            rows.append(["3"]+pins.copy())
             with path.open("w",encoding="ascii",newline="") as f:csv.writer(f).writerows(rows)
             need(read_wave(path,"legacy",mode,2000000)["edge_order"]==expected_edges(mode),"Synthetic CSV");passed+=1
         reject(lambda:read_wave(path,"legacy",3,2000000));passed+=1
         path.write_text("Time [s],"+",".join("Channel "+str(i) for i in range(8))+"\n0,0,0,1,0,0,0,0,0\n",encoding="ascii")
+        reject(lambda:read_wave(path,"legacy",5,2000000));passed+=1
+        path.write_text("Time [s],"+",".join("Channel "+str(i) for i in range(8))+"\n0,0,0,0,0,0,0,0,0\n",encoding="ascii")
         reject(lambda:read_wave(path,"legacy",5,2000000));passed+=1
     print(f"HOST SELF TESTS PASS {passed}/{passed} (synthetic only)",flush=True)
 
@@ -142,9 +148,10 @@ class Monitor:
         if not isinstance(cmd,str) or len(cmd)>80 or not re.fullmatch(r"[A-Z0-9a-fxX ]+",cmd): raise ValueError("Invalid command")
         self.seq=self.seq%65535+1; seq=str(self.seq)
         self.log.append({"utc":dt.datetime.now(dt.timezone.utc).isoformat(),"tx":seq+" "+cmd})
+        buf=bytearray()
         try:
             self.ser.write((seq+" "+cmd+"\n").encode("ascii"));self.ser.flush()
-            end=time.monotonic()+3; buf=bytearray()
+            end=time.monotonic()+3
             while time.monotonic()<end:
                 b=self.ser.read(1)
                 if not b:continue
@@ -152,7 +159,7 @@ class Monitor:
                     buf.extend(b)
                     if len(buf)>2048:raise RuntimeError("Reply too long")
                     continue
-                reply=buf.decode("ascii").strip();self.log.append({"rx":reply})
+                reply=buf.decode("ascii").strip();self.log.append({"rx":reply,"rx_hex":(buf+b"\n").hex()})
                 parts=reply.split(" ",2)
                 if len(parts)<2 or parts[0]!=seq:raise RuntimeError("Sequence mismatch")
                 if parts[1]=="ERR":raise ValueError(reply)
@@ -160,6 +167,7 @@ class Monitor:
                 return parts[2] if len(parts)>2 else ""
             raise TimeoutError("No matching reply")
         except (serial.SerialException,TimeoutError,UnicodeError,RuntimeError) as e:
+            self.log.append({"transport_error":str(e),"received_partial_hex":buf.hex()})
             self.close();raise RuntimeError("State unknown; no automatic retry. Reset board. "+str(e)) from e
 
 MON=Monitor()
