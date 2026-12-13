@@ -1,0 +1,117 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NANO-04.7 — Конкуренция IRQ</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#10243a;font:16px/1.45 system-ui,sans-serif}header{background:#102a43;color:#fff;padding:22px max(16px,calc((100vw - 1180px)/2))}h1{font-size:clamp(23px,3vw,34px);margin:0 0 8px}header p{margin:6px 0;color:#dbeafe}main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:14px}section{background:white;border:1px solid #d5dee9;border-radius:12px;padding:18px}h2{font-size:19px;margin:0 0 12px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}input,select,button{font:inherit;border:1px solid #94a3b8;border-radius:6px;padding:8px;min-width:0}input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}input[type=number]{width:100%;max-width:105px}td input[type=text]{width:100%;min-width:100px}button{background:#1d4ed8;color:#fff;border:0;cursor:pointer;font-weight:600}button.secondary{background:#475569}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.metric{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:grid;gap:4px}.metric b{font-size:18px}small,.muted{color:#475569}.tablewrap{overflow:auto;max-height:350px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{padding:7px;border-bottom:1px solid #e2e8f0}th{position:sticky;top:0;background:#e2e8f0}tr[data-t]{cursor:pointer}tr[data-t]:hover{background:#dbeafe}#timeline{overflow-x:auto}#timeline svg{width:100%;min-width:650px;display:block}#tick{flex:1;min-width:110px}#error{color:#b91c1c}pre{white-space:pre-wrap}a{color:#1d4ed8}footer{text-align:center;color:#475569;padding:14px}.note{border-left:4px solid #d97706;padding:6px 12px;background:#fffbeb}</style></head><body><header><h1>NANO-04.7 — Конкуренция запросов, приоритеты и вложенность</h1><p>KONTAKTS · ATmega328PB · BROWSER MODEL v0.1.0 · А. А. Малачевский</p><p>Учебная тактовая модель трёх событийных IRQ, не измерение кремния</p></header><main><section><h2>1. Параметры опыта</h2><div class="controls"><label>Учебный сценарий<select id="preset"></select></label><label>Окно, тактов<input type="number" id="h" min="1" max="1600"></label><label>Бюджет IRQ-стека, байт<input id="budget" type="number" min="5" max="80"></label><label>Начальное I<input type="checkbox" id="global"></label><label>Сценарий main<select id="control"><option value="none">Только NOP</option><option value="sei">8 NOP → SEI</option><option value="enableA">8 NOP → включить маску A</option><option value="clearEnableA">8 NOP → W1C A → маска A</option></select></label></div><div class="tablewrap"><table><thead><tr><th>Источник</th><th>События, такты</th><th>Тело, NOP</th><th>OCIE</th><th>SEI в ISR</th></tr></thead><tbody id="sources"></tbody></table></div><p class="muted">События: 2,20,38 или 2:5:97 (начало:шаг:конец включительно). A &gt; B &gt; C при выборе. Маска 0 не препятствует установке флага. SEI после пролога, CLI перед эпилогом.</p><div class="bar"><button id="run">Рассчитать</button><button id="save" class="secondary">Экспорт JSON</button><button id="test" class="secondary">Самопроверка</button></div><p id="error" role="alert"></p><pre id="testout"></pre><p class="note">Стек ограничен искусственным бюджетом модели: STOP предотвращает превышение, не имитирует аппаратную защиту AVR. После SEI и RETI выполняется одна инструкция продолженного контекста до новой арбитрации. При совпадении в одном такте начало вектора очищает флаг до нового события. Это условность расписания.</p></section><div id="result"><section><h2>2. Итог и баланс событий</h2><div class="metrics" id="summary"></div><div class="tablewrap"><table><thead><tr><th>IRQ</th><th>События</th><th>Приняты</th><th>Векторы ACK</th><th>RETI</th><th>Объединены</th><th>Pending</th><th>W1C</th></tr></thead><tbody id="balance"></tbody></table></div><p class="muted">События = ACK + объединены + pending + W1C. Принятые, но ещё не подтверждённые вектором запросы могут оставаться в pending.</p></section><section><h2>3. Шкала исполнения, флагов и I</h2><div class="bar"><button id="prev" class="secondary">−1 такт</button><button id="next" class="secondary">+1 такт</button><input id="tick" type="range" min="0" aria-label="Такт CPU"></div><p id="state" aria-live="polite"></p><div id="timeline"></div><p class="muted">Цвет CPU: A зелёный, B синий, C оранжевый, main серый. Красные точки — события, серые — объединённые. Шкала показывает до 100 тактов вокруг курсора; строки таблиц перемещают курсор.</p></section><section><h2>4. Обработчики и глубина вложенности</h2><div class="tablewrap"><table><thead><tr><th>№</th><th>IRQ</th><th>Event</th><th>Accept</th><th>Vector</th><th>Body</th><th>Return</th><th>Depth</th><th>Parent</th></tr></thead><tbody id="irqs"></tbody></table></div></section><section><h2>5. Журнал переходов</h2><div class="tablewrap"><table><thead><tr><th>Такт</th><th>Тип</th><th>IRQ</th><th>Объяснение</th></tr></thead><tbody id="journal"></tbody></table></div></section></div><section><h2>6. Материалы</h2><a href="01-THEORY.md">Теория</a> · <a href="02-PRACTICE.md">Практикум</a> · <a href="MODEL-TESTS.md">Проверки модели</a> · <a href="03-HARDWARE-PLAN.md">Аппаратный план</a></section></main><footer>А. А. Малачевский · ORCID 0009-0008-6009-3196 · 13.12.2026</footer><script>const names=["A","B","C"],defs=[{"id":"A","timer":2,"vector":7,"word":"0x000E"},{"id":"B","timer":1,"vector":11,"word":"0x0016"},{"id":"C","timer":0,"vector":14,"word":"0x001C"}],presets=[{"id":"P1","title":"Одновременные запросы","h":120,"I":true,"control":"none","src":[["4",6,true,false],["4",6,true,false],["4",6,true,false]]},{"id":"P2","title":"Приоритет без вытеснения","h":120,"I":true,"control":"none","src":[["12",6,true,false],["2",30,true,false],["",6,true,false]]},{"id":"P3","title":"Вложенность: A прерывает B","h":130,"I":true,"control":"none","src":[["20",6,true,false],["2",30,true,true],["",6,true,false]]},{"id":"P4","title":"Вложенность: B прерывает A","h":130,"I":true,"control":"none","src":[["2",30,true,true],["20",6,true,false],["",6,true,false]]},{"id":"P5","title":"Повторный вход в тот же ISR","h":210,"I":true,"control":"none","src":[["2,20,38",30,true,true],["",6,true,false],["",6,true,false]]},{"id":"P6","title":"Маска и флаг W1C","h":100,"I":true,"control":"enableA","src":[["2,4",6,false,false],["",6,true,false],["",6,true,false]]},{"id":"P7","title":"SEI и следующая инструкция","h":130,"I":false,"control":"sei","src":[["2",6,true,false],["2",6,true,false],["2",6,true,false]]},{"id":"P8","title":"Насыщение и голодание","h":100,"I":true,"control":"none","src":[["2:5:97",6,true,false],["",6,true,false],["3",6,true,false]]},{"id":"P9","title":"Контролируемый предел стека","h":150,"I":true,"control":"none","budget":10,"src":[["2,20,38",30,true,true],["",6,true,false],["",6,true,false]]}];
+function parseEvents(s,h){if(!s.trim())return [];let a=[];for(const z of s.split(",")){const p=z.trim().split(":");if(!p.every(v=>/^\d+$/.test(v.trim())))throw Error("События: целые такты или начало:шаг:конец");const v=p.map(Number);if(v.length===1)a.push(v[0]);else if(v.length===3&&v[1]>0&&v[0]<=v[2]&&v[2]<h){for(let n=v[0];n<=v[2];n+=v[1])a.push(n)}else throw Error("Неверный диапазон событий");}if(a.some(n=>n<0||n>=h)||new Set(a).size!==a.length)throw Error("События вне окна или дубликаты в одном источнике");return a.sort((a,b)=>a-b)}
+function simulate(c){
+ if(!Number.isInteger(c.h)||c.h<1||c.h>1600||!Number.isInteger(c.budget)||c.budget<5||c.budget>80||!["none","sei","enableA","clearEnableA"].includes(c.control)||c.src.length!==3)throw Error("Окно 1–1600; бюджет стека 5–80 байт");
+ const cfg=c.src.map(([str,body,enabled,nest])=>{if(!Number.isInteger(body)||body<1||body>100)throw Error("Тело 1–100 NOP");return {events:parseEvents(str,c.h),body,enabled,nest}});
+ const mask=cfg.map(s=>s.enabled),flag=[null,null,null],counts=cfg.map(()=>({events:0,merged:0,accepted:0,ack:0,completed:0,cleared:0}));
+ const ev=new Map(),eventLog=[],irq=[],journal=[],frames=[],samples=[];
+ cfg.forEach((s,i)=>s.events.forEach(t=>{if(!ev.has(t))ev.set(t,[]);ev.get(t).push(i)}));
+ let I=!!c.I,guard=0,busy=null,stack=0,peak=0,maxDepth=0,mainPC=0,mainTicks=0,stop=null,t=0;
+ const op=(label,phase,cycles,action="",delta=0)=>({label,phase,cycles,action,delta});
+ const code=s=>[
+ op("ENTRY","ENTRY",4,"",2),op("JMP","VECTOR",3),op("PUSH r24","PROLOGUE",2,"",1),op("IN r24,SREG","PROLOGUE",1),op("PUSH r24","PROLOGUE",2,"",1),op("PUSH r25","PROLOGUE",2,"",1),
+ ...(s.nest?[op("SEI","BODY",1,"sei")]:[]),...Array.from({length:s.body},()=>op("NOP","BODY",1)),...(s.nest?[op("CLI","BODY",1,"cli")]:[]),
+ op("POP r25","EPILOGUE",2,"",-1),op("POP r24","EPILOGUE",2,"",-1),op("OUT SREG,r24","EPILOGUE",1,"cli"),op("POP r24","EPILOGUE",2,"",-1),op("RETI","RETI",4,"reti",-2)
+ ];
+ const programs=cfg.map(code),mainPlan=c.control==="none"?[]:[...Array.from({length:8},()=>op("NOP","MAIN",1)),...(c.control==="sei"?[op("SEI","MAIN",1,"sei")]:c.control==="enableA"?[op("STS TIMSK2,r","MAIN",2,"enableA")]:[op("OUT TIFR2,r","MAIN",1,"clearA"),op("STS TIMSK2,r","MAIN",2,"enableA")])];
+ const log=(kind,source,detail)=>journal.push({t,kind,source:source===null?"–":names[source],detail});
+ function snap(end=false){const f=frames.at(-1);return {t,owner:end?"END":busy?.f?names[busy.f.s]:"main",phase:end?"END":busy?.op.phase||"MAIN",instruction:end?"—":busy?.op.label||"—",start:busy?.start??t,I:+I,guard,mask:mask.map(Number),flag:flag.map(x=>+(x!==null)),depth:frames.length,stack,frames:frames.map(x=>names[x.s]+"#"+x.id),active:f?.id??null}}
+ for(t=0;t<c.h;t++){
+  let f=frames.at(-1);
+  // Acknowledge at start of vector, before events at the same modeled tick.
+  if(!busy&&f&&f.pc===1){const i=f.s;if(flag[i]===null)throw Error("internal: missing flag");flag[i]=null;counts[i].ack++;f.rec.vector=t;log("ACK",i,"Флаг очищен в начале JMP")}
+  for(const i of ev.get(t)||[]){counts[i].events++;const merged=flag[i]!==null;const e={id:eventLog.length+1,t,source:names[i],status:merged?"merged":"pending"};eventLog.push(e);if(merged)counts[i].merged++;else flag[i]=e;log(merged?"MERGED":"EVENT",i,merged?"Флаг уже установлен":"Установлен флаг")}
+  if(!busy){
+   const pick=I&&guard===0?flag.findIndex((v,i)=>v!==null&&mask[i]):-1;
+   if(pick>=0){
+    // reserve full five-byte frame before entry: safety stop, not AVR hardware feature
+    if(stack+5>c.budget){stop={t,reason:"STACK_LIMIT",source:names[pick]};log("STOP",pick,"Недостаточен учебный бюджет стека");break}
+    const e=flag[pick];e.status="accepted";counts[pick].accepted++;
+    const rec={id:irq.length+1,source:names[pick],event:e.t,accept:t,vector:null,body:null,return:null,depth:frames.length+1,parent:frames.at(-1)?.id??null};
+    irq.push(rec);f={s:pick,pc:0,id:rec.id,rec};frames.push(f);maxDepth=Math.max(maxDepth,frames.length);I=false;log("ACCEPT",pick,"Глубина "+frames.length+"; I=0");
+   }else f=frames.at(-1);
+   const p=f?programs[f.s][f.pc]:mainPlan[mainPC]||op("NOP","MAIN",1);
+   if(!p)throw Error("internal: program end");
+   if(f&&p.phase==="BODY"&&f.rec.body===null)f.rec.body=t;
+   busy={op:p,f,left:p.cycles,start:t,protected:guard>0};
+  }
+  samples.push(snap());if(!busy.f)mainTicks++;
+  if(--busy.left===0){
+   const {op:p,f,protected:wasProtected}=busy;busy=null;stack+=p.delta;peak=Math.max(peak,stack);if(stack<0||stack>c.budget)throw Error("internal stack");
+   if(f)f.pc++;else mainPC++;
+   if(wasProtected)guard=0;
+   if(p.action==="sei"){I=true;guard=1;log("SEI",f?f.s:null,"I=1; ещё одна инструкция")}
+   if(p.action==="cli"){I=false;guard=0;if(p.label==="CLI")log("CLI",f?f.s:null,"I=0")}
+   if(p.action==="enableA"){mask[0]=true;log("MASK",0,"OCIE2A=1")}
+   if(p.action==="clearA"){if(flag[0]!==null){flag[0].status="software-cleared";flag[0]=null;counts[0].cleared++;}log("W1C",0,"OCF2A очищен")}
+   if(p.action==="reti"){if(frames.pop()!==f)throw Error("internal frame");f.rec.return=t+1;counts[f.s].completed++;I=true;guard=1;log("RETI",f.s,"Завершение на t="+(t+1)+"; возврат в "+(frames.at(-1)?names[frames.at(-1).s]:"main"))}
+  }
+ }
+ const elapsed=t;const end=snap(true);samples.push(end);
+ const result=counts.map((s,i)=>({...s,source:names[i],pending:+(flag[i]!==null),mask:+mask[i]}));
+ for(const s of result){if(s.events!==s.ack+s.merged+s.cleared+s.pending||s.ack>s.accepted||s.completed>s.ack)throw Error("internal event balance")}
+ if(samples.length!==elapsed+1)throw Error("internal horizon");
+ return {config:c,elapsed,stop,counts:result,irq,eventLog,journal,samples,peak,maxDepth,mainTicks,irqTicks:elapsed-mainTicks};
+}
+function selfTests(){
+ const R=presets.map(p=>simulate({...p,budget:p.budget||40})),tests=[];
+ const test=(label,fn)=>{try{tests.push({label,ok:!!fn()})}catch(e){tests.push({label,ok:false,error:String(e)})}};
+ const order=r=>r.irq.map(x=>x.source).join("");
+ test("P1: simultaneous A B C",()=>order(R[0])==="ABC"&&R[0].maxDepth===1);
+ test("P1: exact timing and RETI guard",()=>R[0].irq.map(x=>[x.accept,x.vector,x.body,x.return].join("/")).join(",")==="4/8/18/35,36/40/50/67,68/72/82/99");
+ test("P2: no preemption",()=>order(R[1])==="BA"&&R[1].irq[1].accept===58&&R[1].maxDepth===1);
+ test("P3: nested higher",()=>order(R[2])==="BA"&&R[2].irq[1].parent===1&&R[2].irq[1].accept===20&&R[2].irq[1].return<R[2].irq[0].return);
+ test("P4: lower may preempt",()=>order(R[3])==="AB"&&R[3].irq[1].depth===2&&R[3].irq[1].accept===20);
+ test("P5: recursive ISR",()=>order(R[4])==="AAA"&&R[4].maxDepth===3&&R[4].peak===15&&R[4].irq.every(x=>x.return!==null));
+ test("P6: masked flag remembered",()=>R[5].counts[0].merged===1&&R[5].irq[0].accept===10);
+ const cleared=simulate({...presets[5],control:"clearEnableA",budget:40});
+ test("P6: W1C discards pending request",()=>cleared.irq.length===0&&cleared.counts[0].cleared===1&&cleared.counts[0].merged===1);
+ test("P7: SEI next instruction",()=>order(R[6])==="ABC"&&R[6].irq[0].accept===10&&R[6].samples[9].owner==="main"&&R[6].samples[9].guard===1);
+ test("P8: finite-window starvation",()=>R[7].counts[2].pending===1&&R[7].counts[2].accepted===0&&R[7].counts[0].merged>0);
+ test("P9: reserve stack, stop before overflow",()=>R[8].stop?.reason==="STACK_LIMIT"&&R[8].elapsed===38&&R[8].peak===10);
+ test("All presets: event and tick balances",()=>R.every(r=>r.mainTicks+r.irqTicks===r.elapsed&&r.counts.every(s=>s.events===s.ack+s.merged+s.cleared+s.pending)));
+ const atVector=simulate({h:40,I:true,budget:40,control:"none",src:[["0,4",2,true,false],["",2,true,false],["",2,true,false]]});
+ test("Explicit tie rule: clear then new event",()=>atVector.counts[0].events===2&&atVector.counts[0].merged===0&&atVector.counts[0].accepted===2);
+ const before=simulate({h:3,I:true,budget:40,control:"none",src:[["0,1",2,true,false],["",2,true,false],["",2,true,false]]});
+ test("Window before vector: accepted but not acknowledged",()=>before.counts[0].accepted===1&&before.counts[0].ack===0&&before.counts[0].pending===1&&before.counts[0].merged===1);
+ test("No events",()=>simulate({h:9,I:true,budget:40,control:"none",src:Array.from({length:3},()=>["",1,true,false])}).mainTicks===9);
+ test("Reject invalid events",()=>{try{parseEvents("2:0:8",10);return false}catch{return true}});
+ test("Systematic 324 combinations",()=>{for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let n=0;n<3;n++)for(let m=0;m<3;m++){const r=simulate({h:90,I:true,budget:40,control:"none",src:[[`${a}:7:85`,3, m!==2,n===1],[`${b}:11:80`,5,m!==1,n===2],["4,16",4,true,false]]});if(r.counts.some(s=>s.events!==s.ack+s.merged+s.cleared+s.pending)||r.peak>40||r.mainTicks+r.irqTicks!==r.elapsed)return false;}return true});
+ return {tests,R,cleared};
+}
+function ui(){
+ const $=id=>document.getElementById(id);
+ let r=null,cursor=0;
+ const fields=defs.map(d=>`<tr><td><b>${d.id}</b> Timer${d.timer}<br><small>COMPA · vector ${d.vector}</small></td><td><input aria-label="События ${d.id}" id="e${d.id}" type="text"></td><td><input aria-label="NOP ${d.id}" id="b${d.id}" type="number" min="1" max="100"></td><td><input aria-label="Маска ${d.id}" id="m${d.id}" type="checkbox"></td><td><input aria-label="SEI ${d.id}" id="n${d.id}" type="checkbox"></td></tr>`).join("");
+ $("sources").innerHTML=fields;$("preset").innerHTML=presets.map(p=>`<option value="${p.id}">${p.id} — ${p.title}</option>`).join("");
+ const colors={A:"#16a34a",B:"#2563eb",C:"#c2410c",main:"#64748b",END:"#64748b"};
+ function choose(){const p=presets.find(p=>p.id===$("preset").value);$("h").value=p.h;$("budget").value=p.budget||40;$("global").checked=p.I;$("control").value=p.control;p.src.forEach((s,i)=>{const a=names[i];$("e"+a).value=s[0];$("b"+a).value=s[1];$("m"+a).checked=s[2];$("n"+a).checked=s[3]});run()}
+ function read(){return {id:$("preset").value,h:Number($("h").value),budget:Number($("budget").value),I:$("global").checked,control:$("control").value,src:names.map(a=>[$("e"+a).value,Number($("b"+a).value),$("m"+a).checked,$("n"+a).checked])}}
+ function run(){try{r=simulate(read());cursor=0;$("error").textContent="";$("tick").max=r.elapsed;$("tick").value=0;$("result").hidden=false;$("save").disabled=false;render()}catch(e){r=null;$("error").textContent=e.message;$("result").hidden=true;$("save").disabled=true}}
+ function render(){
+  if(!r)return;
+  $("summary").innerHTML=[["Время окна",r.elapsed+" тактов"],["Глубина ISR",r.maxDepth],["Пик стека",r.peak+" байт"],["IRQ-такты",r.irqTicks],["Основная программа",r.mainTicks],["Статус",r.stop?"STOP "+r.stop.reason:"Окно завершено"]].map(([a,b])=>`<div class="metric"><small>${a}</small><b>${b}</b></div>`).join("");
+  $("balance").innerHTML=r.counts.map(s=>`<tr><td>${s.source}</td><td>${s.events}</td><td>${s.accepted}</td><td>${s.ack}</td><td>${s.completed}</td><td>${s.merged}</td><td>${s.pending}</td><td>${s.cleared}</td></tr>`).join("");
+  $("irqs").innerHTML=r.irq.map(s=>`<tr data-t="${s.accept}"><td>${s.id}</td><td>${s.source}</td><td>${s.event}</td><td>${s.accept}</td><td>${s.vector??"—"}</td><td>${s.body??"—"}</td><td>${s.return??"—"}</td><td>${s.depth}</td><td>${s.parent??"—"}</td></tr>`).join("");
+  $("journal").innerHTML=r.journal.map(s=>`<tr data-t="${Math.min(s.t,r.elapsed)}"><td>${s.t}</td><td>${s.kind}</td><td>${s.source}</td><td>${s.detail}</td></tr>`).join("");
+  draw();
+ }
+ function draw(){
+  if(!r)return;cursor=Math.max(0,Math.min(r.elapsed,cursor));$("tick").value=cursor;
+  const s=r.samples[cursor];$("state").textContent=`t=${cursor} · ${s.owner} / ${s.instruction} · I=${s.I} · защита следующей инструкции=${s.guard} · маски A/B/C=${s.mask.join("/")} · флаги=${s.flag.join("/")} · стек ${s.stack} байт · цепочка ${s.frames.join(" → ")||"main"}`;
+  const span=Math.min(100,r.elapsed),lo=Math.max(0,Math.min(cursor-35,r.elapsed-span)),hi=lo+span,w=780,x0=82,x=t=>x0+(t-lo)*Math.max(1,(w-x0-14)/Math.max(1,span));
+  let g=`<svg viewBox="0 0 ${w} 238" role="img" aria-label="Шкала CPU, флаги A B C и глобальный бит I"><rect x="0" y="0" width="${w}" height="238" fill="#fff"/>`;
+  for(let t=lo;t<=hi;t++)if(t%10===0||t===lo){g+=`<line x1="${x(t)}" y1="18" x2="${x(t)}" y2="226" stroke="#dbe4ed"/><text x="${x(t)}" y="12" font-size="10" text-anchor="middle" fill="#334155">${t}</text>`}
+  for(let k=lo;k<hi;){const v=r.samples[k];let j=k+1;while(j<hi&&r.samples[j].owner===v.owner&&r.samples[j].phase===v.phase)j++;const width=x(j)-x(k);g+=`<rect x="${x(k)}" y="25" width="${width}" height="32" fill="${colors[v.owner]||"#64748b"}" stroke="white" stroke-width=".5"><title>${v.owner} ${v.phase} ${k}..${j}</title></rect>`;if(width>33)g+=`<text x="${(x(k)+x(j))/2}" y="45" text-anchor="middle" font-size="10" fill="white">${width>65?v.owner+" "+v.phase:v.owner}</text>`;k=j}
+  g+='<text x="6" y="45" font-size="11">CPU</text>';
+  for(let i=0;i<4;i++){const y=83+36*i;g+=`<text x="6" y="${y+3}" font-size="11">${i===3?"I":"OCF "+names[i]}</text>`;const val=t=>i===3?r.samples[t].I:r.samples[t].flag[i];let d=`M${x(lo)} ${y-val(lo)*14}`;for(let t=lo;t<hi;t++)d+=` H${x(t+1)} V${y-val(t+1)*14}`;g+=`<path d="${d}" fill="none" stroke="${i===3?"#7c3aed":colors[names[i]]}" stroke-width="2"/>`}
+  for(const e of r.eventLog)if(e.t>=lo&&e.t<hi)g+=`<circle cx="${x(e.t)}" cy="${88+36*names.indexOf(e.source)}" r="2.7" fill="${e.status==="merged"?"#9ca3af":"#dc2626"}"><title>${e.source} t=${e.t} ${e.status}</title></circle>`;
+  g+=`<line x1="${x(cursor)}" y1="16" x2="${x(cursor)}" y2="228" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/></svg>`;$("timeline").innerHTML=g;
+ }
+ $("preset").onchange=choose;$("run").onclick=run;$("tick").oninput=()=>{cursor=Number($("tick").value);draw()};$("prev").onclick=()=>{cursor--;draw()};$("next").onclick=()=>{cursor++;draw()};
+ for(const id of ["irqs","journal"])$(id).onclick=e=>{const tr=e.target.closest("tr[data-t]");if(tr){cursor=Number(tr.dataset.t);draw()}};
+ $("test").onclick=()=>{const t=selfTests().tests;$("testout").textContent=t.map(x=>(x.ok?"PASS ":"FAIL ")+x.label+(x.error?" "+x.error:"")).join("\n")+"\n"+t.filter(x=>x.ok).length+"/"+t.length+" PASS"};
+ $("save").onclick=()=>{if(!r)return;const u=URL.createObjectURL(new Blob([JSON.stringify({version:"NANO-04.7 v0.1.0",...r},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="NANO-04.7-"+r.config.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ choose();
+}
+ui();</script></body></html>
