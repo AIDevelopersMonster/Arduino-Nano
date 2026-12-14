@@ -1,0 +1,141 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-04.10 — автономная периферия, polling и IRQ</title><style>*{box-sizing:border-box}body{margin:0;color:#18253a;background:#edf2f7;font:16px/1.5 system-ui,Arial,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 8px}header p{margin:3px 0;color:#d4e5f8}main{max-width:1220px;margin:auto;padding:16px}section{background:white;border:1px solid #d5e0eb;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.check{flex-direction:row;align-items:center;padding:8px 0}input,select,button{font:inherit}select,input[type=number]{width:100%;padding:8px;border:1px solid #9aacc0;border-radius:6px;color:#18253a;background:white}input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}button{border:0;border-radius:7px;padding:9px 16px;background:#1d4ed8;color:white;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:disabled{opacity:.5;cursor:default}button:focus-visible,abbr:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar input[type=range]{flex:1;min-width:120px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.tile{background:#f1f5f9;border:1px solid #dce5ef;border-radius:7px;padding:10px}.tile small{display:block;color:#52647a}.tile b{font-size:20px;overflow-wrap:anywhere}.selected{background:#e0edff!important;outline:2px solid #2563eb;outline-offset:-2px}svg{display:block;width:100%;height:auto}.scroll{overflow:auto;max-height:520px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid #e0e6ee;text-align:left;white-space:nowrap}td:last-child{white-space:normal;min-width:95px}th{position:sticky;top:0;background:#e7eef6}tr[data-n]{cursor:pointer}abbr[data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}sup{color:#2563eb;font-size:10px}#tip{position:sticky;bottom:8px;background:#163858;color:white;padding:14px;border:2px solid #77b8ff;border-radius:8px;z-index:5;box-shadow:0 3px 12px #0003}#close{float:right}#err{color:#b91c1c}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}footer{max-width:1200px;margin:auto;padding:16px;color:#52647a}a{color:#1d4ed8}.alloc{height:20px;display:flex;overflow:hidden;border-radius:5px;margin:12px 0;background:#f1f5f9}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}</style></head><body><header><h1>NANO-04.10 — автономная периферия, polling и IRQ</h1><p>KONTAKTS · ATmega328PB · BROWSER MODEL v0.1.0</p><p>А. А. Малачевский · ORCID 0009-0008-6009-3196 · 14.12.2026</p></header><main><section><h2>1. Один таймер — пять способов организации программы</h2><p>Исходный P8 перегружает ISR. Измените только способ обработки на «OC1A + IRQ (гибрид)»: аппаратные фронты сохранятся, даже если учёт событий не успевает. Термины с «?» раскрывают пояснение.</p><div class="controls"><label>Учебный сценарий<select id="preset"></select></label><label>Способ обработки<select id="mode"></select></label><label>Горизонт, слоты<input id="horizon" type="number" min="24" max="120"></label><label>Период совпадений, слоты<input id="period" type="number" min="2" max="24"></label><label>Интервал периодического опроса<input id="pollEvery" type="number" min="1" max="24"></label><label>Стоимость ISR, слоты<input id="isrCost" type="number" min="1" max="16"></label><label>Начало занятости main<input id="blockStart" type="number" min="0" max="120"></label><label>Длительность занятости<input id="blockLen" type="number" min="0" max="120"></label><label>Вид занятости<select id="blockKind"><option value="work">Работа main, IRQ разрешён</option><option value="critical">Критический интервал (запрет входа IRQ)</option></select></label><label>Фон CPU<select id="background"><option value="work">Работа main</option><option value="idle">Условный Idle</option></select></label><label class="check"><input type="checkbox" id="clock">Такты Timer1 включены</label><label class="check"><input type="checkbox" id="mask">Разрешить OCIE1A (IRQ/гибрид)</label><label class="check"><input type="checkbox" id="global">Глобальный I=1 вне блокировки</label></div><div class="bar"><button id="run">Рассчитать</button><button class="secondary" id="test">Самопроверка</button><button class="secondary" id="save">Экспорт JSON</button></div><p id="err" role="alert"></p><pre id="testout"></pre><p class="note">Это конечная дискретная модель, не эмулятор тактов AVR. Событие в начале слота, OCF/OC1A синхронно в модели; реальная аппаратная задержка не разрешается. Один слот чтения, один слот W1C/переключения, ISR задаётся целыми слотами, выход переключается в последнем слоте. После RETI один шаг main. Критический интервал — заданный извне запрет начала ISR, уже начатый ISR заканчивается. Idle предполагает корректный протокол сна из 04.9; переходы, startup, ток и время SLEEP вне модели. TCCR1A/B, TIMSK1, TIFR1 показывают выбранные поля и пример CTC /8, не полный снимок регистров. Период слотов не выводится из OCR1A. Дообслуживания за горизонтом нет.</p></section><div id="out"><section><h2 id="heading"></h2><p id="goal"></p><div id="metrics" class="metrics"></div><p id="balance"></p><div id="allocation"></div></section><section><h2>2. Сравнение при одних параметрах</h2><p>Меняется только способ обработки. CPU завершено — не число физических фронтов в аппаратном режиме. pending / в ISR — незавершённое на границе.</p><div class="scroll"><table><thead><tr><th>Режим</th><th>События</th><th>Фронты</th><th>Принято</th><th>Завершено</th><th>Слияния</th><th>Ожид./ISR</th><th>main</th><th>Опрос/серв.</th><th>ISR</th><th>Idle</th><th>Задержка CPU</th></tr></thead><tbody id="compare"></tbody></table></div></section><section><h2>3. Проследите сигналы и состояние регистров</h2><div class="bar"><button class="secondary" id="prev">−1 слот</button><button class="secondary" id="next">+1 слот</button><input id="step" type="range" min="0" aria-label="Слот"><button class="secondary" id="last">В конец</button></div><div id="here" aria-live="polite"></div><div id="current" class="metrics"></div><div id="timeline"></div><p>CPU mark — условный маркер ISR или обслуживания polling. Не реальная длительность ISR. Состояния после слота; журнал отдельно отмечает совпадение и ACK. Красная полоса — занятость main.</p></section><section><h2>4. Журнал</h2><div class="scroll"><table><thead><tr><th>Слот</th><th>Событие</th><th>CPU</th><th>I</th><th>OCF</th><th>ACK</th><th>Готово</th><th>D9</th><th>Слияния</th><th>Пояснение</th></tr></thead><tbody id="journal"></tbody></table></div></section></div><section><h2>5. Словарь и документы</h2><p id="glossary"></p><p><a href="01-THEORY.md">Теория</a> · <a href="02-PRACTICE.md">Практикум</a> · <a href="MODEL-TESTS.md">Проверки</a> · <a href="03-HARDWARE-PLAN.md">Аппаратная программа</a></p></section><div id="tip" hidden role="status"><button class="secondary" id="close" aria-label="Закрыть подсказку">×</button><span id="tiptext"></span></div></main><footer>Учебная модель. Все данные вычислены; аппаратных измерений нет.</footer><script>
+const VERSION="NANO-04.10 v0.1.0";
+const MODES={auto:"Автономный OC1A",poll:"Непрерывный polling",coop:"Периодический polling",irq:"IRQ → ISR → GPIO",hybrid:"OC1A + IRQ (гибрид)"};
+const mk=(id,title,patch,goal)=>({id,title,mode:"auto",horizon:48,period:8,pollEvery:3,isrCost:3,blockStart:0,blockLen:0,blockKind:"work",mask:true,global:true,clock:true,background:"work",...patch,goal});
+const PRESETS=[
+ mk("P1","Автономный выход",{},"Сигнал формируется без обслуживания флага CPU."),
+ mk("P2","Непрерывный polling",{mode:"poll"},"Сравнить число проверок и выполненную работу main."),
+ mk("P3","Периодический polling",{mode:"coop"},"Опрос оставляет слоты для main, но вносит задержку."),
+ mk("P4","IRQ без перегрузки",{mode:"irq"},"ISR обрабатывает каждый запрос; main работает между ISR."),
+ mk("P5","Гибрид без перегрузки",{mode:"hybrid"},"Аппаратный сигнал и программный учёт независимы."),
+ mk("P6","Редкий polling",{mode:"coop",period:4,pollEvery:12},"Несколько событий сливаются в одном OCF1A."),
+ mk("P7","Критическая секция",{mode:"irq",blockStart:7,blockLen:21,blockKind:"critical"},"CLI-интервал задерживает обслуживание, но не останавливает таймер."),
+ mk("P8","Перегрузка IRQ",{mode:"irq",period:3,isrCost:6},"ISR дольше интервала событий; программный сигнал теряет фронты."),
+ mk("P9","Гибрид при перегрузке",{mode:"hybrid",period:3,isrCost:6},"Тот же дефицит обслуживания, но OC1A сохраняет все фронты."),
+ mk("P10","Автономный сигнал при I=0",{global:false},"Глобальный запрет IRQ не останавливает OC1A."),
+ mk("P11","Маска OCIE1A=0",{mode:"hybrid",mask:false},"Аппаратный сигнал есть, ISR не выполняется."),
+ mk("P12","Таймер без тактов",{clock:false},"Автономность от CPU не означает автономность от тактового домена."),
+ mk("P13","OC1A и Idle",{background:"idle"},"В условном Idle CPU спит, таймер продолжает переключать OC1A."),
+ mk("P14","IRQ и Idle",{mode:"irq",background:"idle"},"Условное пробуждение для ISR; протокол сна предполагается корректным."),
+ mk("P15","Занятый main",{mode:"coop",blockStart:7,blockLen:21,blockKind:"work"},"Пропуск плановых опросов при занятом main вызывает слияние событий.")
+];
+const limits={horizon:[24,120],period:[2,24],pollEvery:[1,24],isrCost:[1,16],blockStart:[0,120],blockLen:[0,120]};
+function validate(c){
+ if(!Object.hasOwn(MODES,c.mode)||!["work","critical"].includes(c.blockKind)||!["work","idle"].includes(c.background)||![c.mask,c.global,c.clock].every(v=>typeof v==="boolean"))throw Error("Некорректная конфигурация");
+ for(const [k,[a,b]] of Object.entries(limits))if(!Number.isInteger(c[k])||c[k]<a||c[k]>b)throw Error(k+": "+a+"–"+b);
+ if(c.background==="idle"&&["poll","coop"].includes(c.mode))throw Error("Polling требует активного CPU; выберите работу main.");
+}
+function simulate(c){
+ validate(c);
+ const hw=c.mode==="auto"||c.mode==="hybrid",irq=c.mode==="irq"||c.mode==="hybrid",poll=c.mode==="poll"||c.mode==="coop",ocie=irq&&c.mask;
+ let flag=0,first=null,armed=false,pin=0,guard=0,remaining=0,job=null,generated=0,merged=0,accepted=0,complete=0,hwEdges=0,swEdges=0,checks=0,w1c=0,irqCount=0;
+ const slots={WORK:0,POLL:0,SERVICE:0,ISR:0,IDLE:0,RESUME:0},journal=[],events=[],edges=[],services=[];
+ const edge=(t,source,event)=>{pin^=1;edges.push({t,source,event,pin});if(source==="OC1A")hwEdges++;else swEdges++};
+ const take=(t,how)=>{if(!flag)throw Error("ACK without flag");let e=first;flag=0;first=null;accepted++;services.push({event:e,ack:t,complete:null,how});return services[services.length-1]};
+ const finish=(t,s)=>{s.complete=t;complete++;if(!hw)edge(t,s.how,s.event)};
+ for(let t=0;t<c.horizon;t++){
+   const blocked=c.blockLen>0&&t>=c.blockStart&&t<c.blockStart+c.blockLen;
+   const admission=c.global&&!(blocked&&c.blockKind==="critical");
+   const detail=[];let event=0,ack=0,completion=0,role="";
+   if(c.clock&&t>0&&t%c.period===0){generated++;event=1;events.push(t);if(flag){merged++;detail.push("Слияние: OCF1A уже 1")}else{flag=1;first=t;detail.push("Совпадение: OCF1A=1")}if(hw){edge(t,"OC1A",t);detail.push("OC1A переключён аппаратно")}}
+   if(remaining>0){
+     role="ISR";remaining--;detail.push("ISR продолжает работу");
+     if(remaining===0){finish(t,job);job=null;completion=1;guard=1;detail.push("ISR завершён; RETI")}
+   }else if(irq&&ocie&&admission&&!guard&&flag){
+     role="ISR";job=take(t,"IRQ");ack=1;irqCount++;remaining=c.isrCost-1;detail.push("IRQ: ACK, OCF1A=0");
+     if(remaining===0){finish(t,job);job=null;completion=1;guard=1;detail.push("ISR завершён; RETI")}
+   }else if(poll&&!blocked&&armed){
+     role="SERVICE";const s=take(t,"POLL");ack=1;w1c++;armed=false;finish(t,s);completion=1;detail.push("W1C; программное переключение GPIO")
+   }else if(poll&&!blocked&&(c.mode==="poll"||t%c.pollEvery===0)){
+     role="POLL";checks++;armed=!!flag;detail.push("Опрос OCF1A="+flag)
+   }else{
+     role=blocked||c.background==="work"?"WORK":guard?"RESUME":"IDLE";
+     if(guard){guard=0;detail.push("Один шаг main после RETI")}
+     detail.push(role==="IDLE"?"Условный Idle":role==="RESUME"?"Возврат к main":blocked?"Занятый main":"Работа main")
+   }
+   slots[role]++;
+   journal.push({t,event,ack,completion,role,blocked,admission:+admission,I:remaining>0?0:+admission,OCIE1A:+ocie,COM1A:hw?1:0,OCF1A:flag,TIFR1:flag*2,TIMSK1:ocie?2:0,TCCR1A:hw?64:0,TCCR1B:c.clock?10:8,pin,marker:role==="ISR"||role==="SERVICE"?1:0,generated,merged,accepted,complete,remaining,guard,pollArmed:+armed,detail:detail.join("; ")});
+ }
+ const inFlight=job?1:0,pending=flag;
+ const latencies=services.filter(s=>s.complete!==null).map(s=>s.complete-s.event);
+ const latency=latencies.length?{min:Math.min(...latencies),max:Math.max(...latencies),mean:latencies.reduce((s,n)=>s+n,0)/latencies.length}:null;
+ const balance=generated===accepted+merged+pending&&accepted===complete+inFlight&&Object.values(slots).reduce((a,b)=>a+b,0)===c.horizon&&(hw?hwEdges===generated&&swEdges===0:swEdges===complete&&hwEdges===0)&&accepted===w1c+irqCount&&edges.length===hwEdges+swEdges;
+ return {version:VERSION,config:{...c},journal,events,edges,services,result:{generated,merged,pending,accepted,complete,inFlight,hwEdges,swEdges,transitions:edges.length,checks,w1c,irqCount,slots,latency,pin,flag,mainShare:100*slots.WORK/c.horizon,serviceShare:100*(slots.POLL+slots.SERVICE+slots.ISR+slots.RESUME)/c.horizon,balanceOK:balance}};
+}
+function selfTests(){
+ const tests=[],test=(name,fn)=>{try{tests.push({name,ok:!!fn()})}catch(e){tests.push({name,ok:false,error:String(e)})}},R=PRESETS.map(p=>simulate(p).result),alt=(i,patch)=>simulate({...PRESETS[i-1],...patch}).result;
+ test("P1 hardware edges",()=>R[0].generated===5&&R[0].hwEdges===5&&R[0].accepted===0&&R[0].merged===4&&R[0].pending===1&&R[0].slots.WORK===48);
+ test("P2 busy polling",()=>R[1].accepted===5&&R[1].swEdges===5&&R[1].checks===43&&R[1].slots.WORK===0&&R[1].w1c===5);
+ test("P3 cooperative polling",()=>R[2].complete===5&&R[2].slots.WORK>0&&R[2].latency.max>1);
+ test("P4 IRQ",()=>R[3].irqCount===5&&R[3].complete===5&&R[3].slots.ISR===15&&R[3].slots.WORK===33);
+ test("P5 hybrid",()=>R[4].hwEdges===5&&R[4].swEdges===0&&R[4].complete===5&&R[4].slots.ISR===15);
+ test("P6 slow poll merges",()=>R[5].generated===11&&R[5].accepted===3&&R[5].merged===7&&R[5].pending===1);
+ test("P7 critical",()=>R[6].generated===5&&R[6].accepted===3&&R[6].merged===2);
+ test("P8 overloaded ISR",()=>R[7].merged>0&&R[7].transitions<R[7].generated);
+ test("P9 overloaded hybrid",()=>R[8].transitions===R[8].generated&&R[8].merged>0);
+ test("P8 to P9 only mode",()=>{const r=alt(8,{mode:"hybrid"});return r.generated===R[7].generated&&r.accepted===R[7].accepted&&r.merged===R[7].merged&&r.complete===R[7].complete&&r.transitions===r.generated&&JSON.stringify(r.slots)===JSON.stringify(R[7].slots)});
+ test("P10 I=0",()=>R[9].hwEdges===5&&R[9].irqCount===0);
+ test("P11 mask disabled",()=>R[10].hwEdges===5&&R[10].irqCount===0&&R[10].pending===1);
+ test("P12 no clock",()=>R[11].generated===0&&R[11].transitions===0);
+ test("P13 Idle hardware",()=>R[12].hwEdges===5&&R[12].slots.IDLE===48);
+ test("P14 IRQ Idle",()=>R[13].complete===5&&R[13].slots.IDLE>0&&R[13].slots.RESUME===5);
+ test("P15 main unavailable",()=>R[14].merged>0&&R[14].slots.WORK>=21);
+ test("Horizon in-flight accounted",()=>alt(4,{period:23,isrCost:6}).inFlight===1);
+ test("Mask vs global",()=>alt(4,{mask:false}).accepted===0&&alt(4,{global:false}).accepted===0);
+ test("Polling independent of I",()=>alt(2,{global:false}).complete===R[1].complete);
+ test("No nested ISR",()=>{const q=simulate(PRESETS[7]);return q.journal.every((r,i)=>!r.ack||i===0||q.journal[i-1].remaining===0&&!q.journal[i-1].guard)});
+ test("Physical edge times not delayed in hybrid",()=>{const q=simulate(PRESETS[8]);return JSON.stringify(q.edges.map(x=>x.t))===JSON.stringify(q.events)});
+ test("Invalid parameters rejected",()=>{try{alt(4,{period:0});return false}catch{return true}});
+ test("All presets conserve balances",()=>R.every(x=>x.balanceOK));
+ let count=0;
+ test("Sweep balances and hardware invariance",()=>{for(const mode of Object.keys(MODES))for(const period of [2,3,8,17])for(const isrCost of [1,3,6,16])for(const pollEvery of [1,3,12])for(const global of [true,false])for(const blockKind of ["work","critical"])for(const mask of [true,false]){const r=simulate({...PRESETS[0],mode,period,isrCost,pollEvery,global,mask,blockKind,blockStart:7,blockLen:21}).result;count++;if(!r.balanceOK||(!global&&["irq","hybrid"].includes(mode)&&r.irqCount)||(["auto","hybrid"].includes(mode)&&r.transitions!==r.generated))return false}return true});
+ return {tests,R,count};
+}
+
+
+const TERMS={"CPU":"Central Processing Unit — ядро процессора.","OC1A":"Output Compare 1A — аппаратный выход PB1/D9, DDRB1=1; COM1A=01 в CTC.","OCF1A":"Output Compare Flag 1A — TIFR1 data 0x36/I/O 0x16, bit1 mask 0x02; W1C или очистка при обслуживании вектора.","OCIE1A":"Output Compare Interrupt Enable 1A — TIMSK1 data 0x6F, bit1 mask 0x02.","COM1A":"Compare Output Mode 1A — TCCR1A data 0x80 bits7:6 mask 0xC0; 01 toggle, 00 GPIO.","TCNT1":"Счётчик Timer1, data 0x84/0x85, 16 бит.","OCR1A":"Output Compare Register A, data 0x88/0x89, TOP в CTC mode 4.","TCCR1A":"Timer/Counter1 Control A — data 0x80; COM1A bits7:6; WGM11:10 bits1:0.","TCCR1B":"Timer/Counter1 Control B — data 0x81; WGM12 bit3, CS12:10 bits2:0. 0x0A: CTC /8; 0x08: остановка.","TIFR1":"Timer Interrupt Flag Register 1 — data 0x36 / I/O 0x16. Здесь только OCF1A.","TIMSK1":"Timer Interrupt Mask Register 1 — data 0x6F. Здесь только OCIE1A.","WGM":"Waveform Generation Mode — WGM13:0=0100 для CTC mode 4.","CTC":"Clear Timer on Compare Match — периодический счёт до TOP.","IRQ":"Interrupt Request — запрос прерывания, для обслуживания нужны флаг, маска и I.","ISR":"Interrupt Service Routine — обработчик прерывания.","ACK":"Принятие аппаратного запроса; здесь очистка OCF1A при входе ISR.","I":"Глобальное разрешение IRQ — SREG bit7 mask 0x80.","SREG":"Status Register — data 0x5F/I/O 0x3F.","CLI":"Clear Global Interrupt Enable — I=0, таймер продолжает работу.","RETI":"Return from Interrupt — после ISR один шаг main до следующего IRQ.","W1C":"Write One to Clear — запись единицы очищает флаг. Для OCF1A: TIFR1 = _BV(OCF1A).","GPIO":"General Purpose Input/Output — обычный программный вывод.","DDRB":"Data Direction Register B, data 0x24/I/O 0x04, PB1 bit1 mask 0x02.","PINB":"Port B Input Pins, data 0x23/I/O 0x03; запись единицы в bit1 инвертирует PORTB1 при GPIO.","main":"Основная программа; WORK — условная полезная работа.","polling":"Программный опрос аппаратного флага.","POLL":"Один условный слот чтения флага.","SERVICE":"Условный слот W1C и переключения GPIO.","WORK":"Условный слот полезной работы main.","IDLE":"Условное ожидание в Idle; не модель точного SLEEP.","RESUME":"Один шаг возобновления main после RETI при Idle.","pending":"Один ожидающий аппаратный запрос, не очередь.","merged":"Дополнительные совпадения при уже установленном OCF1A; не утрата аппаратных фронтов."};
+const $=id=>document.getElementById(id);
+let data=null,cursor=0;
+const esc=s=>String(s??"—").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+const term=t=>'<abbr tabindex="0" role="button" aria-label="'+esc(t+": "+TERMS[t])+'" data-tip="'+esc(TERMS[t])+'">'+esc(t)+'<sup>?</sup></abbr>';
+const re=new RegExp("\\b("+Object.keys(TERMS).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");
+const ann=s=>String(s??"—").split(re).map(x=>TERMS[x]?term(x):esc(x)).join("");
+const hex=x=>"0x"+x.toString(16).toUpperCase().padStart(2,"0");
+const opts=xs=>xs.map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join("");
+const nums=Object.keys(limits),flags=["mask","global","clock"],choices=["mode","blockKind","background"];
+$("preset").innerHTML=opts(PRESETS.map(p=>[p.id,p.id+" — "+p.title]));$("mode").innerHTML=opts(Object.entries(MODES));
+function choose(){const p=PRESETS.find(x=>x.id===$("preset").value);for(const k of [...nums,...choices])$(k).value=p[k];for(const k of flags)$(k).checked=p[k];run()}
+function run(){try{const p=PRESETS.find(x=>x.id===$("preset").value),c={...p};for(const k of nums)c[k]=Number($(k).value);for(const k of flags)c[k]=$(k).checked;for(const k of choices)c[k]=$(k).value;data=simulate(c);cursor=0;$("err").textContent="";$("out").hidden=false;$("save").disabled=false;render()}catch(e){data=null;$("err").textContent=e.message;$("out").hidden=true;$("save").disabled=true}}
+const tiles=(id,items)=>{$(id).innerHTML=items.map(([a,b])=>'<div class="tile"><small>'+ann(a)+'</small><b>'+esc(b)+'</b></div>').join("")};
+const COLORS={WORK:"#2563eb",POLL:"#d97706",SERVICE:"#92400e",ISR:"#7c3aed",IDLE:"#cbd5e1",RESUME:"#64748b"};
+function render(){
+ const {config:c,result:r,journal:j}=data;
+ $("goal").textContent=c.goal+" (цель исходного пресета)";$("heading").textContent=MODES[c.mode];
+ tiles("metrics",[["Совпадения Timer1",r.generated],["Фронты D9",r.transitions],["ACK / W1C",r.accepted],["Завершено CPU",r.complete],["merged",r.merged],["pending / в ISR",r.pending+" / "+r.inFlight],["Работа main",r.slots.WORK+" / "+c.horizon],["Опросов",r.checks],["IRQ",r.irqCount],["Задержка CPU, слоты",r.latency?r.latency.min+"–"+r.latency.max:"—"]]);
+ $("balance").textContent="События: "+r.generated+" = "+r.accepted+" ACK/W1C + "+r.merged+" merged + "+r.pending+" pending. Принято: "+r.accepted+" = "+r.complete+" завершено + "+r.inFlight+" в ISR. "+(r.balanceOK?"PASS":"FAIL");
+ $("allocation").innerHTML='<div class="alloc">'+Object.entries(r.slots).map(([k,v])=>v?'<div style="background:'+COLORS[k]+';width:'+100*v/c.horizon+'%" title="'+k+': '+v+'"></div>':"").join("")+'</div><div class="legend">'+Object.entries(r.slots).map(([k,v])=>'<span><i style="background:'+COLORS[k]+'"></i>'+ann(k)+': '+v+'</span>').join("")+'</div>';
+ const modes=Object.keys(MODES).filter(mode=>!(c.background==="idle"&&["poll","coop"].includes(mode)));
+ $("compare").innerHTML=modes.map(mode=>{let q=simulate({...c,mode}).result;return '<tr class="'+(mode===c.mode?'selected':'')+'"><td>'+esc(MODES[mode])+'</td><td>'+q.generated+'</td><td>'+q.transitions+'</td><td>'+q.accepted+'</td><td>'+q.complete+'</td><td>'+q.merged+'</td><td>'+q.pending+'/'+q.inFlight+'</td><td>'+q.slots.WORK+'</td><td>'+q.slots.POLL+'/'+q.slots.SERVICE+'</td><td>'+q.slots.ISR+'</td><td>'+q.slots.IDLE+'</td><td>'+(q.latency?q.latency.min+"–"+q.latency.max:"—")+'</td></tr>'}).join("");
+ $("journal").innerHTML=j.map(s=>'<tr data-n="'+s.t+'"><td>'+s.t+'</td><td>'+s.event+'</td><td>'+ann(s.role)+'</td><td>'+s.I+'</td><td>'+s.OCF1A+'</td><td>'+s.ack+'</td><td>'+s.completion+'</td><td>'+s.pin+'</td><td>'+s.merged+'</td><td>'+ann(s.detail)+'</td></tr>').join("");
+ $("step").max=j.length-1;draw();
+}
+function draw(){
+ if(!data)return;const s=data.journal[cursor=Math.max(0,Math.min(data.journal.length-1,cursor))];$("step").value=cursor;
+ $("here").innerHTML='<b>Слот '+s.t+' · '+ann(s.role)+'</b><p>'+ann(s.detail)+'</p>';
+ tiles("current",[["I (условно)",s.I],["OCF1A",s.OCF1A],["OCIE1A",s.OCIE1A],["COM1A",s.COM1A],["D9",s.pin],["Остаток ISR",s.remaining],["TIFR1",hex(s.TIFR1)],["TIMSK1",hex(s.TIMSK1)],["TCCR1A",hex(s.TCCR1A)],["TCCR1B",hex(s.TCCR1B)]]);
+ document.querySelectorAll("tr[data-n]").forEach(x=>x.classList.toggle("selected",Number(x.dataset.n)===cursor));
+ timeline();
+}
+function timeline(){
+ const j=data.journal,n=j.length,x=i=>69+i*675/n;let g='<svg viewBox="0 0 760 211" role="img" aria-label="Временная диаграмма событий, D9, CPU, флага"><rect width="760" height="211" fill="#fff"/>';
+ for(let i=0;i<n;i++){let p=j[i],xx=x(i);g+='<rect x="'+xx+'" y="17" width="'+(675/n-.35)+'" height="21" fill="'+COLORS[p.role]+'"><title>'+esc("Слот "+i+" "+p.role)+'</title></rect>';if(i%Math.ceil(n/16)===0)g+='<text x="'+xx+'" y="12" font-size="9" text-anchor="middle">'+i+'</text>';if(p.event)g+='<path d="M'+xx+' 43 v12 l-3 -4 m3 4 l3 -4" stroke="#0f766e" stroke-width="1.5" fill="none"/>';if(p.blocked)g+='<rect x="'+xx+'" y="183" width="'+675/n+'" height="8" fill="#dc2626" fill-opacity=".4"/>'}
+ for(const [k,y,label,col] of [["pin",81,"D9","#15803d"],["OCF1A",109,"OCF1A","#d97706"],["marker",137,"CPU mark","#7c3aed"],["I",165,"I","#2563eb"]]){let d="M"+x(0)+" "+(y-j[0][k]*15);for(let i=1;i<n;i++)d+=" H"+x(i)+" V"+(y-j[i][k]*15);d+=" H"+x(n);g+='<text x="5" y="'+(y-3)+'" font-size="11">'+label+'</text><path d="'+d+'" stroke="'+col+'" fill="none" stroke-width="2"/>'}
+ g+='<text x="5" y="52" font-size="11">Событие</text><text x="5" y="190" font-size="10">Занят</text><line x1="'+x(cursor)+'" x2="'+x(cursor)+'" y1="13" y2="192" stroke="#111827" stroke-dasharray="3 3"/><text x="400" y="206" text-anchor="middle" font-size="11">Условные слоты; события в начале слота, состояния после обработки</text></svg>';$("timeline").innerHTML=g;
+}
+function tip(e){const a=e.target.closest("[data-tip]");if(a){$("tiptext").textContent=a.dataset.tip;$("tip").hidden=false}}
+document.addEventListener("mouseover",tip);document.addEventListener("focusin",tip);document.addEventListener("click",tip);document.addEventListener("keydown",e=>{if(e.key==="Escape")$("tip").hidden=true;if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-tip]")){e.preventDefault();tip(e)}});
+$("close").onclick=()=>$("tip").hidden=true;$("preset").onchange=choose;$("run").onclick=run;$("prev").onclick=()=>{cursor--;draw()};$("next").onclick=()=>{cursor++;draw()};$("last").onclick=()=>{cursor=data.journal.length-1;draw()};$("step").oninput=()=>{cursor=Number($("step").value);draw()};$("journal").onclick=e=>{const t=e.target.closest("tr[data-n]");if(t){cursor=Number(t.dataset.n);draw()}};
+$("test").onclick=()=>{const r=selfTests();$("testout").textContent=r.tests.map(t=>(t.ok?"PASS ":"FAIL ")+t.name+(t.error?" "+t.error:"")).join("\n")+"\n"+r.tests.filter(t=>t.ok).length+"/"+r.tests.length+" PASS · "+r.count+" combinations"};
+$("save").onclick=()=>{if(!data)return;const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="NANO-04.10-"+data.config.id+"-"+data.config.mode+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$("glossary").innerHTML=Object.keys(TERMS).map(term).join(" · ");$("preset").value="P8";choose();
+</script></body></html>
