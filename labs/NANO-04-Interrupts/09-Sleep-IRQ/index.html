@@ -1,0 +1,134 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-04.9 — IRQ и sleep</title><style>
+*{box-sizing:border-box}body{margin:0;color:#18253a;background:#edf2f7;font:16px/1.5 system-ui,Arial,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 8px}header p{margin:3px 0;color:#d4e5f8}main{max-width:1220px;margin:auto;padding:16px}section{background:white;border:1px solid #d5e0eb;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.check{flex-direction:row;align-items:center;padding:8px 0}input,select,button{font:inherit}select,input[type=number]{width:100%;padding:8px;border:1px solid #9aacc0;border-radius:6px;color:#18253a;background:white}input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}button{border:0;border-radius:7px;padding:9px 16px;background:#1d4ed8;color:white;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:disabled{opacity:.5;cursor:default}button:focus-visible,abbr:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar input[type=range]{flex:1;min-width:120px}.metrics,.ops,.bits{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.bits{grid-template-columns:repeat(8,minmax(0,1fr));margin:6px 0}.tile,.op,.bit{background:#f1f5f9;border:1px solid #dce5ef;border-radius:7px;padding:10px}.tile small,.op small,.bit small{display:block;color:#52647a}.tile b{font-size:20px;overflow-wrap:anywhere}.op{font:14px ui-monospace,monospace}.bit{text-align:center;padding:5px 2px}.bit b{font:bold 22px ui-monospace,monospace}.active{background:#e0edff!important;outline:2px solid #2563eb;outline-offset:-2px}svg{display:block;width:100%;height:auto}.scroll{overflow:auto;max-height:520px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid #e0e6ee;text-align:left;white-space:nowrap}td:last-child{white-space:normal;min-width:130px}th{position:sticky;top:0;background:#e7eef6}tr[data-n]{cursor:pointer}abbr[data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}sup{color:#2563eb;font-size:10px}#tip{position:sticky;bottom:8px;background:#163858;color:white;padding:14px;border:2px solid #77b8ff;border-radius:8px;z-index:5;box-shadow:0 3px 12px #0003}#close{float:right}#err{color:#b91c1c}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}.warning{font-weight:bold;color:#b45309;font-size:20px}.result{font-weight:bold;color:#166534;font-size:20px}footer{max-width:1200px;margin:auto;padding:16px;color:#52647a}a{color:#1d4ed8}
+</style></head><body><header><h1>NANO-04.9 — IRQ и sleep</h1><p>KONTAKTS · ATmega328PB · BROWSER MODEL v0.1.0</p><p>А. А. Малачевский · ORCID 0009-0008-6009-3196 · 14.12.2026</p></header><main><section><h2>1. Выберите опыт и параметры</h2><p>В исходном P3 IRQ возникает после проверки программного флага, но до SLEEP. Измените только протокол на безопасный, пересчитайте и сравните. Термины с «?» раскрывают пояснение.</p><div class="controls"><label>Учебный сценарий<select id="preset"></select></label><label>Режим SMCR.SM<select id="mode"></select></label><label>Основной источник<select id="source"></select></label><label>Протокол сна<select id="protocol"><option value="safe">CLI / проверка / SEI; SLEEP</option><option value="unsafe">Проверка при I=1 / SLEEP</option><option value="gap">CLI / SEI; NOP; SLEEP</option></select></label><label>Событие после N активных слотов<input type="number" id="delay" min="1" max="32"></label><label>Резерв WDT (слот, 0=нет)<input type="number" id="backup" min="0" max="39"></label><label class="check"><input type="checkbox" id="mask">Маска основного IRQ = 1</label><label class="check"><input type="checkbox" id="se">Установить SE перед SLEEP</label><label class="check"><input type="checkbox" id="ready">mailbox = 1 изначально</label></div><div class="bar"><button id="run">Рассчитать</button><button class="secondary" id="test">Самопроверка</button><button class="secondary" id="save">Экспорт JSON</button></div><p id="err" role="alert"></p><pre id="testout"></pre><p class="note">Конечная модель порядка операций, не потактовая симуляция. 40 условных слотов; одно событие каждого источника. IRQ, ISR и RETI укрупнены; CHECK/SET_SE/CLEAR_SE — условные операции, не одиночные инструкции. Начальное I=1; сон при I=0, reset, потребление тока, startup delay, busy-флаги ASSR вне модели. Sync Timer2 в глубоких режимах намеренно исключён. Standby/Extended Standby предполагают подходящий внешний кварц/резонатор. WDT и PCINT — идеализированные одиночные события; ADC начинается при входе в разрешённый сон.</p></section><div id="out"><section><h2>2. Итог опыта</h2><p id="goal"></p><p id="status"></p><div id="metrics" class="metrics"></div><p id="modeInfo"></p><p id="balances"></p></section><section><h2>3. Проследите CPU и SMCR</h2><div id="ops" class="ops"></div><div class="bar"><button class="secondary" id="prev">−1 запись</button><button class="secondary" id="next">+1 запись</button><input id="step" type="range" min="0" aria-label="Запись журнала"><button class="secondary" id="last">В конец</button></div><div id="here" aria-live="polite"></div><div id="bits"></div><div id="current" class="metrics"></div><div id="timeline"></div><p>Синий — main, зелёный — ISR, серый — ожидание. Диаграмма показывает состояния после слота; журнал — события внутри слота.</p></section><section><h2>4. Полный журнал</h2><div class="scroll"><table><thead><tr><th>Запись</th><th>Слот</th><th>Контекст</th><th>Операция</th><th>PC</th><th>I</th><th>SMCR</th><th>SRAM</th><th>Флаг/WDT</th><th>Счёт</th><th>Пояснение</th></tr></thead><tbody id="journal"></tbody></table></div></section></div><section><h2>5. Матрица выбранных источников</h2><div class="scroll"><table><thead><tr><th>Режим</th><th>SM</th><th>Timer1</th><th>Timer2 async</th><th>ADC</th><th>WDT IRQ</th><th>PCINT</th></tr></thead><tbody id="matrix"></tbody></table></div><p>Учебное подмножество возможностей при включённых периферии, маске и I; не полная таблица datasheet.</p></section><section><h2>6. Словарь и документы</h2><p id="glossary"></p><p><a href="01-THEORY.md">Теория</a> · <a href="02-PRACTICE.md">Практикум</a> · <a href="MODEL-TESTS.md">Проверки</a> · <a href="03-HARDWARE-PLAN.md">Аппаратная программа</a></p></section><div id="tip" hidden role="status"><button class="secondary" id="close" aria-label="Закрыть подсказку">×</button><span id="tiptext"></span></div></main><footer>Учебная модель. Все данные вычислены; аппаратных измерений нет.</footer><script>
+const VERSION="NANO-04.9 v0.1.0",HORIZON=40;
+const MODES=[["idle","Idle",0,"clkI/O и clkADC работают; CPU и Flash остановлены"],["adc","ADC Noise Reduction",1,"clkADC и асинхронные источники"],["down","Power-down",2,"генерируемые такты остановлены"],["save","Power-save",3,"Timer2 и асинхронные источники"],["standby","Standby",6,"внешний кварц работает, clkI/O остановлен"],["ext","Extended Standby",7,"внешний кварц работает; Timer2 и асинхронные источники"]];
+const SOURCES={T1:"Timer1 COMPA (sync)",T2S:"Timer2 COMPA (sync)",T2A:"Timer2 COMPA (async)",WDT:"Watchdog IRQ",PCINT:"Pin Change IRQ",ADC:"ADC complete"};
+const mk=(id,title,patch,goal)=>({id,title,mode:"idle",source:"T1",protocol:"safe",delay:9,backup:0,mask:true,se:true,ready:false,...patch,goal});
+const PRESETS=[
+mk("P1","SE=0: сон не разрешён",{se:false,delay:30},"SLEEP без SE не останавливает CPU."),
+mk("P2","Idle: Timer1",{},"Таймер работает, пока CPU спит."),
+mk("P3","Гонка проверки и сна",{protocol:"unsafe",delay:3},"IRQ обслужен до SLEEP: mailbox=1, нового запроса нет."),
+mk("P4","Правильно: SEI; SLEEP",{delay:3},"Тот же запрос удерживается флагом до SLEEP."),
+mk("P5","Гонка с резервным WDT",{protocol:"unsafe",delay:3,backup:16},"WDT выводит CPU из ошибочного ожидания."),
+mk("P6","Power-down: Timer1 остановлен",{mode:"down",backup:16},"Основной таймер не досчитывает; будит WDT."),
+mk("P7","Power-save: async Timer2",{mode:"save",source:"T2A"},"Таймер продолжает работу."),
+mk("P8","ADC Noise Reduction",{mode:"adc",source:"ADC",delay:4},"Преобразование после входа в сон; завершение будит CPU."),
+mk("P9","Power-down: WDT IRQ",{mode:"down",source:"WDT"},"Watchdog interrupt не reset."),
+mk("P10","Маска основного IRQ снята",{mask:false,backup:16},"Флаг установлен, но его ISR не обслужен."),
+mk("P11","Событие уже ожидает в SRAM",{ready:true,delay:30},"Пропуск сна при готовых данных."),
+mk("P12","Ошибка: SEI; NOP; SLEEP",{protocol:"gap",delay:3,backup:16},"SEI защищает только следующую инструкцию."),
+mk("P13","Power-down: PCINT",{mode:"down",source:"PCINT"},"Изменение входа пробуждает CPU."),
+mk("P14","Standby: генератор не равен clkI/O",{mode:"standby",backup:16},"Timer1 остановлен, хотя кварц работает."),
+mk("P15","Extended Standby: async Timer2",{mode:"ext",source:"T2A"},"Асинхронный Timer2 — источник пробуждения.")
+];
+const hex=n=>"0x"+n.toString(16).toUpperCase().padStart(2,"0");
+function permitted(m,s){return s==="WDT"||s==="PCINT"||(["T1","T2S"].includes(s)?m==="idle":s==="T2A"?["idle","adc","save","ext"].includes(m):s==="ADC"?["idle","adc"].includes(m):false)}
+function simulate(c){
+ if(!MODES.some(m=>m[0]===c.mode)||!Object.hasOwn(SOURCES,c.source)||!["safe","unsafe","gap"].includes(c.protocol)||![c.mask,c.se,c.ready].every(v=>typeof v==="boolean"))throw Error("Некорректная конфигурация");
+ if(!Number.isInteger(c.delay)||c.delay<1||c.delay>32||!Number.isInteger(c.backup)||c.backup<0||c.backup>39)throw Error("Событие 1–32, WDT 0–39");
+ if(c.source==="WDT"&&c.backup)throw Error("Один WDT: выключите резерв");
+ if(c.source==="T2S"&&c.mode!=="idle")throw Error("Sync Timer2 вне Idle исключён из модели; см. теорию");
+ const mode=MODES.find(m=>m[0]===c.mode),ops=c.protocol==="unsafe"?["NOP","CHECK","SET_SE","NOP","SLEEP","CLEAR_SE","DONE"]:c.protocol==="gap"?["CLI","CHECK","SET_SE","SEI","NOP","SLEEP","CLEAR_SE","DONE"]:["CLI","CHECK","SET_SE","SEI","SLEEP","CLEAR_SE","DONE"];
+ let I=1,SE=0,guard=0,pc=0,sleeping=false,ready=+c.ready,skip=false,progress=0,generated=0,ack=0,pending=0,wdGenerated=0,wdAck=0,wdPending=0,entries=0,wait=0,main=0,isr=0,wake=null,wakeAt=null,enterAt=null,readyAtSleep=null,checked=null,consumed=0,done=false,adcStarted=false;
+ const journal=[],states=[];
+ function snap(t,actor,op,detail){return {t,actor,op,detail,pc,I,SE,SMCR:(mode[2]<<1)|SE,guard,CPU:sleeping?"SLEEP":actor==="ISR"&&op!=="RETI"?"ISR":"RUN",ready,pending,wdPending,progress,generated,ack,wdGenerated,wdAck,entries,consumed}}
+ const log=(t,a,o,d)=>journal.push(snap(t,a,o,d));
+ log(-1,"INIT","INIT","I=1, SE=0; источник предварительно настроен");
+ for(let t=0;t<HORIZON&&!done;t++){
+ const eligible=c.source==="ADC"?adcStarted&&(!sleeping||permitted(c.mode,c.source)):!sleeping||permitted(c.mode,c.source);
+ if(!generated&&eligible){progress++;if(progress===c.delay){generated=1;pending=1;log(t,"HW","EVENT","Установлен флаг основного источника")}}
+ if(c.backup&&t===c.backup){wdGenerated=1;wdPending=1;log(t,"HW","WDIF","Резервный WDT сформировал IRQ")}
+ const p=!!(pending&&c.mask&&(!sleeping||permitted(c.mode,c.source))),w=!!wdPending;
+ const src=I&&!guard?(w&&(!p||c.source!=="PCINT")?"backup":p?"primary":null):null;
+ if(src){
+ if(sleeping){sleeping=false;wake=src==="backup"?"WDT резерв":c.source;wakeAt=t;log(t,"HW","WAKE","CPU возобновляет работу; startup delay вне модели")}
+ I=0;if(src==="primary"){pending=0;ack++}else{wdPending=0;wdAck++}
+ log(t,"ISR","ACK",src==="primary"?c.source:"WDT резерв");
+ if(src==="primary"){ready=1;log(t,"ISR","SET mailbox","SRAM mailbox=1")}else log(t,"ISR","RESCUE","Резерв не создаёт событие приложения");
+ I=1;guard=1;isr++;log(t,"ISR","RETI","Одна следующая инструкция main защищена");states.push({...snap(t,"ISR","RETI",""),slot:"ISR"});continue}
+ if(sleeping){wait++;log(t,"CPU","WAIT",eligible?"CPU спит; источник может работать":"CPU спит; основной источник остановлен");states.push({...snap(t,"CPU","WAIT",""),slot:"SLEEP"});continue}
+ const op=ops[pc];let detail="",oldGuard=guard;pc++;main++;
+ switch(op){
+ case "NOP":detail="Обычная инструкция";break;
+ case "CLI":I=0;detail="I=0; аппаратные события разрешены";break;
+ case "CHECK":checked=ready;skip=!!ready;detail="mailbox="+ready+(skip?"; пропуск сна":"; планируем сон");break;
+ case "SET_SE":SE=skip?0:+c.se;detail="SMCR.SE="+SE;break;
+ case "SEI":I=1;detail="Защита следующей инструкции";break;
+ case "SLEEP":if(skip)detail="Ветвь: SLEEP пропущена (условный слот)";else if(!SE)detail="SE=0: CPU не засыпает";else{sleeping=true;entries++;enterAt=t;readyAtSleep=ready;if(c.source==="ADC"&&permitted(c.mode,c.source))adcStarted=true;detail="CPU остановлен, PC продолжения="+pc+(ready?"; mailbox уже 1!":"")}break;
+ case "CLEAR_SE":SE=0;detail="SE=0 после возвращения";break;
+ case "DONE":consumed=ready;ready=0;done=true;detail="Продолжение main: забрано "+consumed;break;
+ default:throw Error("Неизвестный шаг")}
+ if(oldGuard)guard=0;if(op==="SEI")guard=1;
+ log(t,"main",op,detail);states.push({...snap(t,"main",op,""),slot:"MAIN"});
+ }
+ const status=done?(readyAtSleep===1?"MISSED_WAKE_RESCUED":skip?"SKIPPED_READY":entries===0?"NO_SLEEP":wake==="WDT резерв"?"RESCUE_WAKE":"RESUMED"):sleeping?(readyAtSleep===1?"MISSED_WAKE_WAIT":"WAIT_LIMIT"):"LIMIT";
+ const balanceOK=generated===ack+pending&&wdGenerated===wdAck+wdPending&&main+isr+wait===states.length;
+ return {version:VERSION,config:{...c},ops,journal,states,result:{status,mode:mode[1],I,SE,SMCR:(mode[2]<<1)|SE,pc,ready,checked,skip,progress,generated,ack,pending,wdGenerated,wdAck,wdPending,entries,enterAt,wake,wakeAt,readyAtSleep,main,isr,wait,consumed,done,slots:states.length,balanceOK}};
+}
+function selfTests(){
+ const tests=[],test=(name,f)=>{try{tests.push({name,ok:!!f()})}catch(e){tests.push({name,ok:false,error:String(e)})}},R=PRESETS.map(p=>simulate(p).result),alt=(i,patch)=>simulate({...PRESETS[i-1],...patch}).result;
+ test("P1 SE=0",()=>R[0].entries===0&&R[0].status==="NO_SLEEP");
+ test("P2 Idle",()=>R[1].wake==="T1"&&R[1].ack===1&&R[1].consumed===1&&R[1].SE===0);
+ test("P3 missed wake",()=>R[2].status==="MISSED_WAKE_WAIT"&&R[2].ack===1&&R[2].pending===0&&R[2].ready===1&&R[2].entries===1);
+ test("P4 pending safely wakes",()=>R[3].wake==="T1"&&R[3].enterAt===4&&R[3].wakeAt===5&&R[3].consumed===1&&R[3].readyAtSleep===0);
+ test("P5 WDT rescue",()=>R[4].status==="MISSED_WAKE_RESCUED"&&R[4].ack===1&&R[4].wdAck===1&&R[4].consumed===1);
+ test("P6 Timer1 frozen",()=>R[5].generated===0&&R[5].wdAck===1&&R[5].wake==="WDT резерв"&&R[5].consumed===0);
+ test("P7 async Timer2",()=>R[6].wake==="T2A"&&R[6].consumed===1);
+ test("P8 ADC after SLEEP",()=>R[7].wake==="ADC"&&R[7].wakeAt===R[7].enterAt+4);
+ test("P9 WDT IRQ",()=>R[8].wake==="WDT"&&R[8].ack===1&&R[8].wdAck===0);
+ test("P10 pending masked",()=>R[9].pending===1&&R[9].ack===0&&R[9].wdAck===1);
+ test("P11 skip ready",()=>R[10].skip&&R[10].entries===0&&R[10].I===1&&R[10].consumed===1);
+ test("P12 SEI NOP",()=>R[11].status==="MISSED_WAKE_RESCUED"&&R[11].readyAtSleep===1);
+ test("P13 PCINT",()=>R[12].wake==="PCINT"&&R[12].ack===1);
+ test("P14 Standby",()=>R[13].generated===0&&R[13].wdAck===1);
+ test("P15 Extended Standby",()=>R[14].wake==="T2A");
+ test("Pair P3 change protocol only",()=>{const r=alt(3,{protocol:"safe"});return r.status==="RESUMED"&&r.ack===1&&r.consumed===1});
+ test("Event before check",()=>alt(3,{delay:1}).skip);
+ test("No wake: bounded model",()=>alt(6,{backup:0}).status==="WAIT_LIMIT");
+ test("Sync Timer2 Idle",()=>alt(2,{source:"T2S"}).wake==="T2S");
+ test("Reject deep sync Timer2",()=>{try{alt(7,{source:"T2S"});return false}catch{return true}});
+ test("Reject second WDT",()=>{try{alt(9,{backup:16});return false}catch{return true}});
+ test("Reject invalid delay",()=>{try{alt(2,{delay:0});return false}catch{return true}});
+ test("All presets conserve balances",()=>R.every(r=>r.balanceOK));
+ let count=0;test("Sweep balances and protected protocol",()=>{for(const m of MODES)for(const source of Object.keys(SOURCES)){if(source==="T2S"&&m[0]!=="idle")continue;for(const protocol of ["safe","unsafe","gap"])for(const delay of [1,3,5,9,24])for(const mask of [true,false])for(const se of [true,false]){const r=simulate({...PRESETS[1],mode:m[0],source,protocol,delay,mask,se,backup:source==="WDT"?0:16}).result;count++;if(!r.balanceOK||!se&&r.entries||protocol==="safe"&&r.readyAtSleep===1||r.done&&r.SE!==0)return false}}return true});
+ return {tests,R,count};
+}
+
+
+const TERMS={"CPU":"Central Processing Unit — ядро; инструкции не выполняются во сне.","IRQ":"Interrupt Request — запрос прерывания.","ISR":"Interrupt Service Routine — обработчик.","main":"Основная программа.","SMCR":"Sleep Mode Control Register: data 0x53 / I/O 0x33; SM bits 3:1 mask 0x0E; SE bit0 mask 0x01.","SE":"Sleep Enable — SMCR bit0; сам по себе не останавливает CPU.","SM":"Sleep Mode Select — SMCR bits 3:1.","SREG":"Status Register — data 0x5F / I/O 0x3F; I bit7 0x80.","I":"Глобальное разрешение IRQ, SREG bit7.","SLEEP":"Инструкция сна при SE=1.","CLI":"I=0; периферия продолжает работу.","SEI":"I=1; следующая инструкция исполняется перед ожидающим IRQ.","RETI":"Возврат из ISR; одна инструкция продолженного контекста защищена.","NOP":"Обычная инструкция без действия.","CHECK":"Условная проверка SRAM, не одна машинная инструкция.","SET_SE":"Условная установка SE.","CLEAR_SE":"Снятие разрешения сна.","DONE":"Завершение учебной транзакции.","mailbox":"Программный признак события в SRAM, не аппаратный флаг.","SRAM":"Static Random Access Memory — данные сохраняются при пробуждении.","PC":"Program Counter — индекс условного шага, не адрес Flash.","OCF":"Output Compare Flag: OCF1A TIFR1 data 0x36; OCF2A TIFR2 data 0x37; bit1 mask 0x02; W1C.","OCIE":"Output Compare Interrupt Enable: OCIE1A TIMSK1 data 0x6F, OCIE2A TIMSK2 data 0x70, bit1 0x02.","WDT":"Watchdog Timer — независимый генератор; здесь IRQ, не reset.","WDIF":"WDTCSR data 0x60 bit7 mask 0x80, флаг.","WDIE":"WDTCSR bit6 mask 0x40, разрешение IRQ.","WDE":"WDTCSR bit3 mask 0x08, reset enable.","W1C":"Write One to Clear — запись единицы очищает флаг.","ACK":"Принятие IRQ и условная очистка флага.","WAKE":"Пробуждение; задержка запуска вне модели.","WAIT":"CPU спит; исполнение main остановлено.","PCINT":"Pin Change Interrupt — изменение выбранного входа.","ADC":"Analog to Digital Converter: ADIF ADCSRA data 0x7A bit4 0x10, ADIE bit3 0x08.","ASSR":"Asynchronous Status Register data 0xB6, AS2 bit5 0x20; busy-флаги вне модели.","T1":"Timer1 COMPA, sync.","T2S":"Timer2 COMPA, sync; только Idle в модели.","T2A":"Timer2 COMPA, async; требуется соответствующий источник тактирования.","Power-down":"Основные генерируемые такты остановлены.","Power-save":"Режим сна с Timer2; здесь async.","Standby":"Внешний кварц работает, это не Idle."};
+const $=id=>document.getElementById(id);let data=null,cursor=0;
+const esc=s=>String(s??"—").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+function term(t){return '<abbr tabindex="0" role="button" aria-label="'+esc(t+": "+TERMS[t])+'" data-tip="'+esc(TERMS[t])+'">'+esc(t)+'<sup>?</sup></abbr>'}
+const re=new RegExp("\\b("+Object.keys(TERMS).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");
+function ann(t){return String(t??"—").split(re).map(x=>TERMS[x]?term(x):esc(x)).join("")}
+function options(items){return items.map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join("")}
+$("preset").innerHTML=options(PRESETS.map(p=>[p.id,p.id+" — "+p.title]));$("mode").innerHTML=options(MODES);$("source").innerHTML=options(Object.entries(SOURCES));
+function choose(){const p=PRESETS.find(x=>x.id===$("preset").value);for(const k of ["mode","source","protocol","delay","backup"])$(k).value=p[k];for(const k of ["mask","se","ready"])$(k).checked=p[k];run()}
+function run(){try{const p=PRESETS.find(x=>x.id===$("preset").value),c={...p};for(const k of ["mode","source","protocol"])c[k]=$(k).value;for(const k of ["delay","backup"])c[k]=Number($(k).value);for(const k of ["mask","se","ready"])c[k]=$(k).checked;data=simulate(c);cursor=0;$("err").textContent="";$("out").hidden=false;$("save").disabled=false;render()}catch(e){data=null;$("err").textContent=e.message;$("out").hidden=true;$("save").disabled=true}}
+const statusText={NO_SLEEP:"CPU не заснул",RESUMED:"Пробуждение основным IRQ",MISSED_WAKE_WAIT:"Гонка: CPU ждёт новое событие",MISSED_WAKE_RESCUED:"Гонка: резервный WDT разбудил CPU",RESCUE_WAKE:"Пробуждение резервным WDT",SKIPPED_READY:"Сон пропущен: данные готовы",WAIT_LIMIT:"CPU ждёт: граница модели",LIMIT:"Граница модели"};
+function tiles(id,items){$(id).innerHTML=items.map(([a,b])=>'<div class="tile"><small>'+ann(a)+'</small><b>'+esc(b)+'</b></div>').join("")}
+function render(){const {config:c,result:r,journal:j,ops}=data,m=MODES.find(x=>x[0]===c.mode);
+ $("goal").textContent=c.goal+" (цель исходного пресета)";$("status").textContent=statusText[r.status];$("status").className=r.status.startsWith("MISSED")||r.status==="WAIT_LIMIT"?"warning":"result";
+ tiles("metrics",[["Вход в сон",r.entries],["Источник wake",r.wake??"—"],["IRQ / резерв",r.ack+" / "+r.wdAck],["Забрано из mailbox",r.consumed],["Флаг pending",r.pending],["Слоты ожидания",r.wait]]);
+ $("modeInfo").textContent=m[1]+" · SM="+m[2].toString(2).padStart(3,"0")+" · "+m[3]+". Основной источник: "+(permitted(c.mode,c.source)?"может работать во сне":"не работает или не входит в подмножество wake")+".";
+ $("balances").textContent="Основные события: "+r.generated+" = "+r.ack+" ACK + "+r.pending+" pending. WDT: "+r.wdGenerated+" = "+r.wdAck+" + "+r.wdPending+". Слоты: "+r.slots+" = "+r.main+" main + "+r.isr+" ISR + "+r.wait+" WAIT. "+(r.balanceOK?"PASS":"FAIL");
+ $("ops").innerHTML=ops.map((op,i)=>'<div class="op"><small>PC '+i+'</small>'+ann(op)+'</div>').join("");
+ $("journal").innerHTML=j.map((s,i)=>'<tr data-n="'+i+'"><td>'+i+'</td><td>'+s.t+'</td><td>'+ann(s.actor)+'</td><td>'+ann(s.op)+'</td><td>'+s.pc+'</td><td>'+s.I+'</td><td>'+hex(s.SMCR)+'</td><td>'+s.ready+'</td><td>'+s.pending+'/'+s.wdPending+'</td><td>'+s.progress+'</td><td>'+ann(s.detail)+'</td></tr>').join("");$("step").max=j.length-1;draw()}
+function draw(){if(!data)return;const j=data.journal,s=j[cursor=Math.max(0,Math.min(j.length-1,cursor))];$("step").value=cursor;
+ $("here").innerHTML='<b>Запись '+cursor+' · слот '+s.t+' · '+ann(s.actor+" / "+s.op)+'</b><p>'+ann(s.detail)+'</p>';
+ tiles("current",[["CPU",s.CPU],["PC",s.pc],["I",s.I],["SE",s.SE],["mailbox",s.ready],["Основной флаг",s.pending],["WDIF",s.wdPending],["Счёт источника",s.progress],["Защита SEI/RETI",s.guard]]);
+ $("bits").innerHTML='<small>'+term("SMCR")+' = '+hex(s.SMCR)+'</small><div class="bits">'+Array.from({length:8},(_,i)=>{const b=7-i;return '<div class="bit"><small>'+b+' · '+(b===0?"SE":b<=3?"SM"+(b-1):"—")+'</small><b>'+((s.SMCR>>b)&1)+'</b></div>'}).join("")+'</div>';
+ document.querySelectorAll("tr[data-n]").forEach(t=>t.classList.toggle("active",Number(t.dataset.n)===cursor));document.querySelectorAll(".op").forEach((t,i)=>t.classList.toggle("active",i===s.pc));timeline(s.t)}
+function timeline(current){const a=data.states,n=a.length,x=i=>69+i*675/n;let g='<svg viewBox="0 0 760 184" role="img" aria-label="Условные слоты CPU и состояния"><rect width="760" height="184" fill="white"/>';const c={MAIN:"#2563eb",ISR:"#15803d",SLEEP:"#cbd5e1"};
+ for(let i=0;i<n;i++){let xx=x(i);g+='<rect x="'+xx+'" y="17" width="'+(675/n-.7)+'" height="22" fill="'+c[a[i].slot]+'"><title>'+esc("Слот "+i+" "+a[i].slot+" "+a[i].op)+'</title></rect>';if(i%Math.ceil(n/20)===0)g+='<text x="'+(xx+337.5/n)+'" y="12" font-size="9" text-anchor="middle">'+i+'</text>'}
+ for(const [k,y,label,col] of [["I",67,"I","#7c3aed"],["SE",95,"SE","#2563eb"],["pending",123,"FLAG","#d97706"],["ready",151,"SRAM","#15803d"]]){let d="M"+x(0)+" "+(y-a[0][k]*15);for(let i=1;i<n;i++)d+=" H"+x(i)+" V"+(y-a[i][k]*15);d+=" H"+x(n);g+='<text x="5" y="'+(y-3)+'" font-size="12">'+label+'</text><path d="'+d+'" stroke="'+col+'" fill="none" stroke-width="2"/>'}
+ if(current>=0)g+='<line x1="'+x(current)+'" x2="'+x(current)+'" y1="13" y2="155" stroke="#111827" stroke-dasharray="3 3"/>';g+='<text x="400" y="176" text-anchor="middle" font-size="11">Условные слоты, не такты CPU и не миллисекунды</text></svg>';$("timeline").innerHTML=g}
+function tip(e){const a=e.target.closest("[data-tip]");if(a){$("tiptext").textContent=a.dataset.tip;$("tip").hidden=false}}
+document.addEventListener("mouseover",tip);document.addEventListener("focusin",tip);document.addEventListener("click",tip);document.addEventListener("keydown",e=>{if(e.key==="Escape")$("tip").hidden=true;if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-tip]")){e.preventDefault();tip(e.target)}});
+$("close").onclick=()=>$("tip").hidden=true;$("preset").onchange=choose;$("run").onclick=run;$("prev").onclick=()=>{cursor--;draw()};$("next").onclick=()=>{cursor++;draw()};$("last").onclick=()=>{cursor=data.journal.length-1;draw()};$("step").oninput=()=>{cursor=Number($("step").value);draw()};$("journal").onclick=e=>{const t=e.target.closest("tr[data-n]");if(t){cursor=Number(t.dataset.n);draw()}};
+$("test").onclick=()=>{const r=selfTests();$("testout").textContent=r.tests.map(t=>(t.ok?"PASS ":"FAIL ")+t.name+(t.error?" "+t.error:"")).join("\n")+"\n"+r.tests.filter(t=>t.ok).length+"/"+r.tests.length+" PASS · "+r.count+" combinations"};
+$("save").onclick=()=>{if(!data)return;const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="NANO-04.9-"+data.config.id+"-"+data.config.protocol+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$("glossary").innerHTML=Object.keys(TERMS).map(term).join(" · ");$("matrix").innerHTML=MODES.map(m=>'<tr><td>'+esc(m[1])+'</td><td>'+m[2].toString(2).padStart(3,"0")+'</td>'+["T1","T2A","ADC","WDT","PCINT"].map(s=>'<td>'+(permitted(m[0],s)?"Да":"Нет")+'</td>').join("")+'</tr>').join("");
+$("preset").value="P3";choose();
+</script></body></html>
