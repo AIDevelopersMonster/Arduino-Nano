@@ -32,7 +32,7 @@ v0.2 · 11.12.2026 · 04.1 MODEL PASS; 04.2 HARDWARE PASS (14/14 выбранн�
 | [04.6](06-Latency-Jitter/README.md) | Латентность, джиттер, загрузка CPU · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) | BROWSER v0.1.0 CORE TESTS PASS 14/14; UI pending; [HARDWARE PASS_SELECTED_SCOPE H1–H5](06-Latency-Jitter/hardware/2026-12-12/) (6 сценариев, H4a — отдельная проверка CSV); H6 RESEARCH OPEN; МУ/итоговое видео предстоят |
 | [04.7](07-Priority-Nesting/README.md) | Конкуренция запросов, приоритеты, вложенность · [Видео](https://youtu.be/tj95JuLAj4E) | MODEL 17/17; P4 PASS; [H4 WEB PASS](07-Priority-Nesting/hardware/2026-12-13/H4-WEB/ACCEPTANCE.md); CLI PASS_SELECTED_SCOPE 7/7; МУ v1.0 RU подготовлены |
 | [04.8](08-Atomicity/README.md) | Атомарность, потеря событий, обмен с main | CORE 22/22; [P2 PASS](08-Atomicity/model/2026-12-13/ACCEPTANCE.md); HARDWARE PLAN |
-| 04.9 | IRQ и sleep | PLAN |
+| [04.9](09-Sleep-IRQ/README.md) | IRQ и sleep | CORE 24/24; [P3 PASS](09-Sleep-IRQ/model/2026-12-14/ACCEPTANCE.md); HARDWARE PLAN |
 | 04.10 | Автономная периферия, polling, IRQ | PLAN |
 
 Методика: теория → регистровая карта → имитатор → C/ASM и листинг → физический эксперимент → воспроизводимые результаты. Детализация 04.3–04.10 предварительная. Старый AVR Peripheral Lab работает с отключёнными глобальными прерываниями; его не изменяем. Отдельная прошивка, подключение и физические опыты требуют согласования. Urboot и fuse сохраняем. 2 MS/s при 16 МГц соответствует восьми номинальным тактам CPU на отсчёт, поэтому не позволяет непосредственно разрешить отдельные такты.
