@@ -1,19 +1,155 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-05.1H • Fast PWM — Hardware WEB</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#14263c;font:16px/1.45 system-ui,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1060px)/2))}h1{font-size:clamp(22px,3vw,32px);line-height:1.2;margin:0 0 8px}main{max-width:1090px;margin:auto;padding:16px}section{border:1px solid #d6e0e9;background:white;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:20px;margin-top:0}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}select,button{font:inherit;padding:9px 14px;border:1px solid #acbac9;border-radius:7px}button{background:#1d4ed8;color:white;border:0;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row label{min-width:180px;flex:1}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.metric{border:1px solid #dce5ef;background:#f1f5f9;border-radius:8px;padding:10px}.metric small{display:block;color:#54677a}.metric strong{display:block;font-size:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#edf2f7;padding:12px;border-radius:8px;font-size:13px}canvas{width:100%;height:auto;background:#f8fafc;border:1px solid #d6e0e9;border-radius:8px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}#status{font-weight:600;color:#1d4ed8;min-height:24px}#err{color:#b91c1c;white-space:pre-wrap}.muted{color:#52647a}
-</style></head><body><header><h1>NANO-05.1H — аппаратный Fast PWM</h1><div>KONTAKTS · ATmega328PB · HARDWARE WEB · AVRPWM/1</div></header>
+.term{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}abbr:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #2563eb;outline-offset:3px}#term-tip{position:fixed;z-index:100;max-width:min(370px,calc(100vw - 16px));background:#102541;color:white;padding:11px 14px;border:1px solid #91b9e8;border-radius:8px;box-shadow:0 6px 20px #0003;font:14px/1.45 system-ui;pointer-events:none}#term-tip[hidden]{display:none}</style></head><body><header><h1>NANO-05.1H — аппаратный Fast PWM</h1><div>KONTAKTS · ATmega328PB · HARDWARE WEB · AVRPWM/1</div></header>
 <main><section><h2>1. Подключение стенда</h2><p>CH0 → D6/OC0A, общий GND. Logic 2 Automation Server: 10430. Только один физический прибор. Снимите прежние перемычки, отключите ISP. Не подключайте активные нагрузки.</p>
-<div class="row"><label>COM-порт<select id="port"></select></label><button id="refresh" class="secondary">Обновить</button><button id="connect">INFO / подключить</button><button class="secondary" id="stop" disabled>STOP</button></div><p id="status" role="status">Не подключено</p><p id="err" role="alert"></p></section>
+<div class="row"><label>COM-порт<select id="port" data-tip="Последовательный COM-порт платы. Выберите свой USB-UART, например CH340."></select></label><button id="refresh" class="secondary">Обновить</button><button id="connect" data-tip="Прочитать INFO и VERSION, подтвердить нужную прошивку, затем безопасно остановить таймер.">INFO / подключить</button><button class="secondary" id="stop" data-tip="STOP: выключить драйвер D6, отключить COM и тактирование Timer0; при потере связи необходим сброс." disabled>STOP</button></div><p class="muted">Наведите курсор, нажмите на подчёркнутый термин или выберите его клавишей Tab, чтобы открыть подсказку.</p><p id="status" role="status">Не подключено</p><p id="err" role="alert"></p></section>
 <section><h2>2. Одиночный аппаратный эксперимент</h2>
-<div class="row"><label>Сценарий<select id="case"></select></label><button id="run" disabled>Выполнить и измерить</button></div><div id="exp" class="metrics"></div>
+<div class="row"><label>Сценарий<select id="case" data-tip="Выберите одиночный аппаратный эксперимент H1–H10 (H5A/H5B — два постоянных уровня)."></select></label><button id="run" data-tip="Настроить Timer0 через UART, прочитать регистры, выполнить реальный захват Logic 2, сохранить CSV/SAL/JSON и STOP." disabled>Выполнить и измерить</button></div><div id="exp" class="metrics"></div><p id="case-help" class="muted"></p><p id="capture-config" class="muted"></p>
 <p class="note">Захват производится после выхода в установившийся режим. H7/H8 подтверждают только регистры/STOP: электрический уровень входа не считается доказательством отключения драйвера.</p></section>
-<section><h2>3. Физические результаты Logic 2</h2><p id="result">Нет измерений.</p><div id="actual" class="metrics"></div><canvas id="wave" width="1000" height="210" aria-label="Реальные фронты из CSV"></canvas><p class="muted" id="archive"></p><details><summary>Readback и протокол (JSON)</summary><pre id="details"></pre></details></section></main>
+<section><h2>3. Физические результаты Logic 2</h2><p id="result">Нет измерений.</p><div id="actual" class="metrics"></div><p class="muted">Диаграмма CH0: HIGH / LOW, горизонтальная шкала в мкс.</p><canvas id="wave" width="1000" height="210" aria-label="Реальные фронты из CSV"></canvas><p class="muted" id="archive"></p><h3>Readback — регистры до захвата</h3><div id="readback" class="metrics"></div><details><summary>Readback и протокол UART (JSON)</summary><pre id="details"></pre></details></section><section><details><summary>Словарь терминов и сокращений</summary><dl id="glossary"></dl></details></section></main>
 <script>
 "use strict";
 const token="__SESSION_TOKEN__",el=id=>document.getElementById(id);
 let cases=[],connected=false,busy=false;
+const TERMS={
+"NANO-05.1H":"Аппаратная часть лаборатории NANO-05.1: измерение Fast PWM на реальном ATmega328PB.",
+"ATmega328PB":"Восьмибитный AVR-микроконтроллер с пятью аппаратными таймерами, используемый на нашей плате Arduino Nano.",
+"KONTAKTS":"Инженерно-образовательный цикл лабораторных работ.",
+"HARDWARE WEB":"Локальный браузерный интерфейс, который настраивает реальную плату через последовательный порт и запускает физический захват.",
+"AVRPWM/1":"Специализированный последовательный протокол лаборатории NANO-05.1H, версия протокола 1. Не протокол загрузчика.",
+"Fast PWM":"Fast Pulse Width Modulation — быстрый режим широтно-импульсной модуляции. В этой работе Timer0 считает 0…255 в одном направлении.",
+"PWM":"Pulse Width Modulation — широтно-импульсная модуляция (ШИМ): регулирование доли высокого уровня за период.",
+"Timer0":"Восьмибитный Timer/Counter0 — аппаратный счётчик ATmega328PB. Здесь режим WGM=3, TOP=255.",
+"WGM":"Waveform Generation Mode — биты режима формирования сигнала WGM02:0. В этой работе 3.",
+"TOP":"Верхняя граница счёта Timer0: 255 (0xFF). Следующий счётный такт — BOTTOM.",
+"BOTTOM":"Нижняя граница счёта Timer0: 0. Начало нового периода Fast PWM.",
+"CH0":"Channel 0 — цифровой канал 0 логического анализатора, подключённый к D6.",
+"OC0A":"Output Compare 0 A — внутренний аппаратный сигнал канала A Timer0; выходит на PD6, если разрешён выходной драйвер.",
+"PD6":"Port D bit 6 — бит 6 порта D ATmega328PB; на Arduino Nano вывод D6.",
+"D6":"Цифровой контакт D6 платы Arduino Nano; на ATmega328PB это PD6/OC0A.",
+"GND":"Ground — общая точка отсчёта напряжения. Соедините GND платы и анализатора.",
+"Logic 2":"Программа Saleae для записи и анализа сигналов логического анализатора.",
+"Automation Server":"Локальный сервер автоматизации Logic 2, к которому Python подключается по TCP 10430.",
+"10430":"Порт TCP интерфейса автоматизации Saleae Logic 2 на локальном компьютере.",
+"ISP":"In-System Programming — программирование через ISP-интерфейс. На время UART-прошивки и измерений отключите внешний программатор.",
+"COM-порт":"Последовательный порт Windows. На эталонном стенде CH340/COM4; на другом ПК номер может отличаться.",
+"COM4":"Пример имени последовательного порта Windows. Выберите реальный порт подключённой платы.",
+"COM":"В контексте Timer0: Compare Output Mode, режим работы выходного компаратора; в Windows COMn — последовательный порт.",
+"UART":"Universal Asynchronous Receiver/Transmitter — асинхронный последовательный интерфейс MCU. Монитор работает при 38400 8N1.",
+"INFO":"Команда чтения идентификатора протокола, модели MCU и номинальной тактовой частоты; не изменяет регистры.",
+"STOP":"Команда остановки Timer0 и отключения его выходного драйвера. При потере связи требуется сброс платы.",
+"OCR0A":"Output Compare Register 0 A — 8-битный порог сравнения канала A; адрес данных 0x47. В неинвертирующем Fast PWM доля HIGH=(OCR0A+1)/256.",
+"Предделитель":"Делитель системного такта Timer0. N=64 означает один такт таймера на 64 такта CPU; при 16 МГц это 4 мкс.",
+"N":"Коэффициент предделителя тактов Timer0: 1, 8, 64, 256 или 1024.",
+"COM0A":"Compare Output Mode 0 A — биты COM0A1:0 (TCCR0A[7:6]): 10 — неинвертирующий; 11 — инвертирующий.",
+"DDRD6":"Data Direction Register D, bit 6 (адрес данных 0x2A, маска 0x40). 1 — выход; 0 — вход, драйвер отключён.",
+"TCCR0A":"Timer/Counter Control Register 0 A, адрес данных 0x44: биты WGM01:00 и COM0A1:0. Например 0x83 при COM=10 и WGM=3.",
+"TCCR0B":"Timer/Counter Control Register 0 B, адрес данных 0x45: WGM02 и CS02:0. 0x03 — N=64, 0x02 — N=8, 0x00 — останов.",
+"TCNT0":"Timer/Counter Register 0, адрес данных 0x46: текущее 8-битное значение счётчика; меняется во время работы.",
+"TIMSK0":"Timer/Counter Interrupt Mask Register 0, адрес данных 0x6E. В этой лаборатории все прерывания Timer0 запрещены (0).",
+"PORTD6":"Бит управляющего регистра PORTD (адрес данных 0x2B, бит 6). Это значение защёлки GPIO, не измеренный электрический уровень D6 при аппаратном OC0A.",
+"Readback":"Повторное чтение регистров MCU после записи, до/после захвата или STOP. Это не электрическое измерение.",
+"readback":"Повторное чтение реальных регистров MCU; проверяется конфигурация, но не форма внешнего сигнала.",
+"MCU":"Microcontroller Unit — микроконтроллер.",
+"CPU":"Central Processing Unit — вычислительное ядро микроконтроллера.",
+"GPIO":"General Purpose Input/Output — универсальный цифровой вход/выход.",
+"8N1":"Формат UART: 8 бит данных, без бита чётности, один стоп-бит.",
+"МГц":"Мегагерц — миллион тактов или периодов в секунду.",
+"F_CPU":"Номинальная частота ядра CPU, 16 МГц в этом стенде.",
+"CS":"Clock Select — биты TCCR0B[2:0], выбор тактирования; 0 останавливает таймер.",
+"ШИМ":"Широтно-импульсная модуляция (PWM).",
+"HIGH":"Логический высокий уровень (1) цифрового сигнала относительно порога анализатора; это не измерение абсолютного напряжения.",
+"LOW":"Логический низкий уровень (0). При DDR=0 напряжение входа не следует выводить из уровня внутреннего OC0A.",
+"Период":"Интервал между двумя соседними одноимёнными фронтами устойчивого PWM. Для Fast PWM WGM=3 при N=64 номинально 1024 мкс.",
+"период":"Интервал между соседними передними фронтами устойчивого PWM.",
+"Частота":"Число периодов в секунду, f=1/T. Для постоянного уровня частота фронтов не определяется.",
+"частота":"Число периодов в секунду; номинальное и измеренное значения могут различаться.",
+"Заполнение":"Коэффициент заполнения D=t_HIGH/T, выраженный в процентах. Не путать со скважностью T/t_HIGH.",
+"Заполнение, %":"Доля времени HIGH в одном полном периоде, выраженная в процентах.",
+"Фронтов":"Количество изменений уровня CH0 (обоих направлений), не число полных периодов.",
+"Фронт":"Переход между LOW и HIGH или HIGH и LOW.",
+"такта":"Один интервал счётчика; при N=64 и номинальных 16 МГц — 4 мкс.",
+"мкс":"Микросекунда (10⁻⁶ секунды).",
+"Гц":"Герц — один период в секунду.",
+"MS/s":"Megasamples per second — миллионов отсчётов в секунду; 2 MS/s → шаг 0,5 мкс.",
+"2 MS/s":"Два миллиона цифровых отсчётов в секунду; шаг дискретизации 0,5 мкс.",
+"Glitch filter":"Фильтр коротких импульсов. В этой лаборатории не настраивается, чтобы не скрыть узкий импульс H4.",
+"CSV":"Comma-Separated Values — текстовый табличный экспорт реальных уровней каналов и времени из Logic 2.",
+"SAL":"Формат проекта захваченного сигнала Saleae Logic 2; открывается в Logic 2 для анализа.",
+"JSON":"JavaScript Object Notation — структурированный формат данных с результатами, регистрами, статусами и UART-логом.",
+"ZIP":"Архив результатов эксперимента: SAL, CSV, readback, UART, сводка, сборка и контрольные суммы.",
+"SHA256":"Secure Hash Algorithm 256-bit — контрольный хэш файлов; подтверждает совпадение байтов, не физическую достоверность.",
+"ELF":"Executable and Linkable Format — связанный AVR-образ с секциями, символами и отладочной информацией.",
+"HEX":"Intel HEX — адресованные данные Flash для загрузки приложения.",
+"LST":"Машинный листинг, дизассемблирование связанного AVR-кода.",
+"PASS_SELECTED_SCOPE":"Все запрошенные опыты выполнены в заявленных границах; H7/H8 не подтверждают импеданс выводов.",
+"PASS_SELECTED_WAVEFORM":"Реальные полные периодические циклы CH0 соответствуют заявленному допуску; это не калибровка частоты.",
+"PASS_NO_TRANSITIONS_IN_TIMED_CAPTURE":"В timed-захвате наблюдался ожидаемый постоянный уровень без изменений. SAL хранится, CSV может иметь только начальную строку.",
+"PIN_LEVEL_NOT_ASSERTED":"Электрический уровень не проверяется как критерий PIN; DDR=0/STOP подтверждаются чтением регистров.",
+"FAIL_OR_INCOMPLETE":"Реальная проверка не завершена или не соответствует критериям. Сохраните архив; не подменяйте его моделью.",
+"INCOMPLETE_OR_FAIL":"Весь запуск не принят: отсутствуют результаты, нарушен критерий или случился сбой.",
+"NOT_RUN":"Опыт или проверка не выполнены.",
+"PASS":"Проверка успешна в установленном объёме. Не означает проверку всех других режимов.",
+"PHYSICAL_CSV":"Источник величин — реальный цифровой CSV логического анализатора, а не программная модель.",
+"STOP подтверждён":"Чтение регистров подтвердило остановку CS=0 и отключение COM/DDR. Это не аппаратная аварийная кнопка.",
+"H1":"Аппаратный опыт базового PWM 50%, соответствует P1.",
+"H2":"Аппаратный опыт 25%, соответствует P2.",
+"H3":"Аппаратный опыт инверсии P2, соответствует P4.",
+"H4":"Аппаратный опыт минимального импульса, соответствует P5.",
+"H5A":"Аппаратный постоянный HIGH, соответствует P6.",
+"H5B":"Аппаратный постоянный LOW, соответствует P9.",
+"H6":"Аппаратный опыт с предделителем /8, соответствует P7.",
+"H7":"Аппаратная проверка DDR=0; уровень входа не утверждается.",
+"H8":"Включение H1 и затем STOP; проверка остановленного таймера и отключения драйвера.",
+"H9":"Аппаратный PWM 75%, соответствует P3.",
+"H10":"Аппаратный минимальный шаг заполнения, соответствует P10."
+};
+const tip=document.createElement("div");tip.id="term-tip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.append(tip);
+const termPattern=new RegExp("(?<![\\p{L}\\p{N}_])("+Object.keys(TERMS).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^$|()\[\]{}\\]/g,"\\$&")).join("|")+")(?![\\p{L}\\p{N}_])","gu");
+function decorate(text){
+ const f=document.createDocumentFragment(),s=String(text);let start=0;termPattern.lastIndex=0;
+ for(const m of s.matchAll(termPattern)){
+  if(m.index>start)f.append(document.createTextNode(s.slice(start,m.index)));
+  const a=document.createElement("abbr");a.textContent=m[0];a.tabIndex=0;a.dataset.tip=TERMS[m[0]];a.className="term";f.append(a);start=m.index+m[0].length;
+ }
+ if(start<s.length)f.append(document.createTextNode(s.slice(start)));return f;
+}
+function richSet(node,text){node.replaceChildren(decorate(text));}
+function enrichStatic(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+  const par=n.parentElement;if(!par||par.closest("script,style,pre,canvas,select,button,abbr,#term-tip,#glossary")||!n.data.trim())return NodeFilter.FILTER_REJECT;
+  termPattern.lastIndex=0;return termPattern.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+ }});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes)n.replaceWith(decorate(n.data));
+}
+let tipTarget=null,pinned=false;
+function positionTip(){
+ if(!tipTarget||!tipTarget.isConnected){hideTip();return;}
+ const r=tipTarget.getBoundingClientRect(),width=tip.offsetWidth,height=tip.offsetHeight;
+ const top=r.bottom+8+height<=innerHeight-8?r.bottom+8:Math.max(8,r.top-height-8);
+ tip.style.top=top+"px";tip.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+"px";
+}
+function showTip(target,keep=false){
+ if(!target||!target.dataset.tip)return;
+ if(tipTarget&&tipTarget!==target)tipTarget.removeAttribute("aria-describedby");
+ tipTarget=target;pinned=keep;tip.textContent=target.dataset.tip;tip.hidden=false;target.setAttribute("aria-describedby",tip.id);positionTip();
+}
+function hideTip(){
+ if(tipTarget)tipTarget.removeAttribute("aria-describedby");tipTarget=null;pinned=false;tip.hidden=true;
+}
+function trigger(e){return e.target instanceof Element?e.target.closest("[data-tip]"):null;}
+document.addEventListener("pointerover",e=>{const t=trigger(e);if(t&&!pinned)showTip(t);});
+document.addEventListener("pointerout",e=>{const t=trigger(e);if(t&&t===tipTarget&&!pinned&&(!(e.relatedTarget instanceof Node)||!t.contains(e.relatedTarget)))hideTip();});
+document.addEventListener("focusin",e=>{const t=trigger(e);if(t)showTip(t);});
+document.addEventListener("focusout",e=>{const t=trigger(e);if(t===tipTarget&&!pinned)hideTip();});
+document.addEventListener("click",e=>{const t=trigger(e);if(!t){hideTip();return;}if(t.matches("abbr")){if(t===tipTarget&&pinned)hideTip();else showTip(t,true);}});
+document.addEventListener("keydown",e=>{const t=trigger(e);if(e.key==="Escape")hideTip();else if(t?.matches("abbr")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(t===tipTarget&&pinned)hideTip();else showTip(t,true);}});
+window.addEventListener("resize",()=>{if(tipTarget)positionTip();});window.addEventListener("scroll",()=>{if(tipTarget)positionTip();},true);
+
 const fmt=v=>typeof v==="number"?v.toLocaleString("ru-RU",{maximumFractionDigits:6}):String(v);
-function cells(id,items){const root=el(id);root.replaceChildren();for(const [k,v] of items){const x=document.createElement("div"),a=document.createElement("small"),b=document.createElement("strong");x.className="metric";a.textContent=k;b.textContent=fmt(v);x.append(a,b);root.append(x);}}
+function cells(id,items){const root=el(id);root.replaceChildren();for(const [k,v] of items){const x=document.createElement("div"),a=document.createElement("small"),b=document.createElement("strong");x.className="metric";richSet(a,k);richSet(b,fmt(v));x.append(a,b);root.append(x);}}
 function draw(measure){
  const c=el("wave"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#52647a";ctx.font="17px system-ui";
  if(!measure||!measure.edges_preview?.length){ctx.fillText("Ожидание реального CSV",25,40);return;}
@@ -28,16 +164,16 @@ function draw(measure){
 }
 function controls(){el("run").disabled=busy||!connected;el("stop").disabled=busy||!connected;el("connect").disabled=busy;el("refresh").disabled=busy;el("case").disabled=busy;el("port").disabled=busy;}
 async function api(op,args={}){const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Lab-Token":token},body:JSON.stringify({op,...args})});const j=await r.json();if(!j.ok)throw Error(j.error);return j.result;}
-function expected(){const e=cases.find(x=>x.case===el("case").value);if(!e)return;cells("exp",[["OCR0A",e.ocr],["Предделитель",e.n],["COM0A",e.com===2?"10":"11"],["DDRD6",e.case==="H8"?"1 → 0":e.ddr],["Период",fmt(e.period_us)+" мкс"],["HIGH",fmt(e.high_us)+" мкс"],["Заполнение",fmt(e.duty*100)+" %"]]);}
-async function status(){const p=el("port").value,c=el("case").value;const r=await api("status");connected=r.connected;cases=r.cases;el("port").replaceChildren(...r.ports.map(x=>new Option(x,x)));if(r.ports.includes(p))el("port").value=p;else if(r.ports.includes("COM4"))el("port").value="COM4";el("case").replaceChildren(...cases.map(x=>new Option(x.case+" — "+x.label,x.case)));if(cases.some(x=>x.case===c))el("case").value=c;el("status").textContent=connected?r.identity.info+" | "+r.identity.version:"Не подключено";expected();}
+function expected(){const e=cases.find(x=>x.case===el("case").value);if(!e)return;cells("exp",[["OCR0A",e.ocr],["Предделитель",e.n],["COM0A",e.com===2?"10":"11"],["DDRD6",e.case==="H8"?"1 → 0":e.ddr],["Период",fmt(e.period_us)+" мкс"],["HIGH",fmt(e.high_us)+" мкс"],["Заполнение",fmt(e.duty*100)+" %"]]);richSet(el("case-help"),e.case+" — "+(TERMS[e.case]||e.label));}
+async function status(){const p=el("port").value,c=el("case").value;const r=await api("status");connected=r.connected;cases=r.cases;el("port").replaceChildren(...r.ports.map(x=>new Option(x,x)));if(r.ports.includes(p))el("port").value=p;else if(r.ports.includes("COM4"))el("port").value="COM4";el("case").replaceChildren(...cases.map(x=>new Option(x.case+" — "+x.label,x.case)));if(cases.some(x=>x.case===c))el("case").value=c;richSet(el("status"),connected?r.identity.info+" | "+r.identity.version:"Не подключено");richSet(el("capture-config"),"Запрошенная частота дискретизации: "+fmt(r.sample_rate/1000000)+" MS/s · CH0 · 0,30 с");expected();}
 async function work(fn){if(busy)return;busy=true;controls();el("err").textContent="";try{await fn();}catch(e){el("err").textContent=e.message;try{await status();}catch(_){connected=false;}}finally{busy=false;controls();}}
 el("refresh").onclick=()=>work(status);el("connect").onclick=()=>work(async()=>{await api("connect",{port:el("port").value});await status();});
-el("stop").onclick=()=>work(async()=>{const r=await api("stop");el("result").textContent="STOP подтверждён чтением регистров";el("details").textContent=JSON.stringify(r,null,2);});
+el("stop").onclick=()=>work(async()=>{const r=await api("stop");richSet(el("result"),"STOP подтверждён чтением регистров");el("details").textContent=JSON.stringify(r,null,2);});
 el("case").onchange=expected;
-el("run").onclick=()=>work(async()=>{el("result").textContent="Идёт настройка UART и физический захват…";el("archive").textContent="";el("details").textContent="";cells("actual",[]);draw(null);
+el("run").onclick=()=>work(async()=>{richSet(el("result"),"Идёт настройка UART и физический захват…");el("archive").textContent="";el("details").textContent="";cells("actual",[]);cells("readback",[]);draw(null);
  const out=await api("run",{case:el("case").value}),r=out.report.cases[0],m=r?.measurement;
- el("result").textContent=out.report.status+" · "+(r?.physical_status||"Нет захвата");
+ richSet(el("result"),out.report.status+" · "+(r?.physical_status||"Нет захвата"));
  if(m){cells("actual",[["Фронтов",m.transitions],["CSV строк",m.csv_rows],...(m.period_us?[["Период, мкс",m.period_us.mean],["HIGH, мкс",m.high_us.mean],["Частота, Гц",m.frequency_hz.mean],["Заполнение, %",m.duty_percent.mean]]:[])]);draw(m);}
- el("details").textContent=JSON.stringify(out.report,null,2);el("archive").textContent=out.archive;if(r?.errors?.length)el("err").textContent=r.errors.join("\n");await status();});
-draw(null);work(status);
+ if(r?.before_capture){const v=r.before_capture;const hx=n=>"0x"+n.toString(16).toUpperCase().padStart(2,"0");cells("readback",[["TCCR0A",hx(v.tccr0a)],["TCCR0B",hx(v.tccr0b)],["OCR0A",hx(v.ocr0a)],["DDRD6",v.ddrd6],["PORTD6",v.portd6],["TIMSK0",hx(v.timsk0)],["TCNT0",v.tcnt0]]);}el("details").textContent=JSON.stringify(out.report,null,2);richSet(el("archive"),"ZIP: "+out.archive);if(r?.errors?.length)el("err").textContent=r.errors.join("\n");await status();});
+for(const [term,desc] of Object.entries(TERMS)){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=term;dd.textContent=desc;el("glossary").append(dt,dd);}enrichStatic();draw(null);work(status);
 </script></body></html>
