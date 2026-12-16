@@ -130,3 +130,7 @@
 - [NANO-04.9 — IRQ и сон](labs/NANO-04-Interrupts/09-Sleep-IRQ/README.md) · [Видео](https://youtu.be/pCENz9G88L0).
 - [NANO-04.10 — Автономная периферия, polling и IRQ](labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/README.md) · [Видео](https://youtu.be/t14N87vylHs) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/NANO-04.10_RU%20%281%29.pdf).
 - **Финал NANO-04:** [Аннотация выхода книги](https://youtu.be/QbjPXEMsYf8) · [Книга «Аппаратные прерывания изнутри» (RU) — DOI / Zenodo](https://doi.org/10.5281/zenodo.25228833).
+
+### NANO-05 — аппаратный PWM ATmega328PB
+
+- **[Предварительная программа NANO-05](labs/NANO-05-PWM/README.md)** — восемь планируемых работ, начиная с одного периода Fast PWM. [Имитатор 05.1](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-05-PWM/01-Fast-PWM/index.html) · [Практикум P1–P10](labs/NANO-05-PWM/01-Fast-PWM/02-PRACTICE.md) · [Аппаратный план](labs/NANO-05-PWM/01-Fast-PWM/03-HARDWARE-PLAN.md). BROWSER MODEL CANDIDATE: 5159/5159 CORE PASS, аппаратная приёмка NOT RUN. Доработка существующего AVR Peripheral Lab — отдельный кандидат, не изменение принятой прошивки.

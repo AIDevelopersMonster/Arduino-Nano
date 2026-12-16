@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-05.1 — Аппаратный PWM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#18253a;font:16px/1.5 system-ui,Arial,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 10px}header p{margin:3px 0;color:#d4e5f8}main,footer{max-width:1220px;margin:auto;padding:16px}section{background:white;border:1px solid #d5e0eb;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.check{flex-direction:row;align-items:center;padding:8px 0}input,select,button{font:inherit}select,input[type=number]{width:100%;padding:8px;border:1px solid #9aacc0;border-radius:6px;background:white;color:#18253a}input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}button{border:0;border-radius:7px;padding:9px 16px;background:#1d4ed8;color:white;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:focus-visible,abbr:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar input[type=range]{flex:1;min-width:120px}.metrics,.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.metric,.cells span{background:#f1f5f9;border:1px solid #dce5ef;border-radius:8px;padding:10px}.metric small,.cells small{display:block;color:#52647a}.metric b{font-size:22px;font-variant-numeric:tabular-nums}.cells b{display:block;font:bold 20px ui-monospace,monospace}.scroll{overflow:auto}canvas{display:block;width:100%;min-width:720px;height:auto}.tip{background:#edf5ff;border:1px solid #a9c5e8;border-radius:8px;padding:10px 12px;color:#23466d;min-height:44px}abbr[data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}#error{color:#b91c1c}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}footer{color:#52647a}a{color:#1d4ed8}header a{color:white}#events{font-weight:600;color:#1d4ed8}.muted{color:#52647a}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dce5ef}th{background:#e7eef6}
+</style></head><body>
+<header><h1>NANO-05.1 — Как аппаратный PWM формирует один период</h1><p>KONTAKTS · ATmega328PB · BROWSER MODEL v0.1.0 CANDIDATE</p><p>А. А. Малачевский · ORCID 0009-0008-6009-3196 · 16.12.2026</p></header>
+<main><section><h2>1. Настройте Timer0</h2><p>Режим фиксирован: Fast PWM, <abbr tabindex="0" data-tip="WGM — Waveform Generation Mode, режим формирования сигнала. WGM02 (TCCR0B, bit 3, 0x08) = 0; WGM01:00 (TCCR0A, bits 1:0, mask 0x03) = 11.">WGM02:0 = 3</abbr>, <abbr tabindex="0" data-tip="TOP — верхняя граница счёта, 255 (0xFF). После неё TCNT0 возвращается к BOTTOM = 0.">TOP = 255</abbr>. Выберите опыт, измените один параметр, затем сравните результат.</p>
+<div class="controls"><label>Учебный сценарий<select id="preset"></select></label><label><span><abbr tabindex="0" data-tip="OCR0A — Output Compare Register 0 A, data address 0x47. Порог сравнения активного компаратора; реальные обновления буферизуются. Здесь значение уже установлено.">OCR0A</abbr> (0…255)</span><input id="ocr" type="number" min="0" max="255" step="1"></label><label><span><abbr tabindex="0" data-tip="N — коэффициент деления тактов. CS02:0 (TCCR0B data 0x45, mask 0x07) выбирает /1, /8, /64, /256 или /1024.">Предделитель N</abbr></span><select id="prescale"><option>1</option><option>8</option><option>64</option><option>256</option><option>1024</option></select></label><label><span><abbr tabindex="0" data-tip="COM0A1:0 — Compare Output Mode, TCCR0A data 0x44, bits 7:6 (mask 0xC0). 10 — неинвертирующий; 11 — инвертирующий.">Полярность COM0A</abbr></span><select id="polarity"><option value="0">Неинвертирующая, COM = 10</option><option value="1">Инвертирующая, COM = 11</option></select></label><label class="check"><input type="checkbox" id="ddr"><span><abbr tabindex="0" data-tip="DDRD6 — Data Direction Register D, data 0x2A, bit 6 (mask 0x40). 1 разрешает выход D6/OC0A; 0 означает вход, напряжение на контакте здесь не определяется.">DDRD6 = 1 (D6 — выход)</abbr></span></label></div>
+<div class="bar"><button id="run">Рассчитать</button><button id="test" class="secondary">Самопроверка</button><button id="save" class="secondary">Экспорт JSON</button></div><p id="error" role="alert"></p><div id="tip" class="tip" aria-live="polite">Наведите курсор, нажмите или перейдите клавишей Tab к подчёркнутому термину для пояснения.</div><pre id="testout" aria-live="polite"></pre>
+<p class="note">Это функциональная модель установившегося PWM, а не физический захват. Не моделируются запуск с произвольного TCNT, обновление буферов на лету, IRQ, электрические параметры и полный AVR. Смена регистра в интерфейсе означает новый устойчивый режим.</p></section>
+<section><h2>2. Измеряемые характеристики</h2><div class="metrics" id="metrics"></div><p id="explain"></p><div class="cells" id="regs"></div></section>
+<section><h2>3. Счётчик → сравнение → выход</h2><p>Два периода в тактах таймера. Синяя линия — TCNT0, зелёная — внутренний OC0A, жёлтая — логический уровень D6 при включённом выходном драйвере. Пунктир — порог OCR0A. Вертикальный курсор показывает выбранный такт.</p>
+<div class="scroll"><canvas id="wave" width="1100" height="340" aria-label="Диаграмма счёта TCNT0 и двух периодов PWM"></canvas></div>
+<div class="bar"><button class="secondary" id="prev">−1 такт</button><button class="secondary" id="next">+1 такт</button><input id="step" type="range" min="0" max="511" value="0" aria-label="Такт таймера"></div>
+<div class="cells" id="sample"></div><p id="events"></p><p class="muted">Уровень на интервале TCNT0 = OCR0A ещё соответствует предыдущему сравнению; граница изменения — следующий такт. При OCR0A = TOP выход постоянен (особый случай). Событие сравнения здесь — логическое условие, не точная временная модель установки флага.</p></section>
+<section><h2>4. Задания</h2><p>Проверьте P1–P10 из <a href="02-PRACTICE.md">практикума</a>. Для аппаратной части используется <a href="03-HARDWARE-PLAN.md">план испытаний</a>. <a href="01-THEORY.md">Теория и источники</a> · <a href="MODEL-TESTS.md">Модельные проверки</a> · <a href="../README.md">Программа NANO-05</a>.</p></section></main>
+<footer>Локальный HTML без сетевых зависимостей. Не управляет MCU и не обращается к COM/Logic 2.</footer><script>
+"use strict";
+const F_CPU=16000000, TOP=255, CS_BITS={1:1,8:2,64:3,256:4,1024:5};
+function compute(input){
+ const {ocr,prescaler,inverted,ddr}=input;
+ if(!Number.isInteger(ocr)||ocr<0||ocr>255||!Object.hasOwn(CS_BITS,prescaler)||typeof inverted!=="boolean"||typeof ddr!=="boolean") throw Error("OCR0A: целое 0–255; N: 1, 8, 64, 256, 1024.");
+ const periodTicks=TOP+1, highTicks=inverted?periodTicks-ocr-1:ocr+1;
+ const tickUs=prescaler/F_CPU*1e6;
+ return {input:{ocr,prescaler,inverted,ddr},periodTicks,highTicks,lowTicks:periodTicks-highTicks,tickUs,periodUs:periodTicks*tickUs,frequencyHz:F_CPU/(prescaler*periodTicks),highUs:highTicks*tickUs,duty:highTicks/periodTicks,pinDriven:ddr,constant:highTicks===0?"LOW":highTicks===periodTicks?"HIGH":null,registers:{TCCR0A:(inverted?0xc0:0x80)|3,TCCR0B:CS_BITS[prescaler],OCR0A:ocr,DDRD6:ddr?1:0}};
+}
+function sample(result,tick){
+ if(!Number.isInteger(tick)||tick<0) throw Error("Invalid tick");
+ const tcnt=tick%result.periodTicks, nonInverted=tcnt<=result.input.ocr?1:0;
+ const oc=result.input.inverted?1-nonInverted:nonInverted;
+ return {tick,tcnt,oc,pin:result.pinDriven?oc:null,timeUs:tick*result.tickUs,compare:tcnt===result.input.ocr,bottom:tcnt===0,top:tcnt===TOP};
+}
+const PRESETS=[
+{id:"P1",label:"P1 · 50 % — базовый период",ocr:127,prescaler:64,inverted:false,ddr:true},
+{id:"P2",label:"P2 · 25 % — изменяем OCR0A",ocr:63,prescaler:64,inverted:false,ddr:true},
+{id:"P3",label:"P3 · 75 % — изменяем OCR0A",ocr:191,prescaler:64,inverted:false,ddr:true},
+{id:"P4",label:"P4 · Инверсия P2",ocr:63,prescaler:64,inverted:true,ddr:true},
+{id:"P5",label:"P5 · OCR0A = 0 — узкий импульс",ocr:0,prescaler:64,inverted:false,ddr:true},
+{id:"P6",label:"P6 · OCR0A = 255 — постоянный HIGH",ocr:255,prescaler:64,inverted:false,ddr:true},
+{id:"P7",label:"P7 · N = 8 — быстрее, то же заполнение",ocr:127,prescaler:8,inverted:false,ddr:true},
+{id:"P8",label:"P8 · DDRD6 = 0 — нет драйвера вывода",ocr:127,prescaler:64,inverted:false,ddr:false},
+{id:"P9",label:"P9 · OCR0A = 255, инверсия — LOW",ocr:255,prescaler:64,inverted:true,ddr:true},
+{id:"P10",label:"P10 · OCR0A = 128 — один шаг заполнения",ocr:128,prescaler:64,inverted:false,ddr:true}
+];
+function selfTest(){
+ const expected=[128,64,192,192,1,256,128,128,0,129];let total=0,passed=0,fails=[];
+ function check(name,condition){total++;if(condition)passed++;else fails.push(name)}
+ PRESETS.forEach((p,i)=>{const a=compute(p);check(p.id+" high ticks",a.highTicks===expected[i]);check(p.id+" register",a.registers.TCCR0A===(p.inverted?195:131)&&a.registers.TCCR0B===CS_BITS[p.prescaler]);check(p.id+" output",sample(a,0).pin===(p.ddr?sample(a,0).oc:null));});
+ check("P1 period",compute(PRESETS[0]).periodUs===1024);
+ check("P7 period",compute(PRESETS[6]).periodUs===128);
+ check("P1 frequency",compute(PRESETS[0]).frequencyHz===976.5625);
+ check("P10 increment",compute(PRESETS[9]).duty-compute(PRESETS[0]).duty===1/256);
+ check("Edge compare flags",sample(compute(PRESETS[0]),127).compare&&sample(compute(PRESETS[0]),255).top&&sample(compute(PRESETS[0]),256).bottom);
+ let combinations=0;
+ for(let ocr=0;ocr<=255;ocr++)for(const prescaler of [1,8,64,256,1024])for(const inverted of [false,true])for(const ddr of [false,true]){
+   const r=compute({ocr,prescaler,inverted,ddr});let count=0,pin=true,periodic=true;
+   for(let tick=0;tick<256;tick++){const a=sample(r,tick),b=sample(r,tick+256);count+=a.oc;pin=pin&&(a.pin===(ddr?a.oc:null));periodic=periodic&&(a.tcnt===tick&&a.oc===b.oc);}
+   check("exhaustive "+ocr+"/"+prescaler+"/"+inverted+"/"+ddr,count===r.highTicks&&r.highTicks+r.lowTicks===256&&pin&&periodic&&r.frequencyHz*r.periodUs===1e6);combinations++;
+ }
+ for(const invalid of [{...PRESETS[0],ocr:-1},{...PRESETS[0],ocr:256},{...PRESETS[0],ocr:12.5},{...PRESETS[0],prescaler:32}]){
+  let denied=false;try{compute(invalid)}catch{denied=true}check("invalid",denied);
+ }
+ return {total,passed,failures:fails,combinations};
+}
+
+const by=id=>document.getElementById(id);
+const fmt=(x,n=4)=>Number(x.toFixed(n)).toLocaleString("ru-RU",{maximumFractionDigits:n});
+const hex=x=>"0x"+x.toString(16).toUpperCase().padStart(2,"0");
+let result=null;
+function loadPreset(){
+ const p=PRESETS[Number(by("preset").value)];
+ by("ocr").value=p.ocr;by("prescale").value=p.prescaler;by("polarity").value=p.inverted?"1":"0";by("ddr").checked=p.ddr;run();
+}
+function renderCells(id,items){const el=by(id);el.replaceChildren();for(const [label,value] of items){const wrap=document.createElement(id==="metrics"?"div":"span");if(id==="metrics")wrap.className="metric";const a=document.createElement("small"),b=document.createElement("b");a.textContent=label;b.textContent=value;wrap.append(a,b);el.append(wrap);}}
+function run(){
+ try{
+  if(by("ocr").value.trim()==="")throw Error("Введите OCR0A.");
+  const input={ocr:Number(by("ocr").value),prescaler:Number(by("prescale").value),inverted:by("polarity").value==="1",ddr:by("ddr").checked};
+  result=compute(input);by("error").textContent="";
+  by("step").value=0;
+  renderCells("metrics",[["Частота счётного периода",fmt(result.frequencyHz)+" Гц"],["Период",fmt(result.periodUs)+" мкс"],["Доля HIGH OC0A",fmt(100*result.duty)+" %"],["HIGH OC0A",fmt(result.highUs)+" мкс"],["Один такт",fmt(result.tickUs)+" мкс"],["Уровень D6",!result.pinDriven?"Не управляется":result.constant?"Постоянный "+result.constant:"PWM"]]);
+  by("explain").textContent=(!result.pinDriven?"DDRD6 = 0: внутренний PWM существует, но драйвер D6 отключён. ":result.constant?"OC0A постоянен: период счётчика есть, но частота фронтов на выводе не измеряется. ":"")+ "Высокий уровень: "+result.highTicks+" из 256 тактов; частота = 16 МГц / (N × 256).";
+  renderCells("regs",[["TCCR0A (0x44)",hex(result.registers.TCCR0A)],["TCCR0B (0x45)",hex(result.registers.TCCR0B)],["OCR0A (0x47)",hex(result.registers.OCR0A)],["DDRD6 (0x2A, mask 0x40)",String(result.registers.DDRD6)]]);
+  renderStep();
+ }catch(e){by("error").textContent=e.message;result=null;by("metrics").replaceChildren();by("regs").replaceChildren();by("sample").replaceChildren();by("events").textContent="";by("explain").textContent="";by("wave").getContext("2d").clearRect(0,0,1100,340);}
+}
+function renderStep(){
+ if(!result)return;const tick=Number(by("step").value),s=sample(result,tick);
+ renderCells("sample",[["Такт",String(tick)],["t",fmt(s.timeUs)+" мкс"],["TCNT0",s.tcnt+" / "+hex(s.tcnt)],["OC0A",String(s.oc)],["D6",s.pin===null?"Вход / OC не управляет":String(s.pin)]]);
+ const events=[s.bottom?"BOTTOM (TCNT0 = 0)":null,s.top?"TOP (TCNT0 = 255)":null,s.compare?"TCNT0 = OCR0A":null].filter(Boolean);
+ by("events").textContent=events.length?events.join(" · "):"Обычный такт счётчика";
+ draw(tick);
+}
+function draw(cursor){
+ const c=by("wave"),ctx=c.getContext("2d"),W=c.width,H=c.height,x0=86,x1=W-28,dx=(x1-x0)/512;
+ const X=t=>x0+t*dx,Y=v=>157-v*100/255,Yoc=v=>235-35*v,Ypin=v=>307-35*v;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,W,H);
+ ctx.font="13px system-ui";ctx.fillStyle="#334155";
+ ctx.fillText("TCNT0",12,40);ctx.fillText("255",54,61);ctx.fillText("0",66,160);ctx.fillText("OC0A",12,219);ctx.fillText("D6",12,291);
+ ctx.fillText("HIGH",38,204);ctx.fillText("LOW",39,239);ctx.fillText("HIGH",38,275);ctx.fillText("LOW",39,310);
+ ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;
+ for(let t=0;t<=512;t+=64){ctx.beginPath();ctx.moveTo(X(t),52);ctx.lineTo(X(t),314);ctx.stroke();ctx.fillText(t===512?"512":String(t),X(t)-5,331);}
+ ctx.fillText("Такт таймера",10,331);
+ ctx.strokeStyle="#98aabd";ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(x0,Y(result.input.ocr));ctx.lineTo(x1,Y(result.input.ocr));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#334155";ctx.fillText("OCR0A = "+result.input.ocr,x0+6,Math.max(18,Math.min(177,Y(result.input.ocr)-5)));
+ function stepped(fn,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let y=fn(0);ctx.moveTo(X(0),y);for(let t=1;t<=512;t++){ctx.lineTo(X(t),y);const next=fn(t);ctx.lineTo(X(t),next);y=next;}ctx.stroke();}
+ stepped(t=>Y(sample(result,t).tcnt),"#2563eb",1.5);
+ stepped(t=>Yoc(sample(result,t).oc),"#0d9488",2.4);
+ if(result.pinDriven)stepped(t=>Ypin(sample(result,t).pin),"#b7791f",2.4);
+ else {ctx.strokeStyle="#94a3b8";ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(x0,288);ctx.lineTo(x1,288);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#64748b";ctx.fillText("Вход — уровень не определяется",x0+12,281);}
+ ctx.strokeStyle="#c2410c";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(cursor),41);ctx.lineTo(X(cursor),314);ctx.stroke();ctx.fillStyle="#c2410c";ctx.fillText("t = "+cursor,Math.min(x1-50,X(cursor)+4),38);
+}
+function move(delta){by("step").value=Math.max(0,Math.min(511,Number(by("step").value)+delta));renderStep()}
+function exportJSON(){if(!result){by("error").textContent="Сначала рассчитайте корректный режим.";return;}const obj={schema:"NANO-05.1/model/0.1.0",evidence:"BROWSER_MODEL_NOT_HARDWARE",configuration:result.input,derived:result,selected:sample(result,Number(by("step").value)),samples:Array.from({length:512},(_,t)=>sample(result,t))};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="NANO-05.1-model.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
+PRESETS.forEach((p,i)=>{const option=document.createElement("option");option.value=i;option.textContent=p.label;by("preset").append(option)});
+by("preset").addEventListener("change",loadPreset);by("run").addEventListener("click",run);by("step").addEventListener("input",renderStep);by("prev").addEventListener("click",()=>move(-1));by("next").addEventListener("click",()=>move(1));by("save").addEventListener("click",exportJSON);
+by("test").addEventListener("click",()=>{const t=selfTest();by("testout").textContent=t.passed+"/"+t.total+" PASS; "+t.combinations+" полных комбинаций. "+(t.failures.length?t.failures.join(", "):"Ошибок нет. Это проверки модели, не измерения.")});
+const defaultTip=by("tip").textContent;
+for(const a of document.querySelectorAll("abbr[data-tip]"))for(const event of ["mouseenter","focus","click"])a.addEventListener(event,()=>by("tip").textContent=a.dataset.tip);
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")by("tip").textContent=defaultTip;});
+loadPreset();
+
+</script></body></html>
