@@ -1,7 +1,7 @@
 # NANO-05.1 — Как аппаратный PWM формирует один период
 
 А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · 16.12.2026  
-**BROWSER MODEL v0.1.0 CANDIDATE — 5159/5159 CORE PASS (5120 конфигураций); аппаратная приёмка NOT RUN.**
+**BROWSER MODEL v0.1.0 CANDIDATE — 5159/5159 CORE PASS (5120 конфигураций); WEB SMOKE P1/P2/P5 PASS; приёмка автора и аппаратная приёмка NOT RUN.**
 
 [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-05-PWM/01-Fast-PWM/index.html) · [Теория](01-THEORY.md) · [Практикум P1–P10](02-PRACTICE.md) · [Модельные тесты](MODEL-TESTS.md) · [Аппаратный план](03-HARDWARE-PLAN.md) · [Программа NANO-05](../README.md).
 
