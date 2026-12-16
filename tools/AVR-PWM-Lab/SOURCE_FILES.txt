@@ -1,0 +1,11 @@
+README.md
+SOURCE_FILES.txt
+Start-PWM.ps1
+Install-PWM.ps1
+firmware/monitor.c
+firmware/verify_image.py
+firmware/build_manifest.py
+service/server.py
+service/requirements.txt
+web/index.html
+tests/test_core.py

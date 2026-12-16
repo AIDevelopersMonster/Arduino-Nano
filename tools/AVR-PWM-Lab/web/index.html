@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-05.1H • Fast PWM — Hardware WEB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#14263c;font:16px/1.45 system-ui,sans-serif}header{background:#102541;color:white;padding:22px max(16px,calc((100vw - 1060px)/2))}h1{font-size:clamp(22px,3vw,32px);line-height:1.2;margin:0 0 8px}main{max-width:1090px;margin:auto;padding:16px}section{border:1px solid #d6e0e9;background:white;border-radius:12px;padding:18px;margin:12px 0}h2{font-size:20px;margin-top:0}label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}select,button{font:inherit;padding:9px 14px;border:1px solid #acbac9;border-radius:7px}button{background:#1d4ed8;color:white;border:0;cursor:pointer}button.secondary{color:#19385c;background:#e4edf7}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row label{min-width:180px;flex:1}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.metric{border:1px solid #dce5ef;background:#f1f5f9;border-radius:8px;padding:10px}.metric small{display:block;color:#54677a}.metric strong{display:block;font-size:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#edf2f7;padding:12px;border-radius:8px;font-size:13px}canvas{width:100%;height:auto;background:#f8fafc;border:1px solid #d6e0e9;border-radius:8px}.note{border-left:4px solid #d97706;padding:9px 12px;background:#fff7e7}#status{font-weight:600;color:#1d4ed8;min-height:24px}#err{color:#b91c1c;white-space:pre-wrap}.muted{color:#52647a}
+</style></head><body><header><h1>NANO-05.1H — аппаратный Fast PWM</h1><div>KONTAKTS · ATmega328PB · HARDWARE WEB · AVRPWM/1</div></header>
+<main><section><h2>1. Подключение стенда</h2><p>CH0 → D6/OC0A, общий GND. Logic 2 Automation Server: 10430. Только один физический прибор. Снимите прежние перемычки, отключите ISP. Не подключайте активные нагрузки.</p>
+<div class="row"><label>COM-порт<select id="port"></select></label><button id="refresh" class="secondary">Обновить</button><button id="connect">INFO / подключить</button><button class="secondary" id="stop" disabled>STOP</button></div><p id="status" role="status">Не подключено</p><p id="err" role="alert"></p></section>
+<section><h2>2. Одиночный аппаратный эксперимент</h2>
+<div class="row"><label>Сценарий<select id="case"></select></label><button id="run" disabled>Выполнить и измерить</button></div><div id="exp" class="metrics"></div>
+<p class="note">Захват производится после выхода в установившийся режим. H7/H8 подтверждают только регистры/STOP: электрический уровень входа не считается доказательством отключения драйвера.</p></section>
+<section><h2>3. Физические результаты Logic 2</h2><p id="result">Нет измерений.</p><div id="actual" class="metrics"></div><canvas id="wave" width="1000" height="210" aria-label="Реальные фронты из CSV"></canvas><p class="muted" id="archive"></p><details><summary>Readback и протокол (JSON)</summary><pre id="details"></pre></details></section></main>
+<script>
+"use strict";
+const token="__SESSION_TOKEN__",el=id=>document.getElementById(id);
+let cases=[],connected=false,busy=false;
+const fmt=v=>typeof v==="number"?v.toLocaleString("ru-RU",{maximumFractionDigits:6}):String(v);
+function cells(id,items){const root=el(id);root.replaceChildren();for(const [k,v] of items){const x=document.createElement("div"),a=document.createElement("small"),b=document.createElement("strong");x.className="metric";a.textContent=k;b.textContent=fmt(v);x.append(a,b);root.append(x);}}
+function draw(measure){
+ const c=el("wave"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#52647a";ctx.font="17px system-ui";
+ if(!measure||!measure.edges_preview?.length){ctx.fillText("Ожидание реального CSV",25,40);return;}
+ const points=measure.edges_preview.slice(0,9), x0=80,x1=960,hi=50,lo=145,first=points[0][0],last=points.at(-1)[0];
+ ctx.fillText("CH0",12,32);ctx.fillText("HIGH",8,hi+5);ctx.fillText("LOW",12,lo+5);
+ const constant=points.length===1;
+ if(constant){ctx.fillText("CSV: только начальный уровень, без фронтов; время не масштабировано",80,185);ctx.strokeStyle="#0d9488";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,points[0][1]?hi:lo);ctx.lineTo(x1,points[0][1]?hi:lo);ctx.stroke();return;}
+ const X=t=>x0+(t-first)/(last-first)*(x1-x0),Y=s=>s?hi:lo;
+ ctx.strokeStyle="#0d9488";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(first),Y(points[0][1]));
+ for(let i=1;i<points.length;i++){ctx.lineTo(X(points[i][0]),Y(points[i-1][1]));ctx.lineTo(X(points[i][0]),Y(points[i][1]));}
+ ctx.stroke();ctx.fillText(fmt(first)+" мкс",x0,185);ctx.fillText(fmt(last)+" мкс",x1-100,185);
+}
+function controls(){el("run").disabled=busy||!connected;el("stop").disabled=busy||!connected;el("connect").disabled=busy;el("refresh").disabled=busy;el("case").disabled=busy;el("port").disabled=busy;}
+async function api(op,args={}){const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Lab-Token":token},body:JSON.stringify({op,...args})});const j=await r.json();if(!j.ok)throw Error(j.error);return j.result;}
+function expected(){const e=cases.find(x=>x.case===el("case").value);if(!e)return;cells("exp",[["OCR0A",e.ocr],["Предделитель",e.n],["COM0A",e.com===2?"10":"11"],["DDRD6",e.case==="H8"?"1 → 0":e.ddr],["Период",fmt(e.period_us)+" мкс"],["HIGH",fmt(e.high_us)+" мкс"],["Заполнение",fmt(e.duty*100)+" %"]]);}
+async function status(){const p=el("port").value,c=el("case").value;const r=await api("status");connected=r.connected;cases=r.cases;el("port").replaceChildren(...r.ports.map(x=>new Option(x,x)));if(r.ports.includes(p))el("port").value=p;else if(r.ports.includes("COM4"))el("port").value="COM4";el("case").replaceChildren(...cases.map(x=>new Option(x.case+" — "+x.label,x.case)));if(cases.some(x=>x.case===c))el("case").value=c;el("status").textContent=connected?r.identity.info+" | "+r.identity.version:"Не подключено";expected();}
+async function work(fn){if(busy)return;busy=true;controls();el("err").textContent="";try{await fn();}catch(e){el("err").textContent=e.message;try{await status();}catch(_){connected=false;}}finally{busy=false;controls();}}
+el("refresh").onclick=()=>work(status);el("connect").onclick=()=>work(async()=>{await api("connect",{port:el("port").value});await status();});
+el("stop").onclick=()=>work(async()=>{const r=await api("stop");el("result").textContent="STOP подтверждён чтением регистров";el("details").textContent=JSON.stringify(r,null,2);});
+el("case").onchange=expected;
+el("run").onclick=()=>work(async()=>{el("result").textContent="Идёт настройка UART и физический захват…";el("archive").textContent="";el("details").textContent="";cells("actual",[]);draw(null);
+ const out=await api("run",{case:el("case").value}),r=out.report.cases[0],m=r?.measurement;
+ el("result").textContent=out.report.status+" · "+(r?.physical_status||"Нет захвата");
+ if(m){cells("actual",[["Фронтов",m.transitions],["CSV строк",m.csv_rows],...(m.period_us?[["Период, мкс",m.period_us.mean],["HIGH, мкс",m.high_us.mean],["Частота, Гц",m.frequency_hz.mean],["Заполнение, %",m.duty_percent.mean]]:[])]);draw(m);}
+ el("details").textContent=JSON.stringify(out.report,null,2);el("archive").textContent=out.archive;if(r?.errors?.length)el("err").textContent=r.errors.join("\n");await status();});
+draw(null);work(status);
+</script></body></html>
