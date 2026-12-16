@@ -4,7 +4,7 @@
 
 ## Видеокурс: с какого ролика начать
 
-**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 29 видео NANO (включая введение) и 17 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
+**[Открыть видеокурс KONTAKTS в порядке просмотра](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** — 34 видео NANO (включая введение) и 17 видео AVR. Два самостоятельных маршрута, ссылки на методики рядом с роликами. [Текстовый каталог с источниками](docs/VIDEO-INDEX-RU.md).
 
 ## Веб-программаторы KONTAKTS — запуск онлайн
 
@@ -114,13 +114,19 @@
 ### NANO-04 — аппаратные прерывания ATmega328PB
 
 - [Программа NANO-04](labs/NANO-04-Interrupts/README.md) · [Общая программа NANO](docs/NANO-COURSE.md).
-- [NANO-04 — все 11 видео в учебной последовательности](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts).
+- [NANO-04 — все 16 видео в учебной последовательности](https://aidevelopersmonster.github.io/Arduino-Nano/videos/#interrupts).
 - [NANO-04.1 — архитектура прерываний](labs/NANO-04-Interrupts/01-Architecture/README.md) · [Видео](https://youtu.be/3eVZEEbrg7k).
 - [NANO-04.2 — INT0 и INT1](labs/NANO-04-Interrupts/02-INT0-INT1/README.md) · **[Скачать PDF NANO-04.2 напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/02-INT0-INT1/NANO-04.2_INT0_INT1_Architecture_and_Laboratory_RU.pdf)** · [Протокол P1–P14](labs/NANO-04-Interrupts/02-INT0-INT1/RESULTS.md) · [Видео P9–P14](https://youtu.be/teEJPiBjg4Y). 14/14 выбранных аппаратных сценариев PASS.
 - [NANO-04.3 — PCINT](labs/NANO-04-Interrupts/03-PCINT/README.md): [имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/03-PCINT/index.html?v=03) · [протокол M1–M10](labs/NANO-04-Interrupts/03-PCINT/RESULTS.md) · [видео M1–M10](https://youtu.be/Mop8dy2Ndls) · [PDF напрямую](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3_PCINT_Architecture_and_Laboratory_RU.pdf). MODEL FUNCTIONAL PASS; [04.3H: аппаратный практикум](labs/NANO-04-Interrupts/03-PCINT/hardware/README.md); H1–H6, H10 HARDWARE PASS; H7–H9 — расчётные сценарии, аппаратная проверка отложена; этап курса завершён. [Видео](https://youtu.be/6uzG8dATvhY) · [PDF аппаратного практикума](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/03-PCINT/NANO-04.3H_PCINT_Hardware_Laboratory_RU.pdf).
 
-**Текущая работа NANO:** [04.6 — Латентность, джиттер, загрузка CPU](labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html).
+**NANO-04.6:** [04.6 — Латентность, джиттер, загрузка CPU](labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) · [Видео BROWSER MODEL](https://youtu.be/SbWM5UDDtEc) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html).
 
 - NANO-04.5 — [ISR, ABI, машинный код и контекст](labs/NANO-04-Interrupts/05-ISR-Context/README.md) · [Видео](https://youtu.be/Jss7v-m3k1Y) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html).
 
 - NANO-04.4 / 04.4H — [Видео](https://youtu.be/NXcQAPUFYIY) · [Методическое пособие PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [Браузерный имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html?v=1.0) · [Аппаратный стенд](tools/AVR-TimerIRQ-Lab/README.md).
+
+- [NANO-04.7 — Приоритеты и вложенность](labs/NANO-04-Interrupts/07-Priority-Nesting/README.md) · [Видео](https://youtu.be/tj95JuLAj4E).
+- [NANO-04.8 — Атомарность, потеря событий и обмен ISR ↔ main](labs/NANO-04-Interrupts/08-Atomicity/README.md) · [Видео](https://youtu.be/QNRGH9GniFI) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/08-Atomicity/NANO-04.8_RU.pdf).
+- [NANO-04.9 — IRQ и сон](labs/NANO-04-Interrupts/09-Sleep-IRQ/README.md) · [Видео](https://youtu.be/pCENz9G88L0).
+- [NANO-04.10 — Автономная периферия, polling и IRQ](labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/README.md) · [Видео](https://youtu.be/t14N87vylHs) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/NANO-04.10_RU%20%281%29.pdf).
+- **Финал NANO-04:** [Аннотация выхода книги](https://youtu.be/QbjPXEMsYf8) · [Книга «Аппаратные прерывания изнутри» (RU) — DOI / Zenodo](https://doi.org/10.5281/zenodo.25228833).

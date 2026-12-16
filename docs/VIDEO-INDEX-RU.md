@@ -2,7 +2,7 @@
 
 **[Открыть видеокаталог для зрителей](https://aidevelopersmonster.github.io/Arduino-Nano/videos/)** · [Канал KONTAKTS](https://www.youtube.com/@KONTAKTS) · [существующий плейлист AVR](https://www.youtube.com/playlist?list=PLVoFIRfTAAI7YuGq114TGkFuOenAWNWje)
 
-Дата ревизии: 14.12.2026. **48 уникальных видео (31 NANO вместе с введением и 17 AVR).** Источники: список YouTube Studio и ссылки, предоставленные автором 11–14.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
+Дата ревизии: 16.12.2026. **51 уникальное видео (34 NANO вместе с введением и 17 AVR).** Источники: список YouTube Studio и ссылки, предоставленные автором 11–16.12.2026; [снимок GitHub](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/c95b5a76a4e12f9bddc4d0565c46ae27536b30b7). Порядок — рекомендуемая последовательность изучения по документам GitHub, не дата публикации и не новые номера лабораторных работ. Названия в каталоге описывают темы по источникам, а не гарантируют буквальное совпадение с заголовками YouTube. Пропущенные ссылки явно обозначены. Доступность каждого видео и полный состав канала отдельно не проверены.
 
 Основной маршрут NANO: введение → подготовка измерительного стенда → GPIO → тактирование → таймеры → прерывания. AVR — отдельный маршрут подготовки инструментов. Короткие демонстрации помечены Shorts.
 
@@ -46,7 +46,7 @@
 
 ## NANO-04. Аппаратные прерывания
 
-В разделе зарегистрировано 13 роликов, включая итоговое видео NANO-04.9 от автора 14.12.2026. URL итогового видео NANO-04.8 пока не зарегистрирован. Номера слева — порядок просмотра в маршруте NANO.
+В разделе зарегистрировано 16 роликов: введение, лабораторные работы NANO-04.1–04.10 и финальная аннотация опубликованной книги. Номера слева — порядок просмотра в маршруте NANO.
 
 | Порядок | Тема | Длительность | Смотреть | Материалы | Источник URL |
 |---:|---|---:|---|---|---|
@@ -61,9 +61,11 @@
 | 27 | Прерывания пяти таймеров ATmega328PB — теория, имитаторы и аппаратные эксперименты · NANO-04.4 / NANO-04.4H | — | [YouTube](https://youtu.be/NXcQAPUFYIY) | [Документация](../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/04-Timer-IRQ/NANO-04.4_Timer_IRQ_Architecture_and_Laboratory_RU_series.pdf) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/04-Timer-IRQ/index.html?v=1.0) | [GitHub](../labs/NANO-04-Interrupts/04-Timer-IRQ/README.md) |
 | 28 | NANO-04.5 — Arduino Nano ATmega328PB ISR, ABI, машинный код и контекст | — | [YouTube](https://youtu.be/Jss7v-m3k1Y) | [Документация](../labs/NANO-04-Interrupts/05-ISR-Context/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/05-ISR-Context/index.html) · [Аппаратный стенд](../tools/AVR-Context-Lab/README.md) | [GitHub](../labs/NANO-04-Interrupts/05-ISR-Context/README.md) |
 | 29 | NANO-04.6 — Латентность, джиттер, загрузка CPU — Программный имитатор ATmega328PB | — | [YouTube](https://youtu.be/SbWM5UDDtEc) | [Документация](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/06-Latency-Jitter/index.html) · [Сценарий демонстрации](../labs/NANO-04-Interrupts/06-Latency-Jitter/04-VIDEO-DEMO-RU.md) | [GitHub](../labs/NANO-04-Interrupts/06-Latency-Jitter/README.md) |
-
 | 30 | NANO-04.7 — ATmega328PB изнутри: приоритеты и вложенность прерываний | — | [YouTube](https://youtu.be/tj95JuLAj4E) | [Документация](../labs/NANO-04-Interrupts/07-Priority-Nesting/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/07-Priority-Nesting/index.html) | URL от автора 13.12.2026 |
-| 31 | NANO-04.9 — ATmega328PB изнутри: IRQ, режимы сна и пробуждение процессора | — | [YouTube](https://youtu.be/pCENz9G88L0) | [Документация](../labs/NANO-04-Interrupts/09-Sleep-IRQ/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/09-Sleep-IRQ/index.html) | URL от автора 14.12.2026 |
+| 31 | NANO-04.8 — Атомарность, потеря событий и обмен ISR ↔ main | — | [YouTube](https://youtu.be/QNRGH9GniFI) | [Документация](../labs/NANO-04-Interrupts/08-Atomicity/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/08-Atomicity/index.html) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/08-Atomicity/NANO-04.8_RU.pdf) | URL от автора 16.12.2026 |
+| 32 | NANO-04.9 — ATmega328PB изнутри: IRQ, режимы сна и пробуждение процессора | — | [YouTube](https://youtu.be/pCENz9G88L0) | [Документация](../labs/NANO-04-Interrupts/09-Sleep-IRQ/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/09-Sleep-IRQ/index.html) | URL от автора 14.12.2026 |
+| 33 | NANO-04.10 — Автономная периферия, polling и IRQ | — | [YouTube](https://youtu.be/t14N87vylHs) | [Документация](../labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/README.md) · [Имитатор](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/index.html) · [PDF](https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/main/labs/NANO-04-Interrupts/10-Autonomous-Polling-IRQ/NANO-04.10_RU%20%281%29.pdf) | URL от автора 16.12.2026 |
+| 34 | Итоги NANO-04 — аннотация выхода книги «Аппаратные прерывания изнутри» | — | [YouTube](https://youtu.be/QbjPXEMsYf8) | [Книга (RU) · DOI / Zenodo](https://doi.org/10.5281/zenodo.25228833) · [Раздел курса](../labs/NANO-04-Interrupts/README.md) | URL от автора 16.12.2026 |
 
 ## AVR. Инструменты разработки и программирование
 
