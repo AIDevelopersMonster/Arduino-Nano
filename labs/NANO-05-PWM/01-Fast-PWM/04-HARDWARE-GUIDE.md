@@ -14,10 +14,10 @@
 
 ## 2. Установка одним блоком
 
-Ниже — закреплённая исходная ревизия `1d85c753d73da0f7d34a5154b6569f855a7b1cf6`. Команды выполняются в PowerShell 7 обычного пользователя. Скрипт проверяется по SHA256, затем скачивает все исходники именно из этой ревизии, сверяет их хэши, валидирует синтаксис PowerShell, создаёт изолированное окружение, устанавливает pyserial и logic2-automation. Чужие окружения и отличающиеся локальные файлы не перезаписываются. **-NoBuild** пока исключает компиляцию и любые действия с Flash.
+Ниже — закреплённая исходная ревизия `beb1e2e9e835b8bfeb97138f41f7ebbdbb0c68f6`. Команды выполняются в PowerShell 7 обычного пользователя. Скрипт проверяется по SHA256, затем скачивает все исходники именно из этой ревизии, сверяет их хэши, валидирует синтаксис PowerShell, создаёт изолированное окружение, устанавливает pyserial и logic2-automation. Чужие окружения и отличающиеся локальные файлы не перезаписываются. **-NoBuild** пока исключает компиляцию и любые действия с Flash.
 
 ```powershell
-$rev = '1d85c753d73da0f7d34a5154b6569f855a7b1cf6'
+$rev = 'beb1e2e9e835b8bfeb97138f41f7ebbdbb0c68f6'
 $installer = Join-Path $env:TEMP "Install-PWM-$($rev.Substring(0,12)).ps1"
 $url = "https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/$rev/tools/AVR-PWM-Lab/Install-PWM.ps1"
 Invoke-WebRequest -Uri $url -OutFile $installer
@@ -37,7 +37,7 @@ Unblock-File -LiteralPath $installer
 
 ```powershell
 [System.IO.Ports.SerialPort]::GetPortNames()
-$lab = Join-Path $env:USERPROFILE 'Desktop\NANO\AVR-PWM-Lab\versions\1d85c753d73d'
+$lab = Join-Path $env:USERPROFILE 'Desktop\NANO\AVR-PWM-Lab\versions\beb1e2e9e835'
 Set-Location $lab
 .\Start-PWM.ps1 -Action Probe -Port COM4
 .\Start-PWM.ps1 -Action Build
@@ -66,7 +66,7 @@ Probe читает INFO/VERSION текущего приложения по UART 
 ```powershell
 .\Start-PWM.ps1 -Action Web -Port COM4
 ```
-Открывается http://127.0.0.1:8770/. При необходимости нажмите INFO / подключить.
+Открывается http://127.0.0.1:8770/. При необходимости нажмите INFO / подключить. Все ключевые термины интерфейса снабжены всплывающими подсказками: наведите курсор, нажмите на подчёркнутый термин или выберите его клавишей Tab и Enter. Под диаграммой доступны чтения регистров и раскрываемый словарь.
 1. Выберите H1, нажмите **«Выполнить и измерить»**. Сервис по UART устанавливает регистры, читает их, ждёт установившийся режим, выполняет timed-захват, сохраняет SAL/CSV, показывает результат и выполняет STOP. Ожидание: T около 1024 мкс, HIGH около 512 мкс, f около 976,5625 Гц.
 2. Выберите H2, выполните и измерьте. Ожидание: T около 1024 мкс, HIGH около 256 мкс. Сравните с H1: частота неизменна.
 3. Выберите H4, выполните и измерьте. Ожидание: узкий импульс около 4 мкс, при 2 MS/s — около восьми отсчётов. Не называйте его постоянным LOW.
@@ -100,6 +100,22 @@ Probe читает INFO/VERSION текущего приложения по UART 
 | H9 | P3 | OCR=191 | 75%, HIGH 768 мкс |
 | H10 | P10 | OCR=128 | 50,390625%, HIGH 516 мкс |
 
-Критерии: ≥100 полных устойчивых периодов, номинальный тактовый допуск ±1% и дискретизация (2 Ts), HIGH сравнивается с измеренным T×D. Для постоянных уровней сохраняется timed SAL и CSV без фронтов; время окончания CSV может отсутствовать. H7/H8 проверяют регистры, не электрический импеданс. Не приписывать конкретному выводу наблюдение внутреннего OC при DDR=0. Точные погрешности и объём приёмки описаны в [README источника](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/1d85c753d73da0f7d34a5154b6569f855a7b1cf6/tools/AVR-PWM-Lab/README.md).
+Критерии: ≥100 полных устойчивых периодов, номинальный тактовый допуск ±1% и дискретизация (2 Ts), HIGH сравнивается с измеренным T×D. Для постоянных уровней сохраняется timed SAL и CSV без фронтов; время окончания CSV может отсутствовать. H7/H8 проверяют регистры, не электрический импеданс. Не приписывать конкретному выводу наблюдение внутреннего OC при DDR=0. Точные погрешности и объём приёмки описаны в [README источника](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/beb1e2e9e835b8bfeb97138f41f7ebbdbb0c68f6/tools/AVR-PWM-Lab/README.md).
 
-[Исходный комплект в GitHub (закреплённая версия)](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/1d85c753d73da0f7d34a5154b6569f855a7b1cf6/tools/AVR-PWM-Lab) · [Браузерный практикум P1–P10](02-PRACTICE.md).
+[Исходный комплект в GitHub (закреплённая версия)](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/beb1e2e9e835b8bfeb97138f41f7ebbdbb0c68f6/tools/AVR-PWM-Lab) · [Браузерный практикум P1–P10](02-PRACTICE.md).
+
+## Обновление WEB-подсказок для уже прошитого стенда
+
+Если лаборатория установлена по первоначальному комплекту без подсказок, остановите WEB (Ctrl+C). Обновление изменяет только HTML и учёт его хэша в локальном build-info, сохраняет старый HTML/манифест и не изменяет firmware/monitor.hex или receipt загрузки. Выполнять из существующего каталога лаборатории:
+
+```powershell
+$rev = 'beb1e2e9e835b8bfeb97138f41f7ebbdbb0c68f6'
+$patch = Join-Path $env:TEMP 'Update-WebTips.ps1'
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/AIDevelopersMonster/Arduino-Nano/$rev/tools/AVR-PWM-Lab/Update-WebTips.ps1" -OutFile $patch
+if ((Get-FileHash $patch -Algorithm SHA256).Hash -ne '95A71749C67F9A9F92F9E6EA9B2BAA393E9144F0316962BC4462A56A01F3DE47') { throw 'Patch SHA256 mismatch' }
+Unblock-File $patch
+& $patch -Revision $rev -Lab $PWD.Path
+.\Start-PWM.ps1 -Action Web -Port COM4
+```
+
+При иной конфигурации укажите `-Python` и `-Port`. Обновление проверено на уровне синтаксиса JS и совпадения исходников с SHA256; запуск обновлённого интерфейса на Windows после патча ещё требует проверки оператором. Новая установка по основному разделу уже содержит обновлённый интерфейс.
