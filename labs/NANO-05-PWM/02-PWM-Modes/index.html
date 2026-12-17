@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANO-05.2 — Fast, Phase Correct и Phase and Frequency Correct PWM</title>
+<style>
+:root{--ink:#172b3c;--muted:#597082;--blue:#245ba9;--amber:#a95915;--green:#087967;--bg:#edf3f7;--line:#d6e0e7;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#142c3e;color:#fff;padding:22px max(16px,calc((100vw - 1180px)/2));border-bottom:4px solid #21b7a5}header .eyebrow{font-size:12px;letter-spacing:1.6px;color:#a6d9d4;font-weight:650}h1{font-size:clamp(23px,3vw,34px);line-height:1.17;margin:5px 0 7px}header p{margin:0;color:#cde0eb}main{max-width:1210px;margin:auto;padding:16px}section{border:1px solid var(--line);border-radius:11px;background:var(--white);padding:17px;margin-bottom:12px}h2{font-size:19px;margin:0 0 10px}p{margin:7px 0}a{color:var(--blue)}.small{font-size:13px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}input,select,button{font:inherit;color:var(--ink);border:1px solid #b9c9d6;border-radius:6px;padding:8px;background:#fff;min-width:0}input[type=range]{width:100%;padding:0;accent-color:var(--blue)}input[type=checkbox]{accent-color:var(--blue)}button{cursor:pointer;background:#e8eff6}button:hover{background:#dce9f5}button.primary{background:#245ba9;color:white;border-color:#245ba9}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.term:focus-visible{outline:2px solid #008b85;outline-offset:3px}.term{border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}.tooltip{position:fixed;z-index:1000;background:#142c3e;color:white;font-size:13px;line-height:1.42;padding:9px 11px;border-radius:6px;max-width:min(330px,90vw);box-shadow:0 4px 16px #13263535;pointer-events:none}.note{border-left:3px solid #199887;background:#e9f5f2;padding:8px 11px;border-radius:3px;margin-top:10px}.warn{border-color:#c2821f;background:#fff6e6}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f2f6f9;font-size:12px;color:#526b7b}td{font-size:14px}.code{font:600 13px ui-monospace,Consolas,monospace}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend{font-size:12px;color:var(--muted)}canvas{display:block;width:100%;background:#fafcfd;border:1px solid #e4ebf0;border-radius:6px;touch-action:pan-y}.status{font-size:13px;font-weight:650;color:var(--green)}.error{color:#ab3026}.actions{padding-top:7px}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:9px 0}.metric{background:#f1f5f8;border-radius:6px;padding:9px;border:1px solid #e0e8ee}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{font-size:19px;font-variant-numeric:tabular-nums}footer{font-size:12px;color:var(--muted);padding:0 3px 20px}.hide{display:none!important}.caseinfo{min-height:44px}.num{font-variant-numeric:tabular-nums}details summary{cursor:pointer;font-weight:600} @media(max-width:600px){main{padding:9px}section{padding:12px}header{padding:16px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{padding:6px}.row button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">KONTAKTS · AVR LAB SERIES · BROWSER MODEL</div><h1>NANO-05.2 — Три режима <span data-term="PWM">PWM</span></h1><p>ATmega328PB · Однонаправленный и двунаправленный счёт · 16 МГц</p></header>
+<main>
+<section>
+<div class="row spread"><h2>1. Практикум</h2><span id="selfstatus" class="status" role="status">Самопроверка…</span></div>
+<div class="row"><label for="scenario">Опыт</label><select id="scenario" style="flex:1;min-width:190px"></select><button id="load" class="primary">Загрузить опыт</button><button id="check">Самопроверка</button></div>
+<div class="caseinfo"><p id="task"></p><p id="expect" class="small"></p></div>
+</section>
+<section>
+<h2>2. Настройка таймера</h2>
+<div class="formgrid">
+<label class="field"><span data-term="Timer">Таймер</span><select id="timer"><option value="0">Timer0 (8 бит)</option><option value="2">Timer2 (8 бит)</option><option value="1">Timer1 (16 бит)</option><option value="3">Timer3 (16 бит)</option><option value="4">Timer4 (16 бит)</option></select></label>
+<label class="field"><span data-term="TOP">TOP</span><input id="top" type="number" min="3" max="1023" step="1" value="255"></label>
+<label class="field"><span data-term="OCR" id="ocrlabel">OCR0A</span><input id="ocr" type="number" min="0" max="255" step="1" value="127"></label>
+<label class="field"><span data-term="N">Предделитель N</span><select id="prescale"></select></label>
+<label class="field"><span data-term="COM">Полярность COM</span><select id="invert"><option value="0">10 — прямая</option><option value="1">11 — инверсная</option></select></label>
+</div>
+<p class="small" id="family"></p>
+<div class="row"><label><input id="write" type="checkbox"> Показать одну запись нового <span data-term="OCR">OCR</span></label></div>
+<div id="writefields" class="formgrid hide">
+<label class="field">Новый OCR (не крайний)<input id="nextocr" type="number" min="1" max="254" value="191"></label>
+<label class="field">Такт записи до первого TOP<input id="writetick" type="number" min="1" max="254" value="96"></label>
+</div>
+<p id="writeinfo" class="small hide">Значение сначала попадает в буфер, затем в активный компаратор. TOP неизменен; переходы крайних значений здесь не моделируются.</p>
+<div class="row actions"><button id="apply" class="primary">Рассчитать</button><span class="small" id="configstatus"></span></div>
+</section>
+<section>
+<h2>3. Расчётные характеристики</h2>
+<div class="summary"><div class="metric"><span>Такт таймера</span><strong id="ticktime"></strong></div><div class="metric"><span>Отношение частот Fast / Phase</span><strong id="ratio"></strong></div><div class="metric"><span data-term="TOP">TOP одинаков для режимов</span><strong id="topmetric"></strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>Режим</th><th><span data-term="WGM">WGM</span></th><th>Тактов</th><th>Период, мкс</th><th>Частота счёта периода, Гц</th><th><span data-term="HIGH">HIGH, мкс</span></th><th>Заполнение</th><th>Перенос <span data-term="OCR">OCR</span></th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="metricnote" class="small"></p>
+</section>
+<section>
+<div class="row spread"><h2>4. Сравнение на одной шкале времени</h2><label class="small">Масштаб <select id="zoom"><option value="0">Весь интервал</option><option value="64">64 такта</option><option value="16">16 тактов</option></select></label></div>
+<div class="row legend"><span><span class="dot" style="background:#3979c4"></span><span data-term="TCNT">TCNT</span> — счётчик</span><span><span class="dot" style="background:#14957f"></span><span data-term="OC">OCnA</span> — выход компаратора</span><span><span class="dot" style="background:#b08a4a"></span><span data-term="OCR">активный OCR</span> (пунктир)</span><span><span class="dot" style="background:#c66f31"></span>курсор</span></div>
+<canvas id="graph" role="img" aria-label="Графики счётчиков и PWM по одной временной шкале; значения на курсоре в следующей таблице"></canvas>
+<div class="row actions"><button id="minus">−1 такт</button><button id="plus">+1 такт</button><button id="zero">К началу</button><input id="cursor" type="range" min="0" max="1020" value="0" aria-label="Выбранный такт" style="flex:1;min-width:100px"><label>Такт <input id="cursorNumber" type="number" min="0" max="1020" value="0" style="width:82px"></label></div>
+<div class="row small"><strong id="cursorread"></strong><span>Щёлкните по графику или передвиньте курсор.</span></div>
+<div class="tablewrap"><table><thead><tr><th>Режим</th><th><span data-term="TCNT">TCNT</span></th><th>Направление</th><th>Активный <span data-term="OCR">OCR</span></th><th>Буфер</th><th><span data-term="OC">OCnA</span></th><th>Событие</th></tr></thead><tbody id="readout"></tbody></table></div>
+<p class="small">Начальное состояние — условный установившийся цикл. Действие сравнения показано на следующей границе такта, как в NANO-05.1. Это дискретная модель логики таймера, а не модель задержек физического вывода или флагов прерывания.</p>
+</section>
+<section>
+<h2>5. Регистры и выводы</h2>
+<div class="tablewrap"><table><thead><tr><th>Режим</th><th><span data-term="TCCR" id="tccralabel">TCCRnA</span></th><th><span data-term="TCCR" id="tccrblabel">TCCRnB</span></th><th>Источник <span data-term="TOP">TOP</span></th><th><span data-term="OC" id="oclabel">OCnA</span></th></tr></thead><tbody id="registers"></tbody></table></div>
+<p class="small">Показаны конфигурации независимых опытов; регистры не записываются в реальную плату. <span data-term="DDR">DDR</span> должен разрешать соответствующий физический выход. Для Timer2 — синхронное тактирование.</p>
+<div class="row"><button id="export" class="primary">Скачать <span data-term="JSON">JSON</span> опыта</button><span id="exportstatus" class="small" role="status"></span></div>
+</section>
+<section><h2>6. Формулы и границы</h2><p>Fast: P = TOP+1 тактов; HIGH = OCR+1 при прямой полярности. Phase Correct и Phase and Frequency Correct: P = 2·TOP; HIGH = 2·OCR. T = P·N / 16 МГц, f = 1/T. Заполнение — доля HIGH в периоде. Инверсия меняет HIGH на P−HIGH.</p><p>OCR=TOP — постоянный HIGH (прямая полярность) во всех выбранных режимах. При OCR=0 Fast даёт один такт HIGH, двунаправленные режимы — постоянный LOW. Для постоянного уровня частота в таблице относится к счётчику, а не к фронтам вывода.</p><p>При постоянных TOP и OCR обе двунаправленные формы совпадают. Различие — перенос из буфера на TOP либо BOTTOM. В этой лаборатории TOP для 16-битного семейства задаётся ICRn и удерживается постоянным; весь диапазон 16 бит, альтернативный TOP=OCRnA, динамический TOP и переходы крайних значений будут исследованы отдельно.</p><details><summary>Документация производителя и практикум</summary><ul><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-DC3E9A73-6060-4D00-B333-F6C41BBE8608.html">Microchip: Timer0 Fast PWM</a></li><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-84F2A2B9-F89A-42D0-82ED-F68B853BEDC5.html">Microchip: Timer0 Phase Correct PWM</a></li><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-BBB0C2F2-448F-47A8-B5C4-5A1BB71895B9.html">Microchip: Timer1/3/4 Phase and Frequency Correct</a></li><li><a href="https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/labs/NANO-05-PWM/02-PWM-Modes/02-PRACTICE.md">Практикум P1–P10</a> · <a href="../01-Fast-PWM/index.html">NANO-05.1</a></li></ul></details></section>
+<footer>А. А. Малачевский · KONTAKTS · v0.1 · 17.12.2026 · BROWSER MODEL — не аппаратная приёмка.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TERMS={
+PWM:'Pulse Width Modulation — широтно-импульсная модуляция: длительность высокого уровня изменяется при заданном периоде.',
+Timer:'Timer/Counter — аппаратный таймер-счётчик; его разрядность ограничивает диапазон значений.',
+TOP:'Верхняя граница счёта. BOTTOM — нижняя граница, 0. Для Timer0/2 здесь TOP=255; для Timer1/3/4 TOP=ICRn.',
+BOTTOM:'Нижняя граница счёта (0).', OCR:'Output Compare Register — регистр сравнения. Записанная величина в PWM переносится из буфера в активное значение на заданной границе.',
+TCNT:'Timer/Counter Register — текущее значение счётчика.',
+OC:'Output Compare — логический выход блока сравнения. n — номер таймера, A — канал A. Видимость на ножке зависит от DDR и мультиплексора.',
+COM:'Compare Output Mode — биты режима выхода сравнения. 10: прямой PWM, 11: инверсный.',
+N:'Делитель частоты тактирования таймера. Один такт = N/16 МГц в данной модели.',
+WGM:'Waveform Generation Mode — биты выбора режима формирования сигнала.',
+TCCR:'Timer/Counter Control Register — управляющий регистр; A содержит COM и младшие WGM, B — старшие WGM и CS.',
+ICR:'Input Capture Register — в выбранных 16-битных режимах используется как TOP, а не как регистр захвата входа.',
+DDR:'Data Direction Register — настройка направления соответствующего вывода порта.',
+HIGH:'Высокий логический уровень (1); LOW — низкий уровень (0).',
+Fast:'Fast PWM — однонаправленный счёт, сброс в ноль после TOP.',
+PC:'Phase Correct PWM — двунаправленный счёт, перенос OCR на TOP.',
+PFC:'Phase and Frequency Correct PWM — двунаправленный счёт, перенос OCR на BOTTOM; только Timer1/3/4.',
+CS:'Clock Select — биты выбора делителя источника такта.',
+JSON:'JavaScript Object Notation — текстовый формат экспорта параметров и модельных данных.'
+};
+const fmt=(x,n=4)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:n});
+const hex=x=>'0x'+x.toString(16).toUpperCase().padStart(2,'0');
+const tip=(s,key)=>'<span class="term" data-term="'+key+'" tabindex="0">'+s+'</span>';
+const modes=[
+{id:'fast',name:'Fast PWM',short:'Fast',term:'Fast',color:'#245ba9',latch:'BOTTOM'},
+{id:'pc',name:'Phase Correct',short:'Phase Correct',term:'PC',color:'#087967',latch:'TOP'},
+{id:'pfc',name:'Phase & Frequency Correct',short:'Phase & Freq.',term:'PFC',color:'#a95915',latch:'BOTTOM'}];
+const divisors=t=>t===2?[1,8,32,64,128,256,1024]:[1,8,64,256,1024];
+const is8=t=>t===0||t===2;
+const period=(m,T)=>m==='fast'?T+1:2*T;
+const wgm=(m,t)=>is8(t)?(m==='fast'?3:1):({fast:14,pc:10,pfc:8})[m];
+const allowed=t=>is8(t)?modes.slice(0,2):modes;
+const stepTime=c=>c.N/16;
+function count(m,T,k) {
+ const p=k%period(m,T);
+ return m==='fast'?p:(p<=T?p:2*T-p);
+}
+function dir(m,T,k) {return m==='fast'||k%(2*T)<T?'up':'down';}
+function stableHigh(m,T,o,inv) {const P=period(m,T),h=m==='fast'?o+1:2*o;return inv?P-h:h;}
+function regs(m,c){const w=wgm(m,c.timer),cs=divisors(c.timer).indexOf(c.N)+1;return {wgm:w,a:((c.inv?3:2)<<6)|(w&3),b:((w&12)<<1)|cs,cs};}
+// WGM bit 2 goes to bit 3, WGM bit 3 goes to bit 4; same mapping for 8-bit.
+function series(m,c,end=4*c.top) {
+ let active=c.ocr,buffer=c.ocr,level=(m==='fast'||active>0)?1:0,arr=[];
+ for(let k=0;k<=end;k++){
+  const n=count(m,c.top,k),d=dir(m,c.top,k);
+  let events=[];
+  if(k===0)events.push('BOTTOM');
+  else {
+   const prev=arr[k-1];
+   if(m==='fast'){
+    if(n===0)level=1;
+    else if(prev.count===prev.active&&prev.active<c.top)level=0;
+   }else if(prev.count===prev.active&&prev.active>0&&prev.active<c.top){
+    level=prev.direction==='up'?0:1;
+   }
+   if(n===0)events.push('BOTTOM');
+   if(n===c.top)events.push('TOP');
+   if(c.write&&k===c.writetick){buffer=c.nextocr;events.push('Запись буфера');}
+   const boundary=m==='pc'?n===c.top:n===0;
+   if(boundary&&active!==buffer){active=buffer;events.push('Перенос OCR');}
+   if(m!=='fast'&&active===0)level=0;
+   if(active===c.top)level=1;
+   if(level!==(c.inv?1-prev.oc:prev.oc))events.push('Фронт');
+  }
+  if(n===active)events.push('Сравнение');
+  arr.push({k,count:n,direction:d,active,buffer,oc:c.inv?1-level:level,events});
+ }
+ return arr;
+}
+const BASE={timer:0,top:255,ocr:127,N:64,inv:false,write:false,nextocr:191,writetick:96};
+const CASES=[
+ ['P1','256 или 510 тактов',{},'Сравните Fast и Phase Correct на Timer0. Найдите переход Fast 255→0 и разворот Phase Correct 255→254.','Fast 1 024 мкс; Phase Correct 2 040 мкс. HIGH: 512 / 1 016 мкс.'],
+ ['P2','Одна частота каждого режима, другое заполнение',{ocr:63},'Уменьшите OCR до 63. Сравните с P1 и проверьте, изменился ли период.','HIGH: 256 / 504 мкс. Периоды прежние.'],
+ ['P3','Timer2 и его делитель',{timer:2,ocr:127,N:64},'Сравните Timer2 с Timer0. Проверьте отличие CS при одинаковом делителе.','Периоды как P1; CS=100 у Timer2, CS=011 у Timer0.'],
+ ['P4','Все три режима Timer1',{timer:1},'Включите Timer1. Сравните графики двух двунаправленных режимов.','WGM=14, 10, 8. При постоянном OCR две двунаправленные формы совпадают.'],
+ ['P5','Одинаковый TOP=200',{timer:1,top:200,ocr:50},'Сравните три режима при другом фиксированном TOP.','P=201 / 400 / 400 тактов; HIGH=51 / 100 / 100 тактов.'],
+ ['P6','Запись OCR в середине счёта',{timer:1,ocr:63,nextocr:191,write:true},'Перемещайте курсор к тактам 96, 255, 256, 510. Сравните буфер и активное значение.','Запись на 96; перенос: Phase Correct 255, Fast 256, Phase and Frequency Correct 510.'],
+ ['P7','Минимальный OCR',{timer:1,ocr:0},'Установите масштаб 16 тактов. Найдите минимальный импульс Fast и постоянный уровень остальных.','Fast: HIGH 1 такт; оба двунаправленных: LOW постоянно.'],
+ ['P8','Максимальный OCR',{timer:1,ocr:255},'Убедитесь, что внутренний счётчик продолжает работу, но OCnA не переключается.','HIGH постоянно во всех режимах.'],
+ ['P9','Инверсия',{timer:1,ocr:63,inv:true},'Сравните с прямой полярностью. Проверьте HIGH и LOW.','При инверсии HIGH=192 / 384 / 384 такта.'],
+ ['P10','Семейство Timer3/4',{timer:3,top:511,ocr:255,N:8},'Сравните Timer3 и Timer4, изменив только таймер. Обратите внимание на одинаковые WGM и формы.','P=512 / 1 022 / 1 022; это сравнение логики, а не разводки выводов.']
+].map(([id,title,patch,task,expect])=>({id,title,cfg:{...BASE,...patch},task,expect}));
+let config={...BASE},data={},selected='P1',k=0,windowStart=0,windowEnd=1020;
+function normalize(raw) {
+ const timer=Number(raw.timer),top=is8(timer)?255:Math.min(1023,Math.max(3,Math.round(Number(raw.top)||255)));
+ const ocr=Math.min(top,Math.max(0,Math.round(Number(raw.ocr)||0)));
+ const N=divisors(timer).includes(Number(raw.N))?Number(raw.N):64;
+ return {timer,top,ocr,N,inv:!!raw.inv,write:!!raw.write&&ocr>0&&ocr<top,nextocr:Math.min(top-1,Math.max(1,Math.round(Number(raw.nextocr)||1))),writetick:Math.min(top-1,Math.max(1,Math.round(Number(raw.writetick)||1)))};
+}
+function syncInputs(c) {
+ $('timer').value=c.timer;
+ $('top').disabled=is8(c.timer);$('top').value=c.top;
+ $('ocr').max=c.top;$('ocr').value=c.ocr;
+ $('prescale').innerHTML=divisors(c.timer).map(n=>'<option>'+n+'</option>').join('');
+ $('prescale').value=c.N;$('invert').value=c.inv?'1':'0';
+ $('write').checked=c.write;$('write').disabled=c.ocr===0||c.ocr===c.top;
+ $('nextocr').max=c.top-1;$('nextocr').value=c.nextocr;
+ $('writetick').max=c.top-1;$('writetick').value=c.writetick;
+ $('writefields').classList.toggle('hide',!c.write);$('writeinfo').classList.toggle('hide',!c.write);
+ $('ocrlabel').textContent='OCR'+c.timer+'A';
+ $('family').textContent=is8(c.timer)?'Timer'+c.timer+': фиксированный TOP=255, WGM 3 и 1. Phase and Frequency Correct недоступен.':'Timer'+c.timer+': ICR'+c.timer+' задаёт неизменный TOP (диапазон модели 3–1023), OCR'+c.timer+'A — независимый канал сравнения.';
+}
+function readInputs(){return normalize({timer:+$('timer').value,top:+$('top').value,ocr:+$('ocr').value,N:+$('prescale').value,inv:$('invert').value==='1',write:$('write').checked,nextocr:+$('nextocr').value,writetick:+$('writetick').value});}
+function same(c,a){return Object.keys(c).every(key=>c[key]===a[key]||(!c.write&&!a.write&&['nextocr','writetick'].includes(key)));}
+function apply(c,s='custom'){
+ config=normalize(c);selected=s;k=0;syncInputs(config);data=Object.fromEntries(allowed(config.timer).map(m=>[m.id,series(m.id,config)]));
+ $('cursor').max=4*config.top;$('cursorNumber').max=4*config.top;
+ $('configstatus').textContent=s==='custom'?'Пользовательская конфигурация':'Загружен '+s;
+ $('scenario').value=s;
+ if(s==='custom'){$('task').textContent='Ручная настройка. Выберите таймер, TOP, OCR и делитель, затем исследуйте график.';$('expect').textContent='Контроль: сопоставьте расчётный период и заполнение с формулами раздела 6.';}else{const p=CASES.find(x=>x.id===s);$('task').textContent=p.task;$('expect').textContent='Контроль: '+p.expect;}
+ $('ticktime').textContent=fmt(stepTime(config))+' мкс';$('ratio').textContent=fmt(2*config.top/(config.top+1));$('topmetric').textContent=config.top;
+ $('metrics').innerHTML=allowed(config.timer).map(m=>{
+  const P=period(m.id,config.top),H=stableHigh(m.id,config.top,config.ocr,config.inv),u=stepTime(config);
+  const out=H===0?'LOW постоянно':H===P?'HIGH постоянно':fmt(H*u);
+  return '<tr><td>'+tip(m.name,m.term)+'</td><td class="code">'+wgm(m.id,config.timer)+'</td><td>'+P+'</td><td>'+fmt(P*u)+'</td><td>'+fmt(1e6/(P*u))+'</td><td>'+out+'</td><td>'+fmt(100*H/P,6)+' %</td><td>'+tip(m.latch,m.latch)+'</td></tr>';
+ }).join('');
+ $('metricnote').textContent=config.write?'Таблица относится к исходному OCR, до записи. Для переходного процесса используйте график и курсор.':'Расчёт установившегося режима; постоянный уровень не имеет частоты фронтов.';
+ $('registers').innerHTML=allowed(config.timer).map(m=>{
+  const r=regs(m.id,config);
+  return '<tr><td>'+tip(m.name,m.term)+'</td><td class="code">'+hex(r.a)+'</td><td class="code">'+hex(r.b)+'</td><td>'+ (is8(config.timer)?'0xFF':tip('ICR'+config.timer,'ICR'))+'</td><td>'+tip('OC'+config.timer+'A','OC')+'</td></tr>';
+ }).join('');
+ $('tccralabel').textContent='TCCR'+config.timer+'A';$('tccrblabel').textContent='TCCR'+config.timer+'B';$('oclabel').textContent='OC'+config.timer+'A';
+ setCursor(0);
+}
+function setCursor(n){k=Math.max(0,Math.min(4*config.top,Math.round(Number(n)||0)));$('cursor').value=k;$('cursorNumber').value=k;$('cursorread').textContent='Такт '+k+' · t = '+fmt(k*stepTime(config))+' мкс';
+ $('readout').innerHTML=allowed(config.timer).map(m=>{
+  const r=data[m.id][k];
+  return '<tr><td>'+tip(m.name,m.term)+'</td><td class="code">'+r.count+' / '+hex(r.count)+'</td><td>'+(r.direction==='up'?'↑ рост':'↓ спад')+'</td><td>'+r.active+'</td><td>'+r.buffer+'</td><td class="code">'+(r.oc?'1 / HIGH':'0 / LOW')+'</td><td>'+ (r.events.map(e=>e==='TOP'||e==='BOTTOM'?tip(e,e):e).join(', ')||'—')+'</td></tr>';
+ }).join('');bindTerms();draw();}
+function draw(){
+ const el=$('graph'),W=el.clientWidth||900,rows=allowed(config.timer),rh=126,H=rows.length*rh+28,dpr=Math.min(devicePixelRatio||1,2);
+ el.style.height=H+'px';el.width=Math.round(W*dpr);el.height=Math.round(H*dpr);
+ const ctx=el.getContext('2d');ctx.scale(dpr,dpr);
+ const max=4*config.top,z=+$('zoom').value;
+ windowStart=z?Math.max(0,Math.min(max-z,k-Math.floor(z/2))):0;
+ windowEnd=z?Math.min(max,windowStart+z):max;
+ const L=W<480?62:118,R=15,plot=W-L-R,X=t=>L+(t-windowStart)/(windowEnd-windowStart)*plot;
+ const line=(x1,y1,x2,y2,c,w=1)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();};
+ const label=(s,x,y,color='#597082',size=11,align='left')=>{ctx.font=size+'px system-ui';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);};
+ for(let i=0;i<rows.length;i++){
+  const m=rows[i],a=data[m.id],y=i*rh+5,topY=y+19,bottomY=y+68,highY=y+84,lowY=y+108;
+  ctx.fillStyle=i%2?'#f4f8fa':'#fafcfd';ctx.fillRect(0,y-3,W,rh-1);
+  label(W<480?(['Fast','Phase','Phase & F.'][i]):m.short,8,y+13,m.color,12);
+  label('TCNT',8,topY+13);label('OC'+config.timer+'A',8,highY+7);
+  label(String(config.top),L-5,topY+2,'#597082',10,'right');label('0',L-5,bottomY+3,'#597082',10,'right');
+  label('1',L-5,highY+3,'#597082',10,'right');label('0',L-5,lowY+3,'#597082',10,'right');
+  for(let j=0;j<=4;j++){const v=Math.round(windowStart+(windowEnd-windowStart)*j/4),x=X(v);line(x,topY,x,lowY,'#dbe4e9');if(i===rows.length-1)label(String(v),x,H-7,'#597082',11,j===0?'left':j===4?'right':'center');}
+  const Y=v=>bottomY-v/config.top*(bottomY-topY),lev=v=>v?highY:lowY;
+  // Exact staircase, including last boundary. Solid paths for counter and OC; dashed active comparator.
+  for(const [get,color,yfun,dash] of [[r=>r.count,'#3979c4',Y,[]],[r=>r.active,'#b08a4a',Y,[5,4]],[r=>r.oc,'#14957f',lev,[]]]){
+   ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=dash.length?1.2:1.8;
+   ctx.moveTo(X(windowStart),yfun(get(a[windowStart])));
+   for(let t=windowStart+1;t<=windowEnd;t++){ctx.lineTo(X(t),yfun(get(a[t-1])));ctx.lineTo(X(t),yfun(get(a[t])));}
+   ctx.stroke();ctx.setLineDash([]);
+  }
+  if(config.write){
+   const t=config.writetick;
+   if(t>=windowStart&&t<=windowEnd){ctx.setLineDash([2,4]);line(X(t),topY,X(t),lowY,'#7b66a8');ctx.setLineDash([]);}
+   const p=m.id==='pc'?config.top:period(m.id,config.top);
+   if(p>=windowStart&&p<=windowEnd){ctx.setLineDash([4,3]);line(X(p),topY,X(p),lowY,'#7b66a8',1.5);ctx.setLineDash([]);label('OCR→',X(p)+3,topY+10,'#7b66a8',10);}
+  }
+ }
+ line(X(k),5,X(k),H-22,'#c66f31',1.5);
+}
+function loadCase(){const x=CASES.find(x=>x.id===$('scenario').value);if(!x)return;$('task').textContent=x.task;$('expect').textContent='Контроль: '+x.expect;$('zoom').value=x.id==='P7'?'16':'0';apply(x.cfg,x.id);}
+function selfTest(){
+ let checks=0,fail=null;const ok=(b,msg)=>{checks++;if(!b)throw Error(msg);};
+ try{
+  for(const t of [0,2,1,3,4])for(const T of is8(t)?[255]:[3,7,200,255,511,1023])for(const N of divisors(t)){
+   const cfg={...BASE,timer:t,top:T,N};
+   for(const m of allowed(t)){
+    const P=period(m.id,T), r=regs(m.id,cfg);
+    ok(r.cs===divisors(t).indexOf(N)+1,'CS');
+    ok(((r.a&3)|((r.b>>1)&12))===wgm(m.id,t),'WGM');
+    for(const o of new Set([0,1,Math.floor(T/2),T-1,T]))for(const inv of [false,true]){
+     const c={...cfg,ocr:o,inv};const a=series(m.id,c,P);
+     ok(a.slice(0,P).reduce((s,p)=>s+p.oc,0)===stableHigh(m.id,T,o,inv),'HIGH '+m.id);
+     ok(a[0].count===0&&a[P].count===0&&a[T].count===T,'period');
+     ok(a.slice(0,P).filter(p=>p.count===T).length===1,'TOP once');
+     ok(a[0].oc===a[P].oc,'state periodic');
+    }
+   }
+  }
+  for(const m of modes){const a=series(m.id,CASES[5].cfg),p=m.id==='pc'?255:m.id==='fast'?256:510;ok(a[95].buffer===63&&a[96].buffer===191,'buffer');ok(a[p-1].active===63&&a[p].active===191,'latch');}
+  ok(regs('fast',BASE).a===0x83&&regs('fast',BASE).b===3,'T0 register');
+  ok(stableHigh('pc',255,127,false)===254,'P1');
+  ok(regs('pc',{...BASE,timer:1}).b===0x13,'T1 register');
+  const a=series('pc',CASES[3].cfg),b=series('pfc',CASES[3].cfg);
+  ok(a.every((p,i)=>p.count===b[i].count&&p.oc===b[i].oc),'equal dual static');
+ }catch(e){fail=e.message;}
+ $('selfstatus').textContent=fail?'MODEL FAIL · '+fail:'MODEL CORE '+checks+'/'+checks+' PASS';
+ $('selfstatus').classList.toggle('error',!!fail);return {checks,pass:!fail,fail};
+}
+function exportJson(){
+ const result={schema:'NANO-05.2-model-v0.1',kind:'BROWSER MODEL (NOT hardware)',scenario:selected,f_cpu_hz:16000000,config:{...config},cursor:k,
+  modes:allowed(config.timer).map(m=>({mode:m.id,registers:regs(m.id,config),period_ticks:period(m.id,config.top),initial_high_ticks:stableHigh(m.id,config.top,config.ocr,config.inv),samples:data[m.id]})),selftest:selfTest()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='NANO-05.2-'+selected+'-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('exportstatus').textContent='Подготовлен модельный JSON: '+selected;
+}
+let tooltipEl;
+function showTip(el){const desc=TERMS[el.dataset.term];if(!desc)return;hideTip();tooltipEl=document.createElement('div');tooltipEl.className='tooltip';tooltipEl.setAttribute('role','tooltip');tooltipEl.textContent=desc;document.body.appendChild(tooltipEl);const r=el.getBoundingClientRect(),b=tooltipEl.getBoundingClientRect();tooltipEl.style.left=Math.max(6,Math.min(innerWidth-b.width-6,r.left))+'px';tooltipEl.style.top=(r.bottom+b.height+8<innerHeight?r.bottom+6:Math.max(6,r.top-b.height-6))+'px';}
+function hideTip(){if(tooltipEl){tooltipEl.remove();tooltipEl=null;}}
+function bindTerms(){document.querySelectorAll('[data-term]').forEach(el=>{if(el.dataset.bound)return;el.dataset.bound='1';el.classList.add('term');el.tabIndex=0;el.setAttribute('title',TERMS[el.dataset.term]);el.addEventListener('pointerenter',()=>showTip(el));el.addEventListener('pointerleave',hideTip);el.addEventListener('focus',()=>showTip(el));el.addEventListener('blur',hideTip);el.addEventListener('click',()=>showTip(el));});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+$('scenario').innerHTML='<option value="custom" disabled>Ручная настройка</option>'+CASES.map(x=>'<option value="'+x.id+'">'+x.id+' — '+x.title+'</option>').join('');
+$('load').onclick=loadCase;$('scenario').onchange=loadCase;$('check').onclick=selfTest;
+$('apply').onclick=()=>{const c=readInputs(),p=CASES.find(x=>x.id===$('scenario').value);apply(c,p&&same(c,normalize(p.cfg))?p.id:'custom');};
+$('timer').onchange=()=>{const c=readInputs();apply(c,'custom');};
+$('write').onchange=()=>{const c=readInputs();apply(c,'custom');};
+for(const id of ['top','ocr','prescale','invert','nextocr','writetick'])$(id).onchange=()=>{const c=readInputs();apply(c,'custom');};
+$('minus').onclick=()=>setCursor(k-1);$('plus').onclick=()=>setCursor(k+1);$('zero').onclick=()=>setCursor(0);$('cursor').oninput=e=>setCursor(e.target.value);$('cursorNumber').onchange=e=>setCursor(e.target.value);$('zoom').onchange=draw;
+$('graph').onclick=e=>{const r=$('graph').getBoundingClientRect(),L=r.width<480?62:118;setCursor(windowStart+(e.clientX-r.left-L)/(r.width-L-15)*(windowEnd-windowStart));};
+$('export').onclick=exportJson;addEventListener('resize',draw);$('scenario').value='P1';loadCase();bindTerms();selfTest();
+</script>
+</body></html>
