@@ -133,4 +133,6 @@
 
 ### NANO-05 — аппаратный PWM ATmega328PB
 
+- **[Открыть имитатор NANO-05.3 — выбор TOP, частоты и разрешения PWM](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-05-PWM/03-PWM-TOP/index.html)** · [Теория и карта регистров](labs/NANO-05-PWM/03-PWM-TOP/01-THEORY.md) · [Практикум P1–P10](labs/NANO-05-PWM/03-PWM-TOP/02-PRACTICE.md). Сравнение пяти таймеров ATmega328PB и подбор TOP по заданной частоте.
+
 - **[Предварительная программа NANO-05](labs/NANO-05-PWM/README.md)** — восемь планируемых работ, начиная с одного периода Fast PWM. [Имитатор 05.1](https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-05-PWM/01-Fast-PWM/index.html) · [Практикум P1–P10](labs/NANO-05-PWM/01-Fast-PWM/02-PRACTICE.md) · [Аппаратный план](labs/NANO-05-PWM/01-Fast-PWM/03-HARDWARE-PLAN.md). **P1–P10 MODEL PASS; 5120 экспортированных точек проверено.** [Аппаратная установка и пошаговое повторение WEB/CLI](labs/NANO-05-PWM/01-Fast-PWM/04-HARDWARE-GUIDE.md) · [AVR-PWM-Lab — исходный кандидат](tools/AVR-PWM-Lab/README.md). Сборка и аппаратная приёмка NOT RUN; предыдущие Monitor не изменены.
