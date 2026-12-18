@@ -1,0 +1,10 @@
+README.md
+SOURCE_FILES.txt
+firmware/monitor.c
+firmware/build_manifest.py
+firmware/verify_image.py
+service/server.py
+service/requirements.txt
+tests/test_core.py
+web/index.html
+QA-STATUS.md

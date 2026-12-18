@@ -1,0 +1,13 @@
+.venv/
+results/
+tools/
+__pycache__/
+*.pyc
+labs/*/firmware/monitor.elf
+labs/*/firmware/monitor.hex
+labs/*/firmware/monitor.lst
+labs/*/firmware/monitor.nm
+labs/*/firmware/monitor.map
+labs/*/firmware/gcc-version.txt
+labs/*/firmware/build-info.json
+labs/*/FLASH_VERIFIED_SHA256.txt

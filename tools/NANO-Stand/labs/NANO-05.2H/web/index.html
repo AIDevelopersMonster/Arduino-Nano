@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANO-05.2H — аппаратные режимы PWM</title>
+<style>
+:root{color-scheme:light;--bg:#edf2f7;--ink:#172b40;--muted:#596b7d;--line:#d5dfe8;--blue:#164f9a;--green:#066e59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:28px 18px 48px}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 14px}p{margin:8px 0}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:12px}
+small,.muted{color:var(--muted)}abbr[title],.hint{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.grow{flex:1;min-width:220px}
+label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-bottom:4px}select,button{font:inherit;border:1px solid var(--line);border-radius:7px;min-height:42px;padding:7px 12px;color:var(--ink);background:#f5f8fc}select{width:100%}button{cursor:pointer;font-weight:650}button:disabled{opacity:.52;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.stop{color:#972d30;background:#fff3f3;border-color:#e8c5c6}.status{border-left:4px solid var(--blue);padding:10px 12px;background:#edf5ff;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{border-color:#ad3035;background:#fff1f1}.status.good{border-color:var(--green);background:#e8f7f1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.metric{background:#f2f5f9;border:1px solid var(--line);border-radius:8px;padding:10px}.metric b{display:block;font:700 19px/1.4 ui-monospace,monospace}.metric span{display:block;font-size:12px;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:12px;border-radius:8px;max-height:420px;overflow:auto;font-size:12px}.note{border-left:3px solid #d88a28;background:#fff8e9;padding:9px 12px;font-size:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.diagram{width:100%;height:auto;background:#f7f9fc;border-radius:8px;margin:8px 0;display:block}.hidden{display:none}
+</style></head>
+<body><main>
+<header><h1>NANO-05.2H — аппаратные режимы <abbr title="Pulse Width Modulation — широтно-импульсная модуляция">PWM</abbr></h1><p class="muted">Arduino Nano · ATmega328PB · 16 МГц · Saleae Logic 2</p></header>
+<section><h2>Подключение платы</h2><div class="row"><div class="grow"><label for="port"><abbr title="Последовательный порт, через USB–UART">COM-порт</abbr></label><select id="port"></select></div><button id="connect">Подключить</button><button id="refresh">Обновить</button></div><div id="status" role="status" class="status">Чтение состояния сервиса…</div><p class="muted"><abbr title="Universal Asynchronous Receiver/Transmitter — асинхронный последовательный интерфейс">UART</abbr> управляет регистрами; сигнал проверяет физический анализатор. Подключите <abbr title="Общий провод (земля)">GND</abbr>.</p></section>
+<section><h2>Выбор эксперимента</h2><label for="case">Конфигурация H (соответствует опытам P в имитаторе)</label><select id="case"></select><p id="mapping"></p>
+<div id="metrics" class="grid"></div><p id="special" class="note hidden"></p>
+<p class="muted">Ниже — расчётные значения, не измерения. <abbr title="TOP — максимальное значение счётчика; BOTTOM — ноль">TOP</abbr> и <abbr title="Output Compare Register — регистр сравнения">OCR</abbr> заданы для выбранного режима.</p>
+<div class="actions"><button id="apply" class="primary">Установить режим</button><button id="update" disabled>Записать OCR=191</button><button id="stop" class="stop">Стоп</button></div>
+<p class="muted">Для ручного исследования откройте Logic 2 и запустите захват по времени. В H6 запустите захват до записи OCR; ищите передний фронт маркера D7.</p>
+</section>
+<section><h2>Автоматический одиночный захват</h2><p>Logic 2: включите сервер автоматизации (127.0.0.1:10430). Выберите опыт и запустите запись. Для стационарного <abbr title="Широтно-импульсная модуляция">PWM</abbr> анализируется заранее выделенный участок после 5 мс; исходный захват сохраняется целиком.</p>
+<div class="actions"><button class="primary" id="run">Выполнить тест и сохранить ZIP</button></div><p id="result" class="muted"></p><details><summary>Протокол и результат проверки</summary><pre id="details">Нет результатов</pre></details>
+</section></main>
+<script>
+"use strict";
+const token="__SESSION_TOKEN__", $=id=>document.getElementById(id);
+let cases=[], connected=false, active=null, busy=false, updated=false;
+const fmt=(x,n=3)=>Number(x).toLocaleString("ru-RU",{maximumFractionDigits:n});
+const hex=x=>"0x"+x.toString(16).toUpperCase().padStart(2,"0");
+const titles={F:"Fast PWM — быстрый режим",P:"Phase Correct — режим с фазовой коррекцией",C:"Phase and Frequency Correct — режим с фазовой и частотной коррекцией"};
+const hints={
+"Частота счётчика":"Частота полного цикла счёта TCNTn. При постоянном OC эта величина не является частотой фронтов.",
+"Период":"Длительность полного цикла таймера",
+"Доля HIGH":"Доля времени на высоком логическом уровне",
+"HIGH":"Длительность высокого уровня OC в установившемся режиме",
+"Такт":"Один инкремент или декремент счётчика таймера",
+"TOP":"Верхняя граница счёта",
+"OCR":"Output Compare Register — регистр сравнения",
+"N":"Коэффициент предварительного делителя частоты",
+"WGM":"Waveform Generation Mode — режим формирования сигнала",
+"COM":"Compare Output Mode — режим управления выходом сравнения",
+"TCCRnA":"Timer/Counter Control Register A — регистр управления таймером A",
+"TCCRnB":"Timer/Counter Control Register B — регистр управления таймером B"};
+function log(x){$("details").textContent=JSON.stringify(x,null,2)}
+function status(t,kind=""){$("status").className="status "+kind;$("status").textContent=t}
+function selected(){return cases.find(e=>e.case===$("case").value)}
+function controls(){const e=selected();for(const id of ["connect","refresh","case","port"])$(id).disabled=busy;for(const id of ["apply","run"])$(id).disabled=busy||!connected||!e;$("stop").disabled=busy||!connected;$("update").disabled=busy||!connected||!e||!e.update||active!==e.case||updated}
+function metric(k,v){const d=document.createElement("div");d.className="metric";const a=document.createElement("span");a.textContent=k;a.title=hints[k];a.className="hint";const b=document.createElement("b");b.textContent=v;d.append(a,b);return d}
+function render(){const e=selected();if(!e)return;const m=$("metrics");m.replaceChildren();$("mapping").textContent=e.model+" → "+e.case+" · Timer"+e.timer+" · "+titles[e.mode]+" · "+e.oc+" → "+e.pin+" → канал "+e.channel;$("mapping").title="Timer — аппаратный счётчик; OC — Output Compare, аппаратный выход сравнения; D — цифровой контакт Nano";
+for(const [k,v] of [["Частота счётчика",fmt(e.frequency_hz)+" Гц"],["Период",fmt(e.period_us)+" мкс"],["Доля HIGH",fmt(e.duty*100)+" %"],["HIGH",fmt(e.high_us)+" мкс"],["Такт",fmt(e.tick_us)+" мкс"],["TOP",e.top],["OCR",e.ocr],["N",e.n],["WGM",e.wgm],["COM",e.com===2?"10":"11"],["TCCRnA",hex(e.tccra)],["TCCRnB",hex(e.tccrb)]])m.append(metric(k,v));
+const n=$("special");n.classList.toggle("hidden",!e.update&&e.constant===null);n.textContent=e.update?"H6: запись OCR1A=191 при счётчике около 96 на подъёме; момент записи отмечается D7, точка переноса определяется по PWM.":e.constant!==null?"На выходе постоянный "+(e.constant?"HIGH":"LOW")+"; частота относится к таймеру, а не к фронтам.":"";controls()}
+async function api(op,args={}){const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Lab-Token":token},body:JSON.stringify({op,...args})});const j=await r.json();if(!j.ok)throw Error(j.error);return j.result}
+async function refresh(){let r=await api("status");connected=r.connected;active=r.case;const old=$("port").value,oc=$("case").value;$("port").replaceChildren(...r.ports.map(p=>new Option(p,p)));if(r.ports.includes(old))$("port").value=old;cases=r.cases;$("case").replaceChildren(...cases.map(e=>new Option(e.case+" — "+e.model+" · Timer"+e.timer+" · "+titles[e.mode],e.case)));if(cases.some(e=>e.case===oc))$("case").value=oc;render();status(connected?"Плата подключена: "+r.identity.info+" · "+r.identity.version+(active?" · активен "+active:" · режим не запущен"):"Плата не подключена",connected?"good":"")}
+async function action(op){if(busy)return;busy=true;controls();try{
+if(op==="refresh"){await refresh();return}
+let e=selected(),r;status("Выполняется: "+({connect:"подключение",apply:"установка режима",update:"запись OCR",stop:"остановка",run:"физический захват и сохранение"}[op]));
+if(op==="connect"){r=await api(op,{port:$("port").value});active=null;updated=false}
+else if(op==="apply"){r=await api(op,{case:e.case});active=e.case;updated=false}
+else if(op==="update"){r=await api(op);updated=true}
+else if(op==="stop"){r=await api(op);active=null;updated=false}
+else if(op==="run"){r=await api(op,{case:e.case});active=null;updated=false;$("result").textContent=r.report.status+" · "+r.archive}
+log(r);await refresh();
+if(op==="run")status(r.report.status+" · "+r.archive,r.report.status.startsWith("PASS")?"good":"error");
+else if(op==="update")status("OCR записан; проверьте маркер и переход на осциллограмме.","good");
+}catch(error){try{await refresh()}catch{}status(error.message,"error");}finally{busy=false;controls()}}
+$("case").addEventListener("change",render);for(const id of ["connect","refresh","apply","update","stop","run"])$(id).addEventListener("click",()=>action(id));
+action("refresh");
+</script></body></html>
