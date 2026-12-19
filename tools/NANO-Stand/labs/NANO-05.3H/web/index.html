@@ -1,0 +1,1502 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NANO-05.3H · Аппаратное исследование PWM</title><style>
+:root{--ink:#172e42;--nav:#10283c;--sub:#50677b;--blue:#195dba;--teal:#007b72;--line:#d7e1ea;--pale:#f2f6fa;--mint:#e3f5f0;--accent:#af5206;--focus:#2d7cc9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#eff4f8;font:15px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1264px,96%);margin:auto}header{background:var(--nav);color:white;border-bottom:3px solid #23afa1}
+.wrap,.flex,.cluster,.spread,.segment,.tabbar,.action,.control{display:flex;align-items:center;gap:10px}
+.wrap,.spread{justify-content:space-between}.cluster,.spread,.action{flex-wrap:wrap}
+.wrap{padding:18px 0;gap:18px}.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:1.55px;color:#8ee4d9;font-weight:650}
+.pulse{width:37px;height:13px;background:linear-gradient(#65dece,#65dece) left bottom/10px 2px,linear-gradient(#65dece,#65dece) 9px 0/2px 13px,linear-gradient(#65dece,#65dece) 9px 0/16px 2px,linear-gradient(#65dece,#65dece) 24px 0/2px 13px,linear-gradient(#65dece,#65dece) right bottom/13px 2px;background-repeat:no-repeat}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.1vw,30px);line-height:1.23;letter-spacing:-.55px;margin-top:5px;font-weight:700}h1 b{color:#8ee4d9}h2{font-size:18px;line-height:1.3;letter-spacing:-.3px}h3{font-size:15px}
+.meta{color:#c2d5e5;font-size:13px;letter-spacing:0;font-weight:450}.meta:before{content:"";border-left:1px solid #59758a;margin-right:12px}
+a{color:var(--blue)}main{padding:16px 0 25px}.panel{padding:19px;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 3px #15365004;min-width:0}
+button,select,input{font:inherit;color:inherit;min-width:0;max-width:100%;margin:0;accent-color:var(--teal)}
+button,select,input:not([type=range],[type=checkbox]){background:white;border:1px solid #c2d1df;border-radius:7px;line-height:1.3;padding:8px 11px;font-size:14px;min-height:37px}
+input[type=number],select{width:100%;font-variant-numeric:tabular-nums}
+button{font-weight:600;cursor:pointer;white-space:nowrap}button:hover:not(:disabled){background:#eff6fc;border-color:#96b3d1}button:active:not(:disabled){transform:translateY(1px)}button:disabled,option:disabled{opacity:.5;cursor:default}
+button.primary{background:#08786f;border-color:#08786f;color:white}button.primary:hover:not(:disabled){background:#05635c}
+button.topbtn{background:transparent;color:#fff;border-color:#658094}button.topbtn:hover:not(:disabled){background:#21435b}
+button.light{background:#b3f2e7;border-color:#b3f2e7;color:#083e3a}button.light:hover:not(:disabled){background:#cdfaf2}
+button.text{border:none;background:none;min-height:28px;padding:3px 4px;color:var(--blue);font-size:13px}
+button.icon{min-width:36px;font-size:20px;line-height:17px;padding:5px 8px}input[readonly]{background:var(--pale)!important;color:var(--sub)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible,a:focus-visible,[data-tip]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.small,small,footer{font-size:13px;color:var(--sub)}.mono,code{font:600 14px/1.4 Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}.help,[data-tip]{text-decoration:underline dotted #93a6b588;text-underline-offset:3px;cursor:help}button[data-tip]{cursor:pointer}
+#tip{position:fixed;max-width:min(330px,90vw);border-radius:8px;z-index:101;padding:10px 13px;background:#0f2a40;color:white;box-shadow:0 5px 18px #12283e30;font-size:13px;pointer-events:none}
+#tip strong{color:#98ede1}.exercise{display:grid;grid-template-columns: minmax(305px,32%) 1fr;gap:22px;align-items:center;padding:15px 19px}
+#scenario{font-size:16px;font-weight:650;background:#eff6fc;border-color:#d6e5f1;color:#154f8d;flex:1}
+#prompt{border-left:1px solid var(--line);padding-left:22px}#task{font-size:15px;line-height:1.45}
+#answer{margin-top:5px;color:#10534b;background:#ecf8f5;border-left:3px solid #28a495;padding:7px 12px;border-radius:3px;font-size:14px}
+#reveal{text-align:left;padding-left:0}#custom{color:var(--accent);font-weight:600}
+.lab{display:grid;grid-template-columns: minmax(298px,28%) minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.label,.field>label,.labelRow{font-size:13px;font-weight:550;color:var(--sub)}
+.settings{display:flex;flex-direction:column;gap:13px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.segment{padding:3px;gap:2px;background:#edf2f7;border-radius:8px}
+.segment button{border:1px solid transparent;color:#445f78;background:none;border-radius:6px;flex:1;min-height:32px;padding:5px 6px}
+.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #183d6017;color:#105aaa;border-color:#c3d6e7;font-weight:700}
+.segment button:disabled{text-decoration:line-through}
+input[type=range]{width:100%;height:19px;cursor:pointer}
+.route{font-size:13px;color:var(--sub);padding:10px 12px;border-radius:8px;background:var(--pale);line-height:1.53}
+.route strong{color:#183f5d}.caution{color:#8a5018;background:#fff5e3}.error{color:#ac2b20;background:#fff0ee;border-left:3px solid #cc352b;padding:9px 12px;font-size:14px;border-radius:5px}
+#msg:empty,#notice:empty{display:none}.check{display:flex;align-items:center;gap:8px;font-size:14px}input[type=checkbox]{width:16px;height:16px}
+.scope{padding:0;overflow:hidden}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8fbfd)}
+.stat{margin:15px 0;padding:0 18px;min-width:0}.stat+.stat{border-left:1px solid var(--line)}
+.stat>div{color:var(--sub);font-size:13px;font-weight:500}.stat>strong{display:block;font-weight:700;letter-spacing:-.6px;font-size:clamp(18px,1.59vw,23px);line-height:1.45;white-space:nowrap}
+.stat small{display:block;font-size:12px;line-height:1.5}.stat:nth-child(1)>strong{color:var(--blue)}.stat:nth-child(3)>strong{color:var(--teal)}
+.plot{padding:15px 18px 14px}.plotHead{gap:7px}.plotHead select,.plotHead button{font-size:13px;width:auto;min-height:32px;padding:5px 9px}
+.legend{font-size:13px;color:#415b70;margin:11px 0 5px;gap:14px}.legend>span{display:flex;gap:6px;align-items:center}
+.key{display:inline-block;width:17px;border-top:3px solid var(--blue);border-radius:1px}.key.oc{border-color:var(--teal)}.key.ocr{border-top:2px dashed #b47524}
+#graph{display:block;width:100%;height:260px;cursor:crosshair;touch-action:pan-y}#cursor{flex:1;min-width:85px}
+.control{gap:7px;font-size:13px;flex-wrap:wrap}.control button{min-height:33px;padding:5px 9px}.control input[type=number]{width:89px;min-height:33px;padding:4px 7px}
+.readout{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;padding:11px 13px;margin-top:12px;border-radius:8px;background:#edf5fa;color:#34546e}
+.readout strong{color:var(--ink)}#event{color:var(--teal);font-weight:650}
+#refBox{border-top:1px solid var(--line);padding:10px 18px;background:#fafcfe}
+.tabbar{display:flex;gap:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabbar button{font-size:15px;color:var(--sub);border:0;border-bottom:3px solid transparent;padding:8px 2px 11px;border-radius:0;background:none}
+.tabbar button[aria-selected=true]{border-bottom-color:var(--teal);color:var(--teal)}
+.bottom{padding-top:7px}.tab{padding-top:17px}.target{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.target .field{flex:1 1 125px;max-width:245px}.target p{flex:2 1 200px;align-self:center}
+.scroll{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}
+td,th{padding:10px 11px;border-bottom:1px solid #e1e9ef}th{font-size:12px;font-weight:650;color:#50697d;background:var(--pale)}
+td button{font-size:13px;min-height:31px;padding:4px 10px;color:var(--blue)}td:last-child{white-space:normal}tr:last-child td{border-bottom:0}
+.good{color:var(--teal);font-weight:650}.hint{font-size:13px;margin-top:10px;color:var(--sub)}
+#regdesc,#criteria{margin:9px 0 0}.theory{display:grid;gap:16px 25px;grid-template-columns:1fr 1fr}
+.theory h3,.theory p,dialog p{margin-bottom:7px}.theory p{font-size:14px}.theory code{font-size:14px;color:#174e83}
+footer{padding-top:15px;gap:6px}footer button.text{color:var(--teal)}
+dialog{max-width:min(670px,94%);max-height:88dvh;border:0;border-radius:14px;color:var(--ink);padding:22px;box-shadow:0 15px 50px #10283c33}
+dialog::backdrop{background:#0b253d77}dialog h3{margin:14px 0 4px}dialog li{margin:8px 0}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--nav);color:white;border-radius:8px;padding:11px 18px;z-index:10;font-size:14px;box-shadow:0 5px 15px #172e4226}
+@media(min-width:1450px){#graph{height:278px}}
+@media(max-width:1120px){.stat{padding:0 12px}.stat>strong{font-size:19px}.wrap{gap:10px}.exercise{grid-template-columns:340px 1fr}.settings{padding:16px}.lab{gap:12px}.stat small{font-size:11.5px}.plot{padding:13px}.plotHead h2{font-size:17px}.legend{gap:10px}}
+@media(max-width:960px){.metrics{grid-template-columns:1fr 1fr}.stat{margin:9px 0}.stat:nth-child(3){border:0}#graph{height:225px}.exercise{grid-template-columns:295px 1fr;gap:13px}#prompt{padding-left:14px}.wrap{flex-wrap:wrap}.plotHead button{font-size:12px}.meta{font-size:12px}#scenario{font-size:14px}.lab{grid-template-columns:275px minmax(0,1fr)}.control{gap:5px}.control button{padding:5px 8px}.stat>div{font-size:12px}.action{gap:6px}.wrap button{font-size:13px}}
+@media(max-width:780px){.lab,.exercise,.theory{grid-template-columns:1fr}.wrap,main{width:95%}.exercise,.panel:not(.scope){padding:14px}#prompt{border:0;padding:0}.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.settings .spread,.settings>.duo,.settings>.route,.settings>#msg,.settings>.check{grid-column:1/-1}.settings .full{grid-column:1/-1}#graph{height:240px}.stat>strong{font-size:21px}.metrics{grid-template-columns:1fr 1fr}.tabbar{gap:5px 12px}.tabbar button{font-size:14px;padding:7px 0}.control #cursor{order:5;flex-basis:100%}.wrap{padding:13px 0}.brand{font-size:11px;letter-spacing:1px}.route{padding:8px 10px}.wrap .action{gap:9px}#task{font-size:14px}.target p{flex-basis:100%}.stat small{font-size:12px}.settings select{font-size:14px}.legend{font-size:12px}.lab{margin:10px 0}main{padding-top:10px}}
+@media(max-width:510px){.settings{display:flex}.plot{padding:12px}.meta{border:0;font-size:11px}.meta:before{margin-right:7px}.brand{gap:7px}.pulse{display:none}h1{font-size:22px}.tabbar{gap:5px 15px}.stat>strong{font-size:18px}.legend{gap:6px 11px}.control{justify-content:space-between}.control button{font-size:13px}.control input[type=number]{width:78px}.readout{font-size:13px}.wrap button{min-height:34px}.settings .field select{font-size:15px}.plotHead h2{width:100%}td,th{padding:8px}.settings .segment button{padding-left:3px;padding-right:3px}#refBox{padding:9px}dialog{padding:16px}}
+.stat>strong{font-variant-numeric:tabular-nums;letter-spacing:-.65px}.stat{container-type:inline-size}
+.stat>strong{font-size:clamp(15px,13.3cqw,24px)}
+.stat>strong.long{font-size:clamp(13px,11.5cqw,22px)}
+@media(max-width:380px){.stat{padding:0 8px}.wrap .action button{font-size:12px;padding:7px}.tabbar button{font-size:13px}.brand{font-size:10px}.stat small{font-size:11px}}
+
+#graph{height:310px;cursor:crosshair}.settings{gap:12px}.statusline{border-top:1px solid var(--line);padding:11px 18px;font-size:13px;overflow-wrap:anywhere}.statusline strong{color:var(--ink)}.port{display:grid;grid-template-columns:1fr auto;gap:8px}.pairbox{padding:10px 12px;border-radius:8px;background:#edf5fa;font-size:13px}.neg{color:#ac2b20}.tag{padding:4px 8px;border-radius:5px;background:#e8f4f0;font-weight:600;color:#176859}.tag.warn{background:#fff3dd;color:#8a5018}.stop{color:#a5362b;border-color:#dfa79d}.settings .action button{flex:1}.key.meas{border-color:#ad650d}.key.ref{border-color:#7b91ac;border-style:dashed}.statusline:empty,#pair:empty,#archive:empty{display:none}.danger{background:#fff0ee;color:#ac2b20}.readout{align-items:center}.scroll td{font-variant-numeric:tabular-nums}.prompt-brief{color:var(--sub);font-size:13px;margin-top:3px}#notice{white-space:pre-wrap;overflow-wrap:anywhere}.modes{display:flex;flex-wrap:wrap;gap:5px}.modes button{min-height:32px;font-size:13px;padding:5px 8px}.modes button[aria-pressed=true]{background:#e5f1fb;color:#165caa;border-color:#91b6d7}
+@media(max-width:780px){#graph{height:290px}.settings .action,.settings .pairbox,.settings .statusline{grid-column:1/-1}}
+</style></head><body>
+<header><div class="wrap"><div><div class="brand"><i class="pulse" aria-hidden="true"></i>KONTAKTS <span class="meta"><span data-tip="chip">ATmega328PB</span> · <span data-tip="clock">16 МГц</span> · <span data-tip="logic">Logic 2</span></span></div><h1><b>NANO-05.3H</b> · Частота и разрешение <span data-tip="PWM">PWM</span></h1></div><div class="action"><button class="topbtn" id="guide">Как работать</button><button class="light" id="refresh" data-tip="api">↻ Состояние стенда</button></div></div></header>
+<main><section class="panel exercise"><div><div class="spread" style="margin-bottom:5px"><label for="scenario" class="label" id="counter">Опыт</label><span id="connection" class="tag warn">Предпросмотр</span></div><div class="flex" style="gap:6px"><button class="icon" id="prev" aria-label="Предыдущий опыт">‹</button><select id="scenario"></select><button class="icon" id="next" aria-label="Следующий опыт">›</button></div></div><div id="prompt"><p id="task"></p><p id="taskSub" class="prompt-brief"></p></div></section>
+<div class="lab"><section class="panel settings"><div class="spread"><h2>Параметры опыта</h2><span class="small" id="model"></span></div>
+<div class="duo"><div class="field"><label data-tip="timer">Таймер</label><input id="timer" readonly></div><div class="field"><label data-tip="mode">Режим</label><input id="mode" readonly></div></div>
+<div class="duo"><div class="field"><label data-tip="TOP">TOP / источник</label><input id="top" readonly></div><div class="field"><label data-tip="N">Делитель N</label><input id="n" readonly></div></div>
+<div class="duo"><div class="field"><label data-tip="OCR">OCR сравнения</label><input id="ocr" readonly></div><div class="field"><label data-tip="OC">Выход OC</label><input id="oc" readonly></div></div>
+<div class="route" id="route"></div>
+<div class="field full"><label for="port" data-tip="uart">UART · порт платы</label><div class="port"><select id="port" aria-label="COM порт"></select><button id="connect">Подключить</button></div></div>
+<div class="route" id="deviceState"></div>
+<div class="action"><button class="primary" id="apply">Установить режим</button><button class="stop" id="stop">Стоп</button></div>
+<button id="capture" class="primary full" data-tip="capture">Снять сигнал и сохранить ZIP</button><button id="pairButton" class="full" data-tip="step">Проверить шаг OCR +1</button>
+<div class="pairbox" id="grid"></div><div class="error" id="msg" role="alert" hidden></div></section>
+<section class="panel scope"><div class="metrics"><div class="stat"><div data-tip="freq">Частота PWM</div><strong id="freq"></strong><small id="freqSub"></small></div><div class="stat"><div data-tip="period">Период</div><strong id="period"></strong><small id="ticks"></small></div><div class="stat"><div data-tip="duty">Доля HIGH</div><strong id="duty"></strong><small id="width"></small></div><div class="stat"><div data-tip="step">Разрешение</div><strong id="step"></strong><small id="codes"></small></div></div>
+<div class="plot"><div class="spread plotHead"><h2>Временная диаграмма</h2><div class="modes" role="group" aria-label="Масштаб"><button data-zoom="2" aria-pressed="true">2 периода</button><button data-zoom="1" aria-pressed="false">1 период</button><button data-zoom="edge" aria-pressed="false">Задний фронт</button></div></div>
+<div class="cluster legend"><span><i class="key oc"></i>Расчёт</span><span id="refLegend" hidden><i class="key ref"></i>Сохранённый расчёт</span><span id="measLegend" hidden><i class="key meas"></i>Logic 2 · CSV</span></div>
+<canvas id="graph" tabindex="0" aria-label="Расчётные и измеренные логические сигналы, время в микросекундах"></canvas>
+<div class="control"><span class="small">Курсор</span><button id="back" title="На один шаг сетки назад">−</button><input id="cursor" type="range" min="0" max="1000" value="0" aria-label="Время курсора"><button id="forward" title="На один шаг сетки вперёд">+</button></div>
+<div class="readout"><span>t = <strong id="time"></strong></span><span>Расчёт: <strong id="level"></strong></span><span id="refLevel"></span><span id="actualLevel"></span></div>
+<div id="plotNote" class="hint"></div></div>
+<div id="refBox" class="spread"><div><strong>Сравнение режимов</strong><div id="refText" class="small">Сохраните расчёт, затем выберите другой опыт.</div></div><div class="action"><button id="refSave">Запомнить расчёт</button><button id="refClear" hidden>Очистить</button></div></div><div id="archive" class="statusline"></div></section></div>
+<section class="panel bottom"><div class="tabbar" role="tablist"><button role="tab" data-tab="results" aria-selected="true">Измерения</button><button role="tab" data-tab="registers" aria-selected="false">Регистры</button><button role="tab" data-tab="wiring" aria-selected="false">Подключение</button><button role="tab" data-tab="theory" aria-selected="false">Теория и API</button></div>
+<section id="results" class="tab"><div class="spread"><h2>Расчёт ↔ измерение</h2><span id="resultStatus" class="tag warn">Нет захвата</span></div><div class="scroll"><table><thead><tr><th>Величина</th><th>Расчёт</th><th>Logic 2 (среднее)</th></tr></thead><tbody id="metricsBody"></tbody></table></div><p id="resultNote" class="hint"></p><div id="pair" class="pairbox" style="margin-top:12px"></div></section>
+<section id="registers" class="tab" hidden><h2>Расчёт и чтение регистров микроконтроллера</h2><div class="scroll"><table><thead><tr><th>Регистр</th><th>Адрес</th><th>Расчёт</th><th>Чтение UART</th></tr></thead><tbody id="regs"></tbody></table></div><p id="regdesc" class="hint"></p></section>
+<section id="wiring" class="tab" hidden><h2>Карта подключения Saleae</h2><p class="hint">При отключённом питании соедините <span data-tip="GND">GND</span> платы с GND входа анализатора. Проверьте допустимое входное напряжение анализатора (5 В на нашем Nano). Для текущего опыта достаточно одного сигнального щупа. Подключайте только входы анализатора, не источник напряжения.</p><div class="scroll"><table><thead><tr><th>Канал Logic 2</th><th>Arduino Nano</th><th>Вывод MCU</th><th>Функция</th></tr></thead><tbody id="pins"></tbody></table></div><p class="hint">OC3B и OC4B используют общий D2; одновременно эти таймеры не активируются. Для одиночного вывода программой устанавливается PORTD2 = 1 (режим объединения выходов согласно документации ATmega328PB).</p></section>
+<section id="theory" class="tab" hidden><div class="theory"><div><h3>Частота и разрядность</h3><p>Fast PWM: T = (TOP + 1) × N / fclk; Phase Correct и Phase &amp; Frequency Correct: T = 2 × TOP × N / fclk.</p><p>Число кодов = TOP + 1; эффективная разрядность = log₂(TOP + 1). Для Fast PWM шаг HIGH равен N / fclk, для двухскатных режимов — 2N / fclk.</p></div><div><h3>Что устанавливает измерение</h3><p>Расчёт идеален при 16 МГц. CSV содержит наблюдаемые цифровые переходы на сетке дискретизации; ось времени не растягивается. Совмещение по первому фронту после 5 мс — только для сравнения стационарного сигнала, не измерение абсолютной задержки.</p><p>Захват по времени 0,30 с, без триггера. Первые 5 мс анализируются отдельно. Приёмка: не менее 100 полных периодов, проверка частоты и HIGH каждого периода.</p></div><div><h3>Программный интерфейс</h3><p>HTTP POST на /api: status, connect, apply, stop, run, pair. Локальный сервер управляет монитором по UART; сессия защищена случайным токеном и проверкой origin. GitHub Pages показывает только расчёт.</p><p><code>AVRPWM/3 · 0.4.0-PWM-TOP</code></p></div><div><h3>Данные стенда</h3><p>Каждый запуск сохраняет исходный SAL, CSV, UART, отчёты, данные сборки и контрольные суммы SHA256 в едином каталоге results/NANO-05.3H. Статус программы и результат физического измерения учитываются отдельно.</p><p><a href="https://aidevelopersmonster.github.io/Arduino-Nano/labs/NANO-05-PWM/03-PWM-TOP/index.html">Открыть браузерный имитатор NANO-05.3</a></p></div></div></section></section>
+<footer>KONTAKTS · Лабораторный курс Arduino Nano · расчётная и аппаратная части разделены</footer></main>
+<div id="tip" role="tooltip" hidden></div><dialog id="help"><div class="spread"><h2>Порядок работы</h2><button id="closeHelp">Закрыть</button></div><ol><li>В настоящем стенде запустите Start-Nano.ps1 -Lab NANO-05.3H -Action Web -Port COM4 после сборки и загрузки прошивки. Откройте Logic 2 и включите Automation Server (10430).</li><li>Выберите опыт и подключите щуп к указанному выводу. Нажмите «Установить режим»; проверьте регистры и сигнал на Logic 2.</li><li>Для документированной проверки нажмите «Снять сигнал и сохранить ZIP». Захват выполняется заново, затем таймер останавливается.</li><li>Для наглядного сравнения запомните расчёт H2 и выберите H6. Оба сигнала имеют 1 кГц и 50 %, но шаг HIGH отличается в 64 раза. Для проверки шага используйте отдельную пару OCR +1 и учитывайте дискретизацию.</li><li>Перед переключением проводов остановите опыт. При потере UART состояние платы неизвестно: перезагрузите её и подключитесь заново.</li></ol><p class="small">Публичный предпросмотр не подключается к оборудованию и не создаёт измерения.</p></dialog>
+<script id="case-data" type="application/json">[
+  {
+    "case": "H1",
+    "model": "P1",
+    "timer": 0,
+    "mode": "F",
+    "source": "255",
+    "top": 255,
+    "ocr": 127,
+    "n": 64,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Опорный сигнал",
+    "mode_name": "Fast PWM",
+    "pin": "D6",
+    "portpin": "PD6",
+    "oc": "OC0A",
+    "channel": 0,
+    "output_channel": 0,
+    "wgm": 3,
+    "cs": 3,
+    "tccra": 131,
+    "tccrb": 3,
+    "ddrd_mask": 64,
+    "ddrb_mask": 0,
+    "port_latch": 0,
+    "period_ticks": 256,
+    "high_ticks": 128,
+    "tick_us": 4.0,
+    "period_us": 1024.0,
+    "high_us": 512.0,
+    "low_us": 512.0,
+    "duty": 0.5,
+    "frequency_hz": 976.5625,
+    "constant": null,
+    "codes": 256,
+    "bits": 8.0,
+    "step_us": 4.0,
+    "step_pp": 0.390625,
+    "source_name": "Фикс. 255",
+    "registers": [
+      {
+        "name": "TCCR0A",
+        "data_addr": 68,
+        "width": 8,
+        "value": 131
+      },
+      {
+        "name": "TCCR0B",
+        "data_addr": 69,
+        "width": 8,
+        "value": 3
+      },
+      {
+        "name": "OCR0A",
+        "data_addr": 71,
+        "width": 8,
+        "value": 127
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H2",
+    "model": "P2",
+    "timer": 0,
+    "mode": "F",
+    "source": "ocr",
+    "top": 249,
+    "ocr": 124,
+    "n": 64,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer0 · 1 кГц, 50 %",
+    "mode_name": "Fast PWM",
+    "pin": "D5",
+    "portpin": "PD5",
+    "oc": "OC0B",
+    "channel": 1,
+    "output_channel": 1,
+    "wgm": 7,
+    "cs": 3,
+    "tccra": 35,
+    "tccrb": 11,
+    "ddrd_mask": 32,
+    "ddrb_mask": 0,
+    "port_latch": 0,
+    "period_ticks": 250,
+    "high_ticks": 125,
+    "tick_us": 4.0,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 250,
+    "bits": 7.965784284662087,
+    "step_us": 4.0,
+    "step_pp": 0.4,
+    "source_name": "OCR0A",
+    "registers": [
+      {
+        "name": "TCCR0A",
+        "data_addr": 68,
+        "width": 8,
+        "value": 35
+      },
+      {
+        "name": "TCCR0B",
+        "data_addr": 69,
+        "width": 8,
+        "value": 11
+      },
+      {
+        "name": "OCR0A",
+        "data_addr": 71,
+        "width": 8,
+        "value": 249
+      },
+      {
+        "name": "OCR0B",
+        "data_addr": 72,
+        "width": 8,
+        "value": 124
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H2S",
+    "model": "P2",
+    "timer": 0,
+    "mode": "F",
+    "source": "ocr",
+    "top": 249,
+    "ocr": 125,
+    "n": 64,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer0 · OCR +1",
+    "mode_name": "Fast PWM",
+    "pin": "D5",
+    "portpin": "PD5",
+    "oc": "OC0B",
+    "channel": 1,
+    "output_channel": 1,
+    "wgm": 7,
+    "cs": 3,
+    "tccra": 35,
+    "tccrb": 11,
+    "ddrd_mask": 32,
+    "ddrb_mask": 0,
+    "port_latch": 0,
+    "period_ticks": 250,
+    "high_ticks": 126,
+    "tick_us": 4.0,
+    "period_us": 1000.0,
+    "high_us": 504.0,
+    "low_us": 496.0,
+    "duty": 0.504,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 250,
+    "bits": 7.965784284662087,
+    "step_us": 4.0,
+    "step_pp": 0.4,
+    "source_name": "OCR0A",
+    "registers": [
+      {
+        "name": "TCCR0A",
+        "data_addr": 68,
+        "width": 8,
+        "value": 35
+      },
+      {
+        "name": "TCCR0B",
+        "data_addr": 69,
+        "width": 8,
+        "value": 11
+      },
+      {
+        "name": "OCR0A",
+        "data_addr": 71,
+        "width": 8,
+        "value": 249
+      },
+      {
+        "name": "OCR0B",
+        "data_addr": 72,
+        "width": 8,
+        "value": 125
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H3",
+    "model": "P3",
+    "timer": 2,
+    "mode": "F",
+    "source": "ocr",
+    "top": 249,
+    "ocr": 124,
+    "n": 32,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer2 · 2 кГц",
+    "mode_name": "Fast PWM",
+    "pin": "D3",
+    "portpin": "PD3",
+    "oc": "OC2B",
+    "channel": 5,
+    "output_channel": 1,
+    "wgm": 7,
+    "cs": 3,
+    "tccra": 35,
+    "tccrb": 11,
+    "ddrd_mask": 8,
+    "ddrb_mask": 0,
+    "port_latch": 0,
+    "period_ticks": 250,
+    "high_ticks": 125,
+    "tick_us": 2.0,
+    "period_us": 500.0,
+    "high_us": 250.0,
+    "low_us": 250.0,
+    "duty": 0.5,
+    "frequency_hz": 2000.0,
+    "constant": null,
+    "codes": 250,
+    "bits": 7.965784284662087,
+    "step_us": 2.0,
+    "step_pp": 0.4,
+    "source_name": "OCR2A",
+    "registers": [
+      {
+        "name": "TCCR2A",
+        "data_addr": 176,
+        "width": 8,
+        "value": 35
+      },
+      {
+        "name": "TCCR2B",
+        "data_addr": 177,
+        "width": 8,
+        "value": 11
+      },
+      {
+        "name": "OCR2A",
+        "data_addr": 179,
+        "width": 8,
+        "value": 249
+      },
+      {
+        "name": "OCR2B",
+        "data_addr": 180,
+        "width": 8,
+        "value": 124
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H3N",
+    "model": "P3",
+    "timer": 2,
+    "mode": "F",
+    "source": "ocr",
+    "top": 249,
+    "ocr": 124,
+    "n": 64,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer2 · N = 64",
+    "mode_name": "Fast PWM",
+    "pin": "D3",
+    "portpin": "PD3",
+    "oc": "OC2B",
+    "channel": 5,
+    "output_channel": 1,
+    "wgm": 7,
+    "cs": 4,
+    "tccra": 35,
+    "tccrb": 12,
+    "ddrd_mask": 8,
+    "ddrb_mask": 0,
+    "port_latch": 0,
+    "period_ticks": 250,
+    "high_ticks": 125,
+    "tick_us": 4.0,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 250,
+    "bits": 7.965784284662087,
+    "step_us": 4.0,
+    "step_pp": 0.4,
+    "source_name": "OCR2A",
+    "registers": [
+      {
+        "name": "TCCR2A",
+        "data_addr": 176,
+        "width": 8,
+        "value": 35
+      },
+      {
+        "name": "TCCR2B",
+        "data_addr": 177,
+        "width": 8,
+        "value": 12
+      },
+      {
+        "name": "OCR2A",
+        "data_addr": 179,
+        "width": 8,
+        "value": 249
+      },
+      {
+        "name": "OCR2B",
+        "data_addr": 180,
+        "width": 8,
+        "value": 124
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H4",
+    "model": "P4",
+    "timer": 1,
+    "mode": "F",
+    "source": "1023",
+    "top": 1023,
+    "ocr": 511,
+    "n": 8,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · фикс. 10 бит",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 7,
+    "cs": 2,
+    "tccra": 131,
+    "tccrb": 10,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 1024,
+    "high_ticks": 512,
+    "tick_us": 0.5,
+    "period_us": 512.0,
+    "high_us": 256.0,
+    "low_us": 256.0,
+    "duty": 0.5,
+    "frequency_hz": 1953.125,
+    "constant": null,
+    "codes": 1024,
+    "bits": 10.0,
+    "step_us": 0.5,
+    "step_pp": 0.09765625,
+    "source_name": "Фикс. 1023",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 131
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 10
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 511
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H4N9",
+    "model": "P4",
+    "timer": 1,
+    "mode": "F",
+    "source": "511",
+    "top": 511,
+    "ocr": 255,
+    "n": 8,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · фикс. 9 бит",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 6,
+    "cs": 2,
+    "tccra": 130,
+    "tccrb": 10,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 512,
+    "high_ticks": 256,
+    "tick_us": 0.5,
+    "period_us": 256.0,
+    "high_us": 128.0,
+    "low_us": 128.0,
+    "duty": 0.5,
+    "frequency_hz": 3906.25,
+    "constant": null,
+    "codes": 512,
+    "bits": 9.0,
+    "step_us": 0.5,
+    "step_pp": 0.1953125,
+    "source_name": "Фикс. 511",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 10
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 255
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H4N8",
+    "model": "P4",
+    "timer": 1,
+    "mode": "F",
+    "source": "255",
+    "top": 255,
+    "ocr": 127,
+    "n": 8,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · фикс. 8 бит",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 5,
+    "cs": 2,
+    "tccra": 129,
+    "tccrb": 10,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 256,
+    "high_ticks": 128,
+    "tick_us": 0.5,
+    "period_us": 128.0,
+    "high_us": 64.0,
+    "low_us": 64.0,
+    "duty": 0.5,
+    "frequency_hz": 7812.5,
+    "constant": null,
+    "codes": 256,
+    "bits": 8.0,
+    "step_us": 0.5,
+    "step_pp": 0.390625,
+    "source_name": "Фикс. 255",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 129
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 10
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 127
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H5",
+    "model": "P5",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 1999,
+    "ocr": 999,
+    "n": 8,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · 1 кГц, 2 000 кодов",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 2,
+    "tccra": 130,
+    "tccrb": 26,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 2000,
+    "high_ticks": 1000,
+    "tick_us": 0.5,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 2000,
+    "bits": 10.965784284662087,
+    "step_us": 0.5,
+    "step_pp": 0.05,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 26
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 1999
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 999
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H5B",
+    "model": "P5",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 1999,
+    "ocr": 999,
+    "n": 8,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer1 · тот же период, канал B",
+    "mode_name": "Fast PWM",
+    "pin": "D10",
+    "portpin": "PB2",
+    "oc": "OC1B",
+    "channel": 3,
+    "output_channel": 1,
+    "wgm": 14,
+    "cs": 2,
+    "tccra": 34,
+    "tccrb": 26,
+    "ddrd_mask": 0,
+    "ddrb_mask": 4,
+    "port_latch": 0,
+    "period_ticks": 2000,
+    "high_ticks": 1000,
+    "tick_us": 0.5,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 2000,
+    "bits": 10.965784284662087,
+    "step_us": 0.5,
+    "step_pp": 0.05,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 34
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 26
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 1999
+      },
+      {
+        "name": "OCR1B",
+        "data_addr": 138,
+        "width": 16,
+        "value": 999
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H6",
+    "model": "P6",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 15999,
+    "ocr": 7999,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · 1 кГц, 16 000 кодов",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 16000,
+    "high_ticks": 8000,
+    "tick_us": 0.0625,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 16000,
+    "bits": 13.965784284662087,
+    "step_us": 0.0625,
+    "step_pp": 0.00625,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 15999
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 7999
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H6S",
+    "model": "P6",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 15999,
+    "ocr": 8000,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Timer1 · OCR +1 (62,5 нс)",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 16000,
+    "high_ticks": 8001,
+    "tick_us": 0.0625,
+    "period_us": 1000.0,
+    "high_us": 500.0625,
+    "low_us": 499.9375,
+    "duty": 0.5000625,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 16000,
+    "bits": 13.965784284662087,
+    "step_us": 0.0625,
+    "step_pp": 0.00625,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 15999
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 8000
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H7",
+    "model": "P7",
+    "timer": 1,
+    "mode": "F",
+    "source": "ocr",
+    "top": 15999,
+    "ocr": 7999,
+    "n": 1,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "OCR1A задаёт TOP",
+    "mode_name": "Fast PWM",
+    "pin": "D10",
+    "portpin": "PB2",
+    "oc": "OC1B",
+    "channel": 3,
+    "output_channel": 1,
+    "wgm": 15,
+    "cs": 1,
+    "tccra": 35,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 4,
+    "port_latch": 0,
+    "period_ticks": 16000,
+    "high_ticks": 8000,
+    "tick_us": 0.0625,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 16000,
+    "bits": 13.965784284662087,
+    "step_us": 0.0625,
+    "step_pp": 0.00625,
+    "source_name": "OCR1A",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 35
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 15999
+      },
+      {
+        "name": "OCR1B",
+        "data_addr": 138,
+        "width": 16,
+        "value": 7999
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H8",
+    "model": "P8",
+    "timer": 1,
+    "mode": "P",
+    "source": "icr",
+    "top": 8000,
+    "ocr": 4000,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Phase Correct · 1 кГц",
+    "mode_name": "Phase Correct",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 10,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 17,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 16000,
+    "high_ticks": 8000,
+    "tick_us": 0.0625,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 8001,
+    "bits": 12.965964610272083,
+    "step_us": 0.125,
+    "step_pp": 0.0125,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 17
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 8000
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 4000
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H8C",
+    "model": "P8",
+    "timer": 1,
+    "mode": "C",
+    "source": "icr",
+    "top": 8000,
+    "ocr": 4000,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Phase & Frequency Correct · 1 кГц",
+    "mode_name": "Phase and Frequency Correct",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 8,
+    "cs": 1,
+    "tccra": 128,
+    "tccrb": 17,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 16000,
+    "high_ticks": 8000,
+    "tick_us": 0.0625,
+    "period_us": 1000.0,
+    "high_us": 500.0,
+    "low_us": 500.0,
+    "duty": 0.5,
+    "frequency_hz": 1000.0,
+    "constant": null,
+    "codes": 8001,
+    "bits": 12.965964610272083,
+    "step_us": 0.125,
+    "step_pp": 0.0125,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 128
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 17
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 8000
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 4000
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H9",
+    "model": "P9",
+    "timer": 3,
+    "mode": "C",
+    "source": "icr",
+    "top": 400,
+    "ocr": 100,
+    "n": 1,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer3 · D2, 20 кГц",
+    "mode_name": "Phase and Frequency Correct",
+    "pin": "D2",
+    "portpin": "PD2",
+    "oc": "OC3B",
+    "channel": 6,
+    "output_channel": 1,
+    "wgm": 8,
+    "cs": 1,
+    "tccra": 32,
+    "tccrb": 17,
+    "ddrd_mask": 4,
+    "ddrb_mask": 0,
+    "port_latch": 1,
+    "period_ticks": 800,
+    "high_ticks": 200,
+    "tick_us": 0.0625,
+    "period_us": 50.0,
+    "high_us": 12.5,
+    "low_us": 37.5,
+    "duty": 0.25,
+    "frequency_hz": 20000.0,
+    "constant": null,
+    "codes": 401,
+    "bits": 8.64745842645492,
+    "step_us": 0.125,
+    "step_pp": 0.25,
+    "source_name": "ICR3",
+    "registers": [
+      {
+        "name": "TCCR3A",
+        "data_addr": 144,
+        "width": 8,
+        "value": 32
+      },
+      {
+        "name": "TCCR3B",
+        "data_addr": 145,
+        "width": 8,
+        "value": 17
+      },
+      {
+        "name": "ICR3",
+        "data_addr": 150,
+        "width": 16,
+        "value": 400
+      },
+      {
+        "name": "OCR3B",
+        "data_addr": 154,
+        "width": 16,
+        "value": 100
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H9B",
+    "model": "P9",
+    "timer": 4,
+    "mode": "C",
+    "source": "icr",
+    "top": 400,
+    "ocr": 100,
+    "n": 1,
+    "compare_channel": "B",
+    "com": 2,
+    "title": "Timer4 · D2, 20 кГц",
+    "mode_name": "Phase and Frequency Correct",
+    "pin": "D2",
+    "portpin": "PD2",
+    "oc": "OC4B",
+    "channel": 6,
+    "output_channel": 1,
+    "wgm": 8,
+    "cs": 1,
+    "tccra": 32,
+    "tccrb": 17,
+    "ddrd_mask": 4,
+    "ddrb_mask": 0,
+    "port_latch": 1,
+    "period_ticks": 800,
+    "high_ticks": 200,
+    "tick_us": 0.0625,
+    "period_us": 50.0,
+    "high_us": 12.5,
+    "low_us": 37.5,
+    "duty": 0.25,
+    "frequency_hz": 20000.0,
+    "constant": null,
+    "codes": 401,
+    "bits": 8.64745842645492,
+    "step_us": 0.125,
+    "step_pp": 0.25,
+    "source_name": "ICR4",
+    "registers": [
+      {
+        "name": "TCCR4A",
+        "data_addr": 160,
+        "width": 8,
+        "value": 32
+      },
+      {
+        "name": "TCCR4B",
+        "data_addr": 161,
+        "width": 8,
+        "value": 17
+      },
+      {
+        "name": "ICR4",
+        "data_addr": 166,
+        "width": 16,
+        "value": 400
+      },
+      {
+        "name": "OCR4B",
+        "data_addr": 170,
+        "width": 16,
+        "value": 100
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H10",
+    "model": "P10",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 362,
+    "ocr": 181,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Цель 44,1 кГц · TOP = 362",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 363,
+    "high_ticks": 182,
+    "tick_us": 0.0625,
+    "period_us": 22.6875,
+    "high_us": 11.375,
+    "low_us": 11.3125,
+    "duty": 0.5013774104683195,
+    "frequency_hz": 44077.134986225894,
+    "constant": null,
+    "codes": 363,
+    "bits": 8.50382573799575,
+    "step_us": 0.0625,
+    "step_pp": 0.27548209366391185,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 362
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 181
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H10A",
+    "model": "P10",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 361,
+    "ocr": 180,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "Соседний TOP = 361",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 362,
+    "high_ticks": 181,
+    "tick_us": 0.0625,
+    "period_us": 22.625,
+    "high_us": 11.3125,
+    "low_us": 11.3125,
+    "duty": 0.5,
+    "frequency_hz": 44198.89502762431,
+    "constant": null,
+    "codes": 362,
+    "bits": 8.499845887083206,
+    "step_us": 0.0625,
+    "step_pp": 0.27624309392265195,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 361
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 180
+      }
+    ],
+    "phase_origin": "rising edge"
+  },
+  {
+    "case": "H10S",
+    "model": "P10",
+    "timer": 1,
+    "mode": "F",
+    "source": "icr",
+    "top": 362,
+    "ocr": 180,
+    "n": 1,
+    "compare_channel": "A",
+    "com": 2,
+    "title": "TOP = 362 · меньший OCR",
+    "mode_name": "Fast PWM",
+    "pin": "D9",
+    "portpin": "PB1",
+    "oc": "OC1A",
+    "channel": 2,
+    "output_channel": 0,
+    "wgm": 14,
+    "cs": 1,
+    "tccra": 130,
+    "tccrb": 25,
+    "ddrd_mask": 0,
+    "ddrb_mask": 2,
+    "port_latch": 0,
+    "period_ticks": 363,
+    "high_ticks": 181,
+    "tick_us": 0.0625,
+    "period_us": 22.6875,
+    "high_us": 11.3125,
+    "low_us": 11.375,
+    "duty": 0.4986225895316804,
+    "frequency_hz": 44077.134986225894,
+    "constant": null,
+    "codes": 363,
+    "bits": 8.50382573799575,
+    "step_us": 0.0625,
+    "step_pp": 0.27548209366391185,
+    "source_name": "ICR1",
+    "registers": [
+      {
+        "name": "TCCR1A",
+        "data_addr": 128,
+        "width": 8,
+        "value": 130
+      },
+      {
+        "name": "TCCR1B",
+        "data_addr": 129,
+        "width": 8,
+        "value": 25
+      },
+      {
+        "name": "ICR1",
+        "data_addr": 134,
+        "width": 16,
+        "value": 362
+      },
+      {
+        "name": "OCR1A",
+        "data_addr": 136,
+        "width": 16,
+        "value": 180
+      }
+    ],
+    "phase_origin": "rising edge"
+  }
+]
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),token="__SESSION_TOKEN__",local=location.origin==="http://127.0.0.1:8769"&&/^[A-Za-z0-9_-]{43}$/.test(token);
+const glossary={chip:"Микроконтроллер Microchip AVR ATmega328PB; плата должна иметь именно PB, не P.",clock:"Номинальная тактовая частота микроконтроллера; расчёт использует ровно 16 миллионов тактов в секунду.",logic:"Saleae Logic 2 — программа управления логическим анализатором.",PWM:"Pulse Width Modulation — широтно-импульсная модуляция (ШИМ).",api:"Application Programming Interface — программный интерфейс управления локальным стендом.",timer:"Аппаратный счётчик тактов, работающий независимо от выполнения команд процессора.",mode:"Fast PWM — счёт вверх; Phase Correct и Phase & Frequency Correct — счёт вверх и вниз.",TOP:"Максимальное значение счётчика; задаёт длину цикла. ICR — регистр захвата входа, OCR A — регистр сравнения канала A.",N:"Предделитель тактовой частоты таймера.",OCR:"Output Compare Register — регистр сравнения, задающий момент переключения выхода.",OC:"Output Compare — аппаратный выход сравнения.",uart:"Universal Asynchronous Receiver/Transmitter — асинхронный последовательный интерфейс. COM — порт последовательной связи.",capture:"Захват реального сигнала по времени через Automation API, сохранение исходных файлов в ZIP; после захвата выполняется STOP.",step:"Изменение длительности HIGH при изменении OCR на единицу; не то же самое, что шаг дискретизации анализатора.",freq:"Число периодов в секунду, Гц.",period:"Время между одноимёнными фронтами.",duty:"Доля высокого логического уровня HIGH в одном периоде, в процентах.",CSV:"Comma-Separated Values — таблица временных меток и уровней сигналов.",reg:"Регистр — аппаратные ячейки конфигурации микроконтроллера.",grid:"Интервал между выборками цифрового анализатора; например, 2 Мвыб/с = 0,5 мкс.",HIGH:"Логическая единица (1); LOW — логический ноль (0).",SAL:"Собственный файл захвата Saleae Logic 2.",GND:"Общий провод (земля).",WGM:"Waveform Generation Mode — биты режима генерации формы сигнала.",TCCR:"Timer/Counter Control Register — регистр управления таймером.",DDR:"Data Direction Register — регистр направления порта.",SHA256:"Криптографическая контрольная сумма файла, используемая для проверки целостности."};
+let cases=JSON.parse($("case-data").textContent),idx=1,reference=null,state=null,busy=false,zoom="2",cursor=0,rate=2000000,reports={},pairs=[],archive="";
+const E=()=>cases[idx],num=(x,d=3)=>Number(x).toLocaleString("ru-RU",{maximumFractionDigits:d}),us=x=>num(x,5)+" мкс",duration=x=>x<1?num(x*1000,3)+" нс":us(x),freq=x=>x>=1000?num(x/1000,5)+" кГц":num(x,5)+" Гц",hex=(v,w=8)=>"0x"+Number(v).toString(16).toUpperCase().padStart(w/4,"0");
+const set=(id,v)=>$(id).textContent=v,show=(id,v)=>$(id).hidden=!v;
+function options(){let s=$("scenario");s.textContent="";cases.forEach((e,i)=>s.add(new Option(e.case+" · "+e.title,i)));s.value=idx}
+const prompts={P1:"Опорный Fast PWM с фиксированным TOP = 255.",P2:"Получите 1 кГц с долей HIGH 50 % с помощью Timer0 и переменного TOP.",P3:"Измените предделитель Timer2; проверьте изменение периода.",P4:"Сравните фиксированные разрядности 10, 9 и 8 бит.",P5:"Подберите TOP для 1 кГц и 2000 кодов.",P6:"Получите тот же сигнал 1 кГц, 50 %, но с 16 000 кодами. Сравните с H2.",P7:"OCR1A определяет TOP; формирование сигнала перенесено на канал B.",P8:"Сравните двухскатные режимы при одинаковой частоте.",P9:"Проверьте общий выход D2 у Timer3 и Timer4 поочерёдно.",P10:"Приблизьте частоту 44,1 кГц и сравните соседние значения TOP."};
+function render(){
+ const e=E(),r=reports[e.case],stepSamples=e.step_us*rate/1e6;
+ $("scenario").value=idx;set("counter","Опыт "+(idx+1)+" из "+cases.length);set("model",e.model+" → "+e.case);set("task",prompts[e.model]);set("taskSub","Подключение: "+e.pin+" → канал "+e.channel+" · "+e.oc+". Выбор опыта сам по себе не изменяет плату.");
+ for(const [id,v] of Object.entries({timer:"Timer"+e.timer,mode:e.mode==="F"?"Fast PWM":e.mode==="P"?"Phase Correct":"Phase & Freq.",top:e.top+" / "+e.source_name,n:e.n,ocr:e.ocr,oc:e.oc,freq:freq(e.frequency_hz),freqSub:"Расчёт при 16 МГц",period:us(e.period_us),ticks:num(e.period_ticks,0)+" тактов",duty:num(e.duty*100,5)+" %",width:"HIGH "+us(e.high_us),step:duration(e.step_us),codes:num(e.codes,0)+" кодов · "+num(e.bits,2)+" бит"}))id==="timer"||["mode","top","n","ocr","oc"].includes(id)?$(id).value=v:set(id,v);
+ $("route").title=glossary.OC+" "+glossary.logic; $("grid").title=glossary.grid+" "+glossary.step; $("plotNote").title=glossary.CSV; $("archive").title=glossary.SAL+" "+glossary.SHA256; set("route",e.oc+" → "+e.portpin+" → "+e.pin+" → Logic 2, CH"+e.channel+". "+(e.timer>=3?"PORTD2 = 1, общий выход.":"Один активный выход."));
+ set("grid","Шаг выборки: "+duration(1e6/rate)+" · "+num(stepSamples,3)+" выб./шаг OCR. "+(stepSamples<=4?"Одиночный шаг не подтверждается консервативным критерием измерения.":"Сетка позволяет проверить изменение на один код; необходим парный захват."));
+ $("grid").className="pairbox"+(stepSamples<=4?" caution":"");
+ const connected=!!state?.connected;
+ set("connection",!local?"Предпросмотр":busy?"Выполняется…":connected?"UART подключён":"UART отключён");$("connection").className="tag"+(connected&&!busy?"":" warn");
+ set("deviceState",!local?"Публичная версия: только расчёт. Аппаратное управление доступно через локальный сервер.":connected?(state.case?"На плате активен "+state.case+(state.case!==e.case?" · выбран другой опыт":""):"STOP подтверждён последним чтением")+" · "+state.port:"Нет подтверждённого соединения. Если связь потерялась во время опыта, перезагрузите плату.");
+ for(const id of ["refresh","connect","port","apply","capture","pairButton","stop"])$(id).disabled=!local||busy||(["apply","capture","pairButton","stop"].includes(id)&&!connected)||(id==="pairButton"&&!["H2","H2S","H6","H6S"].includes(e.case));
+ $("prev").disabled=busy||idx===0;$("next").disabled=busy||idx===cases.length-1;$("scenario").disabled=busy;
+ show("refLegend",!!reference);show("refClear",!!reference);show("measLegend",!!r?.preview);
+ set("refText",reference?reference.case+" ↔ "+e.case+" · шаг "+duration(reference.step_us)+" → "+duration(e.step_us)+" · отношение "+num(reference.step_us/e.step_us,3)+"×":"Сохраните расчёт, затем выберите другой опыт.");
+ set("archive",archive?"Последний архив: "+archive:"");
+ set("plotNote",r?.preview?"CSV: совмещение по первому переднему фронту после 5 мс; время не масштабируется. Измеренная дорожка может содержать отклонения.":"Показаны только расчётные сигналы. Реальная дорожка появится после захвата для выбранного опыта.");
+ table(r);renderRegs(r);draw();
+}
+function row(t,values){const tr=document.createElement("tr");values.forEach(v=>{const td=document.createElement("td");td.textContent=v; const terms=[["OCR","OCR"],["ICR","TOP"],["TCCR","TCCR"],["DDR","DDR"],["HIGH","HIGH"],["CH","logic"],["CSV","CSV"],["UART","uart"],["OC","OC"]];const k=terms.find(([term])=>String(v).includes(term)); if(k)td.title=glossary[k[1]];tr.append(td)});t.append(tr);return tr}
+function table(r){const e=E(),m=r?.measurement?.measurement,t=$("metricsBody");t.textContent="";
+ for(const [label,a,b] of [["Частота",freq(e.frequency_hz),m?freq(m.frequency_hz.mean):"—"],["Период",us(e.period_us),m?us(m.period_us.mean):"—"],["HIGH",us(e.high_us),m?us(m.high_us.mean):"—"],["Доля HIGH",num(e.duty*100,5)+" %",m?num(m.duty_percent.mean,5)+" %":"—"]])row(t,[label,a,b]);
+ const good=r?.physical_status?.startsWith("PASS")&&!r.errors.length;set("resultStatus",r?good?"Стационарный сигнал принят":"Не принято / неполно":"Нет захвата");$("resultStatus").className="tag"+(good?"":" warn");set("resultNote",r?(r.errors.length?"Ошибка: "+r.errors.join("; "):"Полных периодов: "+(m?.period_us.count??"—")+" · отклонений в исключённом начале: "+(r.measurement?.prefix?.out_of_tolerance.length??"—")+". Это не доказывает разрешение одиночного шага."):"Физические измерения отсутствуют. Расчёт не является доказательством работы платы.");
+ const p=pairs.find(x=>[x.base,x.plus].includes(e.case));set("pair",p?"Пара "+p.base+" → "+p.plus+": "+({STEP_NOT_RESOLVED:"шаг не разрешён сеткой анализатора",STEP_CHANGE_OBSERVED_WITHIN_GRID:"изменение наблюдается в пределах критерия сетки",STEP_CHANGE_NOT_CONFIRMED:"изменение не подтверждено",NOT_EVALUATED:"не оценено"}[p.status]||p.status)+". Расчётная ΔHIGH "+duration(p.theoretical_width_delta_us)+(p.normalized_width_delta_us!==undefined?", нормированная измеренная ΔHIGH "+us(p.normalized_width_delta_us):"")+".":"");
+}
+function renderRegs(r){const e=E(),t=$("regs");t.textContent="";let snap=state?.connected&&state.case===e.case?state.readback:r?.after_capture,origin=state?.connected&&state.case===e.case?"Последнее чтение с платы":"Чтение после захвата";
+ for(const item of e.registers){let v=item.name.startsWith("TCCR")?(item.name.endsWith("A")?snap?.tccra:snap?.tccrb):item.name.startsWith("ICR")||e.source==="ocr"&&item.name==="OCR"+e.timer+"A"?snap?.top:snap?.ocr_readback;row(t,[item.name,hex(item.data_addr),hex(item.value,item.width),v===undefined?"—":hex(v,item.width)])}
+ row(t,["DDR "+e.portpin,"—","1",snap?String(snap.ddr):"—"]);set("regdesc",snap?origin+" для "+e.case+". Не является измерением электрического сигнала.":"Нет чтения для выбранного опыта.");
+}
+function bounds(){const e=E();if(zoom==="edge"){let d=Math.max(1,e.step_us*3,reference?reference.step_us*3:0);return [Math.max(0,e.high_us-d),Math.min(e.period_us,e.high_us+d)]}return [0,e.period_us*Number(zoom)]}
+function lev(e,t){return ((t%e.period_us)+e.period_us)%e.period_us<e.high_us?1:0}
+function actual(p,t){if(!p||t<0||t>p.duration_us)return null;let s=null;for(const [x,v] of p.edges){if(x>t+1e-10)break;s=v}return s}
+function draw(){
+ const e=E(),p=reports[e.case]?.preview,c=$("graph"),dpr=Math.max(1,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);const [lo,hi]=bounds(),span=hi-lo,left=w<500?83:130,right=18,top=23,bot=35,W=w-left-right;
+ const X=t=>left+(t-lo)/span*W,lanes=[{label:"Расчёт · "+e.case,color:"#007b72",model:e}];if(reference)lanes.push({label:"Сравнение · "+reference.case,color:"#7b91ac",model:reference,dash:true});if(p)lanes.push({label:"Logic 2 · CH"+e.channel,color:"#ad650d",physical:p});
+ const laneH=(h-top-bot)/lanes.length;
+ g.fillStyle="#f6f9fc";g.fillRect(left,top,W,h-top-bot);g.font="11px Segoe UI, sans-serif";g.textBaseline="middle";
+ const n=w<600?4:8;for(let i=0;i<=n;i++){let t=lo+span*i/n,x=X(t);g.strokeStyle="#dce5ed";g.lineWidth=1;g.beginPath();g.moveTo(x,top);g.lineTo(x,h-bot);g.stroke();g.fillStyle="#50677b";g.textAlign=i===0?"left":i===n?"right":"center";g.fillText(num(t,4),x,h-bot+13)}
+ g.textAlign="right";g.fillText("Время, мкс",w-right,h-5);
+ lanes.forEach((l,i)=>{const a=top+i*laneH,y1=a+laneH*.27,y0=a+laneH*.73;g.fillStyle="#324b61";g.textAlign="left";g.font=(w<500?"10":"12")+"px Segoe UI, sans-serif";g.fillText(l.label,3,a+8,left-7);g.textAlign="right";g.fillText("1",left-8,y1);g.fillText("0",left-8,y0);g.strokeStyle="#dbe4eb";g.lineWidth=1;g.beginPath();g.moveTo(left,a+laneH);g.lineTo(w-right,a+laneH);g.stroke();
+ let start=lo,end=hi,edges=[],v;
+ if(l.model){v=lev(l.model,lo);let q=l.model;for(let k=Math.floor(lo/q.period_us)-1;k<=Math.ceil(hi/q.period_us)&&edges.length<2500;k++){for(let [t,s] of [[k*q.period_us,1],[k*q.period_us+q.high_us,0]])if(t>lo+1e-10&&t<=hi&&q.constant===null)edges.push([t,s]);}}
+ else{end=Math.min(hi,p.duration_us);v=actual(p,start);edges=p.edges.filter(([t])=>t>start&&t<=end)}
+ if(v===null||end<start)return;g.strokeStyle=l.color;g.lineWidth=2.3;g.setLineDash(l.dash?[6,4]:[]);g.beginPath();g.moveTo(X(start),v?y1:y0);for(const [t,s] of edges){g.lineTo(X(t),v?y1:y0);g.lineTo(X(t),s?y1:y0);v=s}g.lineTo(X(end),v?y1:y0);g.stroke();g.setLineDash([]);
+ });
+ const t=lo+span*cursor/1000,x=X(t);g.strokeStyle="#ac5a21";g.lineWidth=1;g.beginPath();g.moveTo(x,top-5);g.lineTo(x,h-bot);g.stroke();g.fillStyle="#ac5a21";g.textAlign=x>w-80?"right":"left";g.fillText("t = "+num(t,4),x+(x>w-80?-3:3),top-12);
+ set("time",us(t));set("level",lev(e,t)?"HIGH (1)":"LOW (0)");set("refLevel",reference?"Сравнение: "+lev(reference,t):"");const a=actual(p,t);set("actualLevel",p?"Logic 2: "+(a===null?"—":a):"");
+}
+function select(i){idx=Math.max(0,Math.min(cases.length-1,i));cursor=0;$("cursor").value=0;render()}
+async function api(op,extra={}){const res=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Lab-Token":token},body:JSON.stringify({op,...extra})});const j=await res.json();if(!res.ok||!j.ok)throw Error(j.error||res.status);return j.result}
+async function status(){let s=await api("status");let k=E().case,port=$("port").value;state=s;rate=s.sample_rate;cases=s.cases;idx=Math.max(0,cases.findIndex(x=>x.case===k));options();$("port").textContent="";for(const p of s.ports)$("port").add(new Option(p,p));$("port").value=s.port|| (s.ports.includes(port)?port:s.ports[0])||""}
+async function act(op,extra={}){if(!local||busy)return;busy=true;show("msg",false);render();let err="";try{if(op!=="status"){const v=await api(op,extra);if(v?.report){for(const r of v.report.cases)reports[r.case]=r;pairs=v.report.paired_step_checks||[];archive=v.archive;if(v.report.status!=="PASS_SELECTED_SCOPE")err="Захват не принят или не завершён: "+(v.report.errors||[]).join("; ")}}await status()}catch(e){err=String(e.message||e);try{await status()}catch{state=null}}finally{busy=false;if(err){set("msg",err);show("msg",true)}render()}}
+$("prev").onclick=()=>select(idx-1);$("next").onclick=()=>select(idx+1);$("scenario").onchange=x=>select(+x.target.value);
+$("refresh").onclick=()=>act("status");$("connect").onclick=()=>act("connect",{port:$("port").value});$("stop").onclick=()=>act("stop");$("apply").onclick=()=>act("apply",{case:E().case});$("capture").onclick=()=>act("run",{case:E().case});$("pairButton").onclick=()=>act("pair",{case:E().case.startsWith("H2")?"H2":"H6"});
+$("refSave").onclick=()=>{reference={...E()};render()};$("refClear").onclick=()=>{reference=null;render()};
+for(const b of document.querySelectorAll("[data-zoom]"))b.onclick=()=>{zoom=b.dataset.zoom;for(const a of document.querySelectorAll("[data-zoom]"))a.setAttribute("aria-pressed",a===b);cursor=0;$("cursor").value=0;draw()};
+function move(n){cursor=Math.max(0,Math.min(1000,n));$("cursor").value=cursor;draw()}
+$("cursor").oninput=x=>move(+x.target.value);$("back").onclick=()=>move(cursor-1);$("forward").onclick=()=>move(cursor+1);
+$("graph").onclick=x=>{let b=$("graph").getBoundingClientRect(),l=b.width<500?83:130;move(Math.round((x.clientX-b.left-l)/(b.width-l-18)*1000))};$("graph").onkeydown=x=>{if(["ArrowLeft","ArrowRight"].includes(x.key)){x.preventDefault();move(cursor+(x.key==="ArrowLeft"?-1:1))}};
+for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>{for(const a of document.querySelectorAll("[data-tab]")){a.setAttribute("aria-selected",a===b);show(a.dataset.tab,a===b)}};
+$("guide").onclick=()=>$("help").showModal();$("closeHelp").onclick=()=>$("help").close();
+for(const [ch,pin,port,oc] of [[0,"D6","PD6","OC0A"],[1,"D5","PD5","OC0B"],[2,"D9","PB1","OC1A"],[3,"D10","PB2","OC1B"],[4,"D11","PB3","OC2A"],[5,"D3","PD3","OC2B"],[6,"D2","PD2","OC3B / OC4B"]])row($("pins"),["CH"+ch,pin,port,oc]);
+function tip(el){const v=glossary[el.dataset.tip];if(!v)return;set("tip",v);show("tip",true);let r=el.getBoundingClientRect(),a=$("tip");a.style.left=Math.max(6,Math.min(innerWidth-a.offsetWidth-6,r.left))+"px";a.style.top=(r.bottom+a.offsetHeight+12<innerHeight?r.bottom+6:Math.max(5,r.top-a.offsetHeight-6))+"px"}
+for(const el of document.querySelectorAll("[data-tip]")){el.tabIndex=0;el.addEventListener("mouseenter",()=>tip(el));el.addEventListener("mouseleave",()=>show("tip",false));el.addEventListener("focus",()=>tip(el));el.addEventListener("blur",()=>show("tip",false));el.addEventListener("click",()=>tip(el))}
+document.addEventListener("keydown",x=>{if(x.key==="Escape")show("tip",false)});window.addEventListener("resize",()=>{show("tip",false);draw()});
+options();if(!local)$("port").add(new Option("Локальный сервер недоступен",""));render();if(local)act("status");
+</script></body></html>

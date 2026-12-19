@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
  [ValidateSet('Check','Setup','List','Probe','Build','Upload','Web','Batch')][string]$Action='Check',
- [ValidateSet('NANO-05.2H')][string]$Lab='NANO-05.2H',
+ [ValidateSet('NANO-05.2H','NANO-05.3H')][string]$Lab='NANO-05.2H',
  [ValidatePattern('^COM[0-9]+$')][string]$Port,
  [string]$Python,
  [string]$Toolchain,
