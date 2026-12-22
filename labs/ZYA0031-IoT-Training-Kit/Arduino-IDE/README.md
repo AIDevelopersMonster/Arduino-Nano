@@ -20,8 +20,8 @@
 
 [Настройка Arduino IDE и MiniCore](../../../docs/Arduino-IDE.md).
 
-Состояние: PLAN — ожидаем подготовку Nano и карту соединений стенда.
+Состояние: P00.4 — три GUI работают по сообщению пользователя; карта соединений стенда ещё не завершена.
 
 ## P00 — подготовка и управление
 
-- [P00.4 Blink Control — Python GUI и UART-протокол](P00/Blink-Control/README.md). Статус: предварительная версия, аппаратная проверка новой прошивки ожидается.
+- [P00.4 Blink Control — Python, C# и C++ Qt](P00/Blink-Control/README.md) · [инструкция воспроизведения](P00/Blink-Control/REPRODUCE.md) · [видео](https://youtu.be/ofwgdxQf_5w). Статус: GUI WORKS (подтверждено пользователем).
