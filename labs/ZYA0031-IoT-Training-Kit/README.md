@@ -8,6 +8,10 @@ KONTAKTS · 22.12.2026 · Программа NANO-P v0.1 (PLAN).
 
 Платформа: [TSCINBUNY ZYA0031](https://www.tscinbuny.net/learning-kit/development-board-electronics-kits-for-arduino.html). [Оригинальное пособие IOT Training Kit V1.1 (PDF)](https://www.didacticaselectronicas.com/web/content/635440?download=true). Комплект рассчитан на Nano ATmega328P / ESP8266, у нас — собственная Nano ATmega328PB с расширенными возможностями.
 
+## Вводное видео
+
+- [NANO-P — от теории к практике! Arduino IDE и Arduino CLI (Shorts)](https://youtube.com/shorts/3KiFtF616oM) — знакомство с платформой и последовательностью курса.
+
 ## Два маршрута
 
 | Маршрут | Среда | Подход |
