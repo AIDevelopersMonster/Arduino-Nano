@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11B | Full</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:#176b3e!important;font-size:26px!important;padding:22px!important}.action{background:#164f83;color:white;font-size:20px;font-weight:bold;width:100%;padding:16px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:16px 0}section{border-top:1px solid #ccd5e1;padding:12px 0}</style><main><h1>KONTAKTS Nano PB — AVR-11B</h1><h2>Полная прошивка</h2><p>v0.4 — полная прошивка. Аппаратное испытание предстоит. Подготовленные платы ATmega328PB, FF D7 F5 FF. Без записи fuse и EEPROM.</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><label><input id="arm" type="checkbox"> Разрешаю выбранную операцию записи на испытательной плате.</label><section><h2>Основной режим — полная прошивка</h2><p id="fullStatus">Проверка обоих эталонов…</p><p>Один цикл стирания, запись Urboot и InfoBlink v1.2, полная проверка Flash. Старая программа удаляется.</p><button class="action primary" id="goFull" disabled>Записать Urboot + InfoBlink</button></section><div id="status" role="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Все режимы проверяют всю Flash, EEPROM и fuse. Один источник питания; закрыть IDE/AVRDUDE. При FAIL остановиться. ISP PASS не заменяет проверку UART и LED.</p></main><script>"use strict";
-const VERSION="AVR-11B-Full-v0.4";
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONTAKTS AVR-11B | Full</title><style>body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;color:#182538;background:#f3f5f8}main{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:24px}button{padding:12px;font:inherit;margin:8px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:#176b3e!important;font-size:26px!important;padding:22px!important}.action{background:#164f83;color:white;font-size:20px;font-weight:bold;width:100%;padding:16px}#status{font-size:26px;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#edf2f7;padding:12px}label{display:block;margin:16px 0}section{border-top:1px solid #ccd5e1;padding:12px 0}</style><main><h1>KONTAKTS Nano PB — AVR-11B</h1><h2>Полная прошивка</h2><p>v0.4 — полная прошивка. Новая версия v0.5: проверенные исходные конфигурации фьюзов автоматически исправляются. Полная прошивка стирает Flash и EEPROM. Аппаратная проверка ожидается.</p><button id="choose">Выбрать USBasp</button> <span id="device">Не выбран</span><label><input id="arm" type="checkbox"> Разрешаю запись и изменение фьюзов; при полной записи Flash и EEPROM будут стёрты.</label><section><h2>Основной режим — полная прошивка</h2><p id="fullStatus">Проверка обоих эталонов…</p><p>Один цикл стирания Flash и EEPROM, запись Urboot и InfoBlink v1.2, проверка. Старая программа и данные EEPROM удаляются.</p><button class="action primary" id="goFull" disabled>Записать Urboot + InfoBlink</button></section><div id="status" role="status">Ожидание</div><pre id="log"></pre><button id="save">Скачать журнал</button><p>Все режимы проверяют всю Flash, EEPROM и fuse. Один источник питания; закрыть IDE/AVRDUDE. При FAIL остановиться. ISP PASS не заменяет проверку UART и LED.</p></main><script>"use strict";
+const VERSION="AVR-11B-Full-v0.5";
 const MODES=Object.freeze(["full"]);
 // Exact reference captured from operator's prepared board.
 const INFOBLINK_SHA="f80828324d92fb34726809fab014b62e9b4e929ae1ee6caf2aa5813468066e84";
@@ -13,6 +13,19 @@ async function sha(b){return hex(new Uint8Array(await crypto.subtle.digest("SHA-
 async function validate(b,hash=sha){
  if(!(b instanceof Uint8Array)||b.length!==SIZE||!blank(b.subarray(0,BOOT))||hex(b.subarray(BOOT,BOOT+16))!=="112424b614be80e079d021feebc08ee0"||hex(b.subarray(0x7ffa))!=="0319cdcfe740"||await hash(b)!==EXPECTED)throw Error("Wrong Urboot-only image");
 }
+
+const FINAL_FUSES=Uint8Array.of(0xFF,0xD7,0xF5,0xFF);
+function checkInitialFuses(f,chipErase){
+ if(f.length!==4||f[0]!==0xFF||![0xDA,0xD7,0xDF].includes(f[1])||
+    ![0x05,0x0D].includes(f[2]&0x0F)||![0xFF,0xCF].includes(f[3]))
+  throw Error("Unsupported fuse/lock state "+hex(f).toUpperCase()+": STOP BEFORE WRITE");
+ if(!chipErase&&f[3]!==0xFF)
+  throw Error("Application-only requires LOCK FF; program Urboot with chip erase first");
+}
+function checkFinalFuses(f){
+ if(f.length!==4||f[0]!==0xFF||f[1]!==0xD7||(f[2]&0x0F)!==0x05||f[3]!==0xFF)
+  throw Error("Fuse/lock verify failed: got "+hex(f).toUpperCase()+", required FF D7 F5 FF");
+}
 class USBasp{
  constructor(d,log,wait=delay){this.d=d;this.log=log;this.wait=wait;this.claimed=false;this.connected=false;}
  async rx(request,value=0,index=0,length=4,exact=null){
@@ -25,8 +38,9 @@ class USBasp{
   return a;
  }
  async spi(v,i=0){
-  // Read signature, read fuse/lock, chip erase ONLY. No fuse/EEPROM writes.
-  if(![0x0030,0x0050,0x0858,0x0850,0x0058,0x80ac].includes(v))throw Error("SPI opcode not permitted");
+  // Fixed allowlist: reads, chip erase, HFUSE D7/DF and EFUSE F5.
+  if(![0x0030,0x0050,0x0858,0x0850,0x0058,0x80ac,0xA8AC,0xA4AC].includes(v))
+   throw Error("SPI opcode not permitted");
   return (await this.rx(3,v,i,4,4))[3];
  }
  async identify(){
@@ -35,6 +49,19 @@ class USBasp{
   return s.toUpperCase();
  }
  async fuses(){return Uint8Array.of(await this.spi(0x0050),await this.spi(0x0858),await this.spi(0x0850),await this.spi(0x0058));}
+ async writeFuse(name,v){
+  const cfg=name==="HFUSE"?{read:0x0858,write:0xA8AC,mask:0xFF,values:[0xD7,0xDF]}:
+            name==="EFUSE"?{read:0x0850,write:0xA4AC,mask:0x0F,values:[0xF5]}:null;
+  if(!cfg||!cfg.values.includes(v))throw Error("Unsafe fuse operation rejected");
+  const before=await this.spi(cfg.read);
+  if((before&cfg.mask)===(v&cfg.mask))return false;
+  await this.spi(cfg.write,v<<8);
+  await this.wait(15);
+  const actual=await this.spi(cfg.read);
+  if((actual&cfg.mask)!==(v&cfg.mask))throw Error(name+" write verify failed: "+actual.toString(16));
+  this.log(name+" "+before.toString(16).toUpperCase()+" -> "+actual.toString(16).toUpperCase()+" VERIFY PASS");
+  return true;
+ }
  async enter(){
   this.connected=true;
   const r=await this.rx(1);this.log("CONNECT: "+r.length+" B");
@@ -67,6 +94,7 @@ class USBasp{
   await this.spi(0x80ac);
   await this.wait(30);
   await this.enter();
+  if((await this.spi(0x0058))!==0xFF)throw Error("Chip erase failed to clear LOCK");
  }
  async writePage(addr,data){
   if(!Number.isInteger(addr)||addr<0||addr>=SIZE||addr%PAGE!==0||data.length!==PAGE)throw Error("Invalid page address/size");
@@ -103,12 +131,13 @@ async function run(d,mode,bootImage,appImage,log=()=>{},expected=INFOBLINK_SHA,h
   await a.open();
   const sig=await a.identify(),before=await a.fuses();
   log("Signature "+sig+"; fuses "+hex(before).toUpperCase());
-  if(!same(before,Uint8Array.of(0xff,0xd7,0xf5,0xff)))throw Error("Required already prepared FF D7 F5 FF; no fuse changes");
-  const eeBefore=await a.read(7,1024,"EEPROM before");
+  checkInitialFuses(before,mode!=="app");
+  const eeBefore=mode==="app"?await a.read(7,1024,"EEPROM before"):null;
   let pages=0,bootPages=0,appPages=0,eraseVerified=false,bootPreserved=false;
   log("MODE: "+mode.toUpperCase());
   if(mode!=="app"){
-   modified=true;log("CHIP ERASE");await a.erase();
+   if((before[1]&0x08)===0){modified=true;log("Disable EESAVE before erase: HFUSE DF");await a.writeFuse("HFUSE",0xDF);}
+   modified=true;log("CHIP ERASE (Flash+EEPROM)");await a.erase();
    const erased=await a.read(4,SIZE,"Erase verify");
    if(!blank(erased))throw Error("Erase verify failed");
    eraseVerified=true;log("ERASE VERIFY PASS");
@@ -132,12 +161,15 @@ async function run(d,mode,bootImage,appImage,log=()=>{},expected=INFOBLINK_SHA,h
   if(!same(readback,desired))throw Error("Flash verify failed at 0x"+readback.findIndex((v,i)=>v!==desired[i]).toString(16));
   const actualHash=await hash(readback);
   if(actualHash!==targetHash)throw Error("Readback SHA256 mismatch");
+  if((await a.spi(0x0858))!==0xD7){modified=true;await a.writeFuse("HFUSE",0xD7);}
+  if(((await a.spi(0x0850))&0x0F)!==0x05){modified=true;await a.writeFuse("EFUSE",0xF5);}
   const eeAfter=await a.read(7,1024,"EEPROM after");
-  if(!same(eeBefore,eeAfter))throw Error("EEPROM changed");
-  const after=await a.fuses();if(!same(before,after))throw Error("Fuses/lock changed");
+  if(mode==="app"?!same(eeBefore,eeAfter):!blank(eeAfter))
+   throw Error(mode==="app"?"EEPROM unexpectedly changed":"EEPROM erase verify failed");
+  const after=await a.fuses();checkFinalFuses(after);
   await a.identify();
-  log("FLASH VERIFY PASS; EEPROM UNCHANGED; FUSES UNCHANGED");
-  return {version:VERSION,mode,status:"ISP_PASS",time:new Date().toISOString(),signature:sig,eraseVerified,bootPreserved,pagesWritten:pages,bootPagesWritten:bootPages,appPagesWritten:appPages,flashBytes:SIZE,sha256:actualHash.toUpperCase(),fuses:hex(after).toUpperCase(),eepromUnchanged:true,elapsedMs:Date.now()-start};
+  log("FLASH VERIFY PASS; EEPROM "+(mode==="app"?"UNCHANGED":"ERASED")+"; FUSES VERIFIED FF D7 F5 FF");
+  return {version:VERSION,mode,status:"ISP_PASS",time:new Date().toISOString(),signature:sig,eraseVerified,bootPreserved,pagesWritten:pages,bootPagesWritten:bootPages,appPagesWritten:appPages,flashBytes:SIZE,sha256:actualHash.toUpperCase(),fusesBefore:hex(before).toUpperCase(),fuses:hex(after).toUpperCase(),eepromErased:mode!=="app",eepromUnchanged:mode==="app",fusesChanged:!same(before,after),elapsedMs:Date.now()-start};
  }catch(e){primary=e;throw Error((modified?"FAIL AFTER WRITE/ERASE MAY HAVE OCCURRED; isolate board. ":"STOP BEFORE WRITE. ")+e.message);}
  finally{try{await a.close();}catch(e){log("Cleanup error: "+e.message);if(!primary)throw Error("USB release failed; no PASS");}}
 }

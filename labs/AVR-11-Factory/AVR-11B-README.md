@@ -24,7 +24,7 @@ AVR-11A programmer and pure Urboot image unchanged. AVR-11B v0.4 provides two in
 - [Раздельный программатор](avr11b-separate.html) — [Start-AVR11B-Separate.cmd](Start-AVR11B-Separate.cmd).
 - [Общий запускатель Python](start_avr11b.py), [бинарные эталоны](bin/), [протокол испытаний](AVR-11B-RESULTS.md).
 
-Сохранить файлы в одном каталоге с подкаталогом bin и запустить соответствующий CMD (Python 3.8+, Chrome/Edge, WinUSB). Использовать одну страницу программатора за раз. Поддерживаются подготовленные ATmega328PB с fuse/lock FF D7 F5 FF; запись fuse не выполняется. Полная прошивка стирает старое приложение. Не подключать два источника питания.
+Сохранить файлы в одном каталоге с подкаталогом bin и запустить соответствующий CMD (Python 3.8+, Chrome/Edge, WinUSB). Использовать одну страницу программатора за раз. AVR-11A v0.2 и AVR-11B v0.5 исправляют известные заводские/предыдущие настройки фьюзов ATmega328PB; полная запись стирает Flash и EEPROM, а не требует предварительно настроенной платы. LFUSE не меняется. При исходном HFUSE D7 перед стиранием временно устанавливается DF (EESAVE не защищает EEPROM); после записи восстанавливается D7. EFUSE устанавливается F5. Неизвестные начальные состояния блокируются. Приложение отдельно записывается без Chip Erase и без изменения EEPROM. Новые версии пока не испытаны на аппаратной плате. Полная прошивка стирает старое приложение. Не подключать два источника питания.
 
 ## InfoBlink
 
@@ -41,3 +41,8 @@ Sources:
 ## AVR-11A historical local launcher
 
 Place Start-AVR11A.cmd, start_avr11a.py, urboot-only.html, and bin/urboot-only.bin in the same AVR-11A directory layout. Double-click Start-AVR11A.cmd. Python 3.8+ only, no pip packages. Checks exact image length and SHA-256; listens on 127.0.0.1, tries 8767 through 8777, serves only the programmer page and boot image. Opens Chrome or Edge when detected; otherwise default browser. Keep window open, Ctrl+C to stop. If port changes, WebUSB may ask for permission again. No automatic hardware permission, erase or write. The browser's USBasp selection and explicit erase confirmation remain mandatory. No change to hardware-tested HTML.
+
+
+## Версии AVR-11A v0.2 / AVR-11B v0.5 — изменение 22.12.2026
+
+Исправлена прежняя ошибочная остановка на исходных FF DA FD FF. Поддерживаемые начальные HFUSE: DA/D7/DF, EFUSE: FD/F5, LFUSE FF, LOCK FF/CF. Процедура: проверка сигнатуры ATmega328PB, контроль SHA-256 образа, проверка начальных фьюзов, при необходимости временный HFUSE DF для разрешения стирания EEPROM, Chip Erase, проверка пустой Flash, запись образа, полное сравнение и SHA-256, финальный HFUSE D7 / EFUSE F5, проверка EEPROM=FF и LOCK=FF. Старые EEPROM-данные при полной прошивке теряются по решению оператора. Только режим 'приложение' не стирает Flash и EEPROM и требует правильный Urboot. Исторический отчёт AVR-11A v0.1 не является аппаратным подтверждением новой реализации. Новые версии должны пройти испытание на одной выбранной плате USBasp/ATmega328PB с независимой проверкой AVRDUDE.
