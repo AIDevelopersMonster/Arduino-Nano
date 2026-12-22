@@ -1,6 +1,6 @@
 # P00.4 — Blink Control: UART + GUI (v0.1)
 
-Дополнение к проверке Arduino CLI и Urboot; карта стенда P00.5 остаётся следующим этапом. Используем только встроенный LED_BUILTIN (D13), без дополнительных модулей. Arduino IDE / MiniCore 3.1.3, ATmega328PB, external 16 MHz, UART0, 115200 baud. GUI Python/Tkinter + pyserial. [C# WinForms](CSharp/README.md) — GUI WORKS по сообщению пользователя. [C++/Qt](Qt/README.md) — третий клиент, исходники готовы; сборка Qt и аппаратное испытание ожидаются.
+Дополнение к проверке Arduino CLI и Urboot; карта стенда P00.5 остаётся следующим этапом. Используем только встроенный LED_BUILTIN (D13), без дополнительных модулей. Arduino IDE / MiniCore 3.1.3, ATmega328PB, external 16 MHz, UART0, 115200 baud. GUI Python/Tkinter + pyserial. [C# WinForms](CSharp/README.md) — GUI WORKS по сообщению пользователя. [C++/Qt](Qt/README.md) — третий клиент, GUI WORKS по сообщению пользователя; [сборка переносимого пакета Windows x64](Qt/README.md#переносимый-пакет-windows-x64) готовится.
 
 ## Команды
 ASCII, одна строка с LF (CRLF допустим), 115200 8N1.
