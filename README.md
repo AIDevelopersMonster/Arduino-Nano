@@ -18,7 +18,9 @@
 
 **AVR-11B Separate** — две отдельные операции для лабораторных испытаний.
 
-Требования: USBasp с WinUSB, ATmega328PB с подготовленными fuse/lock FF D7 F5 FF. Полная запись и запись чистого Urboot стирают старое приложение. Не подключайте два источника питания. Используйте один программатор за раз.
+Требования: USBasp с WinUSB, ATmega328PB. AVR-11B v0.5 поддерживает предусмотренные начальные профили и приводит их к FF D7 F5 FF при полной записи; подробности в инструкции. Полная запись стирает старое приложение и EEPROM. Не подключайте два источника питания. Используйте один программатор за раз.
+
+**При сбое USB-обмена между последовательными прошивками:** дождитесь окончания операции, отключите USBasp от USB-порта ПК и подключите его заново. [Наблюдение и проверенный обходной путь](labs/AVR-11-Factory/USBASP-RECONNECT.md).
 
 [Инструкция и исходники AVR-11B](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/main/labs/AVR-11-Factory) · [Видео демонстрации](https://youtu.be/F8H0DrCYYZw)
 
@@ -38,6 +40,10 @@
 - [Blink для Arduino IDE](examples/Blink/Blink.ino)
 - [Blink на C](examples/Blink_C/main.c)
 - [Дополнительные утилиты](tools/README.md)
+
+## NANO-P — ATmega328PB на практике
+
+[Прикладной курс на ZYA0031 IoT Training Kit](labs/ZYA0031-IoT-Training-Kit/README.md) — практическое продолжение теоретического NANO; одна задача в Arduino IDE/MiniCore и Atmel Studio/AVR-GCC, независимая аппаратная проверка. [Программа P00–P12](labs/ZYA0031-IoT-Training-Kit/COURSE.md) · [производитель и исходный курс](labs/ZYA0031-IoT-Training-Kit/SOURCES.md). Статус: PLAN.
 
 ## Видеокурс NANO — экспериментальная микроархитектура ATmega328PB
 
