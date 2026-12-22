@@ -8,9 +8,13 @@ KONTAKTS · 22.12.2026 · Программа NANO-P v0.1 (PLAN).
 
 Платформа: [TSCINBUNY ZYA0031](https://www.tscinbuny.net/learning-kit/development-board-electronics-kits-for-arduino.html). [Оригинальное пособие IOT Training Kit V1.1 (PDF)](https://www.didacticaselectronicas.com/web/content/635440?download=true). Комплект рассчитан на Nano ATmega328P / ESP8266, у нас — собственная Nano ATmega328PB с расширенными возможностями.
 
+## Маркировка видео курса
+
+Номер видео следует номеру практической работы: `NANO-P00.1`, `NANO-P00.2`, `NANO-P01.1` и т. д. Суффикс после точки — порядковый номер видео внутри работы, независимо от формата Shorts или обычного видео. Нумерация теоретического курса NANO остаётся отдельной.
+
 ## Вводное видео
 
-- [NANO-P — от теории к практике! Arduino IDE и Arduino CLI (Shorts)](https://youtube.com/shorts/3KiFtF616oM) — знакомство с платформой и последовательностью курса.
+- [NANO-P00.1 — от теории к практике! Arduino IDE и Arduino CLI (Shorts)](https://youtube.com/shorts/3KiFtF616oM) — знакомство с платформой и последовательностью курса.
 
 ## Два маршрута
 
@@ -33,7 +37,7 @@ KONTAKTS · 22.12.2026 · Программа NANO-P v0.1 (PLAN).
 
 Подключение внешнего блока питания **DC 9 В / 1 А** выполнено на реальном экземпляре; пользователь проверил линии мультиметром и снял видео. Численные показания пока не занесены в журнал, допустимый ток нагрузки и нагрев не измерены.
 
-**[Видео P00 — питание ZYA0031, 9 В / 1 А и проверка мультиметром (Shorts)](https://youtube.com/shorts/1LjYiwHX6lQ)**.
+**[NANO-P00.2 — питание ZYA0031, 9 В / 1 А и проверка мультиметром (Shorts)](https://youtube.com/shorts/1LjYiwHX6lQ)**.
 
 **[Принципиальная схема ZYA0031 (PDF, 2 страницы)](https://github.com/roboter/Hardware/blob/main/SHIELDS/ZYA0031/English/datasheet/Schematic%20diagram.pdf)** — узел питания внизу страницы 1, распиновка Nano вверху. PDF проверен; источник — сторонний архив документации, а не разработка KONTAKTS.
 
