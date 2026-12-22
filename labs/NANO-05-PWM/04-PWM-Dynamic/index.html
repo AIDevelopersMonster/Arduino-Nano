@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANO-05.4 · Динамическое обновление PWM</title>
+<style>
+:root{--ink:#183247;--nav:#10283c;--sub:#50677b;--blue:#195dba;--teal:#007b72;--line:#d7e1ea;--pale:#f2f6fa;--mint:#e3f5f0;--warn:#a64e04}
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:var(--nav);color:white;border-bottom:3px solid #23afa1}.wrap,main{width:min(1360px,96%);margin:auto}.wrap{padding:18px 0}.brand{font-size:12px;letter-spacing:1.5px;color:#8ee4d9;font-weight:700}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.4vw,31px);letter-spacing:-.6px;margin:4px 0}h2{font-size:18px}h3{font-size:15px}.muted,small{font-size:13px;color:var(--sub)}header .muted{color:#c3d6e5}main{padding:16px 0 24px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.tabs{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:12px}.tabs button{padding:8px 4px;white-space:normal;min-height:43px}.tabs button[aria-pressed=true]{background:var(--nav);color:white;border-color:var(--nav)}button,select,input{font:inherit;color:inherit;min-width:0;accent-color:var(--teal)}button,select,input[type=number]{border:1px solid #c5d3e2;border-radius:6px;padding:7px 10px;background:white}button{font-weight:600;cursor:pointer}button:hover{background:#e8f3fa}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #2d7cc9;outline-offset:2px}.intro{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;margin-bottom:12px}.intro p{margin:5px 0}.answer{background:var(--mint);border-left:3px solid var(--teal);padding:10px;margin-top:8px;border-radius:4px}.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}.left h2{margin-bottom:10px}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;color:var(--sub);font-weight:600}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.field input,.field select{width:100%}.span{grid-column:span 2}.writes{display:grid;grid-template-columns:60px minmax(0,1fr) 76px;gap:5px;align-items:center;margin:8px 0}.writes label{font-size:11px;color:var(--sub)}.writes input,.writes select{width:100%;padding:6px 5px;font-size:13px}.note{font-size:13px;padding:9px 10px;border-radius:7px;background:var(--pale);margin:8px 0;color:var(--sub)}.warn{color:#854000;background:#fff3df;border-left:3px solid #d7832d}.error{color:#ac2b20;background:#fff0ee;border-left:3px solid #cc352b;padding:9px;margin:8px 0}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 0 12px}.metric{background:var(--pale);border:1px solid #e3ebf2;padding:10px;border-radius:9px}.metric b{display:block;color:var(--ink);font-size:20px;line-height:1.3}.metric small{font-size:12px}.metric em{font-size:11px;color:var(--sub);font-style:normal}.scope{min-width:0;background:#fff;padding:0;overflow:hidden}.scopeHead{padding:14px 16px 0}canvas{display:block;width:100%;height:380px;touch-action:pan-y}.scopeFoot{padding:10px 16px 14px;border-top:1px solid var(--line)}#cursorRange{width:100%;margin:12px 0 5px}#cursor{width:100px}#zoom{width:140px}.key{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--sub)}.sw{height:3px;width:15px;border-radius:2px;display:inline-block}.details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.scroll{overflow:auto;max-height:300px;margin-top:8px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;text-align:left}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}th{background:var(--pale);color:var(--sub);position:sticky;top:0}tr.current{background:#e3f5f0}td.wraptext{white-space:normal;min-width:145px}.status{border-radius:6px;background:var(--pale);padding:9px;margin:9px 0;font-size:13px}.help{border-bottom:1px dotted #668b9e;cursor:help}details{margin-top:12px}summary{cursor:pointer;font-weight:650}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;font-size:14px}dt{font-weight:700}dd{margin:0}footer{margin-top:16px;color:var(--sub);font-size:12px}code{font:600 13px Consolas,monospace}.smallBtn{font-size:13px}.checks{margin-top:8px;color:var(--teal);font-weight:650}.controls{margin-top:10px}a{color:var(--blue)}[hidden]{display:none!important}@media(max-width:850px){.lab,.details{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(5,1fr)}.intro{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}canvas{height:340px}}@media(max-width:480px){.tabs{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}.scope{padding:0}canvas{height:320px}}
+
+/* NANO-05.3 — единый стандарт контекстных подсказок */
+[data-tip]{text-decoration:underline dotted #93a6b588;text-underline-offset:3px;cursor:help}
+button[data-tip],select[data-tip]{cursor:pointer}
+[data-tip]:focus-visible{outline:3px solid #2d7cc9;outline-offset:3px;border-radius:3px}
+#tip{position:fixed;max-width:min(330px,calc(100vw - 20px));border-radius:8px;z-index:101;padding:10px 13px;background:#0f2a40;color:#fff;box-shadow:0 5px 18px #12283e45;font-size:13px;line-height:1.55;pointer-events:none;overflow-wrap:break-word}
+#tip strong{display:block;color:#98ede1;font-size:13.5px;line-height:1.35;margin-bottom:4px}
+#tip::after{content:"";position:absolute;left:var(--arrow,50%);transform:translateX(-50%);border:6px solid transparent}
+#tip[data-side="below"]::after{top:-12px;border-bottom-color:#0f2a40}
+#tip[data-side="above"]::after{bottom:-12px;border-top-color:#0f2a40}
+#tip[hidden]{display:none!important}
+.hintline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:5px}
+.hintline b{font-weight:600;color:var(--teal)}
+.eventkey{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.eventkey [data-tip]{color:#a64e04}.eventkey [data-tip="transfer"]{color:#007b72}
+</style></head>
+<body><header><div class="wrap"><div class="brand">KONTAKTS / AVR LAB SERIES · NANO-05.4</div><h1>Когда изменение OCR и TOP реально действует?</h1><p class="muted">ATmega328PB · Timer1 · двойная буферизация · переходные периоды · 16 МГц</p></div></header>
+<main><div id="tabs" class="tabs" aria-label="Учебные опыты"></div>
+<section class="panel intro"><div><h2 id="caseTitle"></h2><p id="prompt"></p><p class="muted" id="task"></p><div class="hintline"><b>Подсказки:</b> наведите на подчёркнутый термин, коснитесь его или выберите клавишей Tab.</div><div id="answer" class="answer" hidden></div></div><div class="row"><button id="showAnswer" data-tip="answer">Показать ответ</button><button id="reset" data-tip="reset">Исходный опыт</button></div></section>
+<div class="lab"><section class="panel left"><h2>Параметры таймера</h2><div class="fields">
+<div class="field span"><label for="mode" data-tip="WGM" tabindex="0">Режим WGM</label><select id="mode" data-tip="WGM"><option value="5">5 · Fast, TOP=255</option><option value="15">15 · Fast, OCR1A</option><option value="14">14 · Fast, ICR1</option><option value="11">11 · Phase Correct, OCR1A</option><option value="9">9 · Phase & Frequency Correct, OCR1A</option></select></div>
+<div class="field"><label for="n" data-tip="N" tabindex="0">N · делитель</label><select id="n" data-tip="N"><option>1</option><option>8</option><option>64</option><option>256</option><option>1024</option></select></div>
+<div class="field"><label for="top" data-tip="TOP" tabindex="0">Исходный TOP</label><input id="top" type="number" min="3" max="65535"></div>
+<div class="field"><label for="ocr" data-tip="OCR1B" tabindex="0">Исходный OCR1B</label><input id="ocr" type="number" min="0" max="65535"></div>
+<div class="field"><label for="duration" data-tip="horizon" tabindex="0">Горизонт, тактов</label><input id="duration" type="number" min="32" max="160000"></div></div>
+<div id="route" class="note"></div><h3>Записи CPU</h3><small>После указанного такта, до следующего фронта таймера. Одновременная запись двух регистров намеренно не предполагается.</small>
+<div class="writes"><label>Такт</label><label>Регистр</label><label>Значение</label><input id="t0" type="number" min="1" max="159999" aria-label="Такт первой записи"><select id="r0" aria-label="Первый регистр"><option value="ocr">OCR1B</option><option value="top">TOP</option><option value="none">Нет</option></select><input id="v0" type="number" min="0" max="65535" aria-label="Первое значение">
+<input id="t1" type="number" min="1" max="159999" aria-label="Такт второй записи"><select id="r1" aria-label="Второй регистр"><option value="none">Нет</option><option value="ocr">OCR1B</option><option value="top">TOP</option></select><input id="v1" type="number" min="0" max="65535" aria-label="Второе значение"></div>
+<button id="apply" class="primary" style="width:100%" data-tip="apply">Пересчитать</button><div id="error" class="error" hidden role="alert"></div><div id="warning" class="note warn" hidden></div>
+<details><summary>Что обозначают регистры?</summary><dl><dt>TCNT1</dt><dd>Текущий код счётчика.</dd><dt>OCR1A</dt><dd>В WGM 15/11/9 определяет TOP; CPU пишет буфер.</dd><dt>OCR1B</dt><dd>Компаратор канала B; видимая CPU запись буферизуется.</dd><dt>ICR1</dt><dd>В WGM14 определяет TOP немедленно, без двойного буфера.</dd><dt>COM1B</dt><dd>2 — неинверсный PWM.</dd><dt>BOTTOM</dt><dd>Нижний код 0.</dd><dt>TOP</dt><dd>Верхний код заданного цикла.</dd></dl></details></section>
+<section class="panel scope"><div class="scopeHead"><div class="row spread"><h2>Временная диаграмма</h2><span class="muted" id="clock"></span></div><div class="metrics" id="metrics"></div><div class="row spread"><div class="row"><span class="key"><i class="sw" style="background:#195dba"></i><span data-tip="TCNT1" tabindex="0">TCNT1</span></span><span class="key"><i class="sw" style="background:#d98125"></i><span data-tip="TOP" tabindex="0">TOP активный</span></span><span class="key"><i class="sw" style="background:#9e58d4"></i><span data-tip="active" tabindex="0">OCR активный</span></span><span class="key"><i class="sw" style="background:#007b72"></i><span data-tip="OC1B" tabindex="0">OC1B</span></span></div><label class="muted">Масштаб <select id="zoom" data-tip="zoom"><option value="all">Весь опыт</option><option value="write">Около записи</option><option value="cursor">Около курсора</option><option value="wrap">Около MAX</option></select></label></div><div class="hintline eventkey"><span>Метки:</span><span data-tip="write" tabindex="0">WRITE</span><span data-tip="transfer" tabindex="0">LATCH</span><span data-tip="miss" tabindex="0">MISS</span><span data-tip="wrap" tabindex="0">MAX</span><span data-tip="unknown" tabindex="0">OC ?</span></div></div>
+<canvas id="scope" tabindex="0" aria-label="Диаграмма таймера, щёлкните для выбора такта; стрелки влево и вправо изменяют такт"></canvas>
+<div class="scopeFoot"><div class="row spread"><div class="row"><button id="prev" data-tip="prev">−1</button><button id="next" data-tip="next">+1</button><button id="nextEvent" data-tip="nextEvent">След. событие</button><button id="play" data-tip="play">▶ Пуск</button><label class="muted">Такт <input id="cursor" type="number" min="0"></label></div><span class="muted" id="time"></span></div><input id="cursorRange" type="range" min="0" max="1024" aria-label="Такт курсора"><div id="readout" class="status"></div><div class="row"><button id="compare" data-tip="compare">Зафиксировать сравнение</button><button id="clearCompare" hidden data-tip="clearCompare">Очистить сравнение</button><button id="export" class="smallBtn" data-tip="JSON">Скачать JSON</button></div><div id="compareBox" class="note" hidden></div></div></section></div>
+<div class="details"><section class="panel"><h2>Записи, переносы, события</h2><p class="muted">Нажмите номер такта события, чтобы перейти к нему.</p><div class="scroll"><table><thead><tr><th>Такт</th><th>Событие</th><th>Описание</th></tr></thead><tbody id="events"></tbody></table></div></section><section class="panel"><h2>Циклы и ширина сигнала</h2><p class="muted" id="periodNote"></p><div class="scroll"><table><thead><tr><th>Начало</th><th>Конец</th><th data-tip="period" tabindex="0">Т, тактов</th><th data-tip="HIGH" tabindex="0">HIGH, тактов</th><th data-tip="period" tabindex="0">Т, мкс</th></tr></thead><tbody id="periods"></tbody></table></div><div id="reg" class="note"></div></section></div>
+<section class="panel"><div class="row spread"><h2>Самопроверка и границы модели</h2><button id="test" data-tip="selftest">Самопроверка</button></div><p class="muted" style="margin-top:6px">Расчётная модель, не измерение. Инициализация из установившегося BOTTOM, один канал B, синхронный счёт, отсутствие IRQ и физических задержек между CPU/таймером. Момент записи определён соглашением выше. При пропуске TOP вывод OC намеренно не предсказывается до следующего нормального BOTTOM. Граничные OCR=0 и OCR=TOP в двухскатных режимах не рассматриваются; при OCR&gt;TOP нет сравнения в нормальном цикле. Сигнал servo — лишь расчёт длительности управляющего импульса, не управление нагрузкой.</p><div id="testResult" class="checks" role="status"></div><details><summary>Документация Microchip</summary><ul><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-1D65E45C-9E84-46E3-94E2-666BA442A3B8.html">19.9.3 · Fast PWM</a></li><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-D5530FB7-723B-4D9B-B219-7E085A21E284.html">19.9.4 · Phase Correct</a></li><li><a href="https://onlinedocs.microchip.com/oxy/GUID-0EC909F9-8FB7-46B2-BF4B-05290662B5C3-en-US-12.1.1/GUID-BBB0C2F2-448F-47A8-B5C4-5A1BB71895B9.html">19.9.5 · Phase and Frequency Correct</a></li></ul></details></section>
+<footer>А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196 · NANO-05.4 · Browser model v1.0.1 · 22.12.2026</footer></main><div role="tooltip" id="tip" hidden></div>
+<script id="model">
+"use strict";
+const W=(t,r,v)=>({t,r,v}), M={
+5:{name:"Fast PWM",source:"fixed",phase:"bottom",dual:false},
+15:{name:"Fast PWM",source:"ocr",phase:"bottom",dual:false},
+14:{name:"Fast PWM",source:"icr",phase:"bottom",dual:false},
+11:{name:"Phase Correct",source:"ocr",phase:"top",dual:true},
+9:{name:"Phase & Frequency Correct",source:"ocr",phase:"bottom",dual:true}};
+const P=[
+{title:"P1 · OCR записан до совпадения",short:"P1 · OCR",mode:5,n:64,top:255,ocr:63,duration:768,writes:[W(30,"ocr",191)],focus:30,prompt:"CPU увеличивает OCR1B до 191 при TCNT1=30. Текущий импульс сохраняется?",task:"Перейдите по тактам 30, 64, 255, 256, 448. Сравните буфер и активное значение.",answer:"Запись в t=30 не меняет активный OCR=63. Спад в t=64, перенос в t=256. Следующий HIGH = 192 такта, хотя CPU записал значение заранее."},
+{title:"P2 · OCR записан после совпадения",short:"P2 · Спад",mode:5,n:64,top:255,ocr:63,duration:768,writes:[W(100,"ocr",191)],focus:100,prompt:"Сделайте запись после первого спада. Появится ли дополнительный фронт в текущем периоде?",task:"Сопоставьте P1 и P2. Зафиксируйте сравнение, затем переключитесь между опытами.",answer:"Нет. Спад уже произошёл при t=64. Как и в P1, новое значение применяется в t=256, следующий HIGH=192 такта."},
+{title:"P3 · Две записи, один перенос",short:"P3 · Буфер",mode:15,n:64,top:99,ocr:24,duration:340,writes:[W(25,"ocr",74),W(60,"ocr",49)],focus:25,prompt:"Дважды запишем OCR1B до ближайшего BOTTOM. Буфер — очередь или одно значение?",task:"Проследите буфер при t=25 и t=60, затем активный OCR при t=100.",answer:"Это один буфер. В t=100 переносится последнее значение 49, первое 74 никогда не становится активным. HIGH меняется с 25 на 50 тактов."},
+{title:"P4 · Уменьшение буферизованного TOP",short:"P4 · TOP",mode:15,n:64,top:199,ocr:39,duration:550,writes:[W(140,"top",99)],focus:140,prompt:"Новый OCR1A=99 меньше текущего TCNT1=140, но OCR1A определяет TOP через буфер.",task:"Найдите первое обнуление TCNT1 и момент перехода на 100 тактов.",answer:"Активный TOP остаётся 199 до t=200; затем становится 99. Периоды 200, 100, 100 тактов. Пропуска TOP нет."},
+{title:"P5 · Phase Correct: перенос на TOP",short:"P5 · PC",mode:11,n:64,top:100,ocr:20,duration:460,writes:[W(40,"top",60)],focus:40,prompt:"Уменьшим TOP на восходящем склоне. Перенос произойдёт при старой вершине.",task:"Измерьте вершины: t=100 и t=260. Сравните длины склонов между ними.",answer:"В t=100 активный TOP=60, но счётчик разворачивается от достигнутых 100. Между вершинами 100 тактов вниз + 60 вверх, переходный период 160; следующие 120. Отсчёт PC — от TOP к TOP."},
+{title:"P6 · Phase & Frequency Correct: перенос на BOTTOM",short:"P6 · PFC",mode:9,n:64,top:100,ocr:20,duration:500,writes:[W(40,"top",60)],focus:40,prompt:"Те же параметры, но другой момент переноса. Сравните переход с P5.",task:"Найдите BOTTOM t=200 и t=320. Определите длины восходящего и нисходящего склонов.",answer:"TOP остаётся 100 до t=200. Первый цикл 100+100; после переноса 60+60. При изменении буферизованного TOP оба склона одного BOTTOM–BOTTOM периода равны."},
+{title:"P7 · ICR1: уменьшение до достижения нового TOP",short:"P7 · ICR1",mode:14,n:64,top:199,ocr:39,duration:400,writes:[W(40,"top",99)],focus:40,prompt:"ICR1 не имеет двойной буферизации. Записываем 99, пока TCNT1=40.",task:"Проследите новый активный TOP сразу после записи и следующий BOTTOM.",answer:"В t=40 активный TOP немедленно равен 99. Счётчик ещё не прошёл его, поэтому сброс в t=100. Это демонстрация условий, не рекомендация произвольных записей ICR1."},
+{title:"P8 · ICR1: пропущен TOP",short:"P8 · MAX",mode:14,n:64,top:199,ocr:39,duration:65850,writes:[W(140,"top",99)],focus:140,prompt:"Теперь CPU уменьшает ICR1 ниже текущего TCNT1. Что произойдёт со счётчиком?",task:"Используйте масштаб «Около записи», затем «Около MAX». Найдите t=65535, 65536 и 65636.",answer:"После t=140 новый TOP=99 уже позади. Счётчик дойдёт до 0xFFFF и переполнится в t=65536. Первый нормальный BOTTOM после этого — t=65636. При N=64 один такт 4 мкс, выход не предсказываем в аномальном окне."},
+{title:"P9 · Две записи разделены переносом",short:"P9 · Пара",mode:15,n:64,top:199,ocr:149,duration:520,writes:[W(140,"top",99),W(210,"ocr",49)],focus:200,prompt:"Снижаем TOP до 99, но OCR1B=149 пока не изменён. Запись порога приходит только после переноса.",task:"Проверьте t=200 и t=300. Затем перенесите вторую запись на t=190 и пересчитайте.",answer:"При исходном опыте активный OCR>TOP в интервале [200,300): сравнение отсутствует. При записи в t=190 оба буфера переносятся в t=200; OCR=49 допустим. Два регистра не образуют аппаратную транзакцию."},
+{title:"P10 · Приложение: servo-подобный импульс",short:"P10 · Servo",mode:15,n:64,top:4999,ocr:249,duration:16000,writes:[W(1400,"ocr",499)],focus:1400,prompt:"Период 20 мс (50 Гц), изменение HIGH с 1 до 2 мс без изменения частоты.",task:"Найдите перенос в t=5000. Сверьте длительности в таблице; попробуйте OCR=374 (1,5 мс).",answer:"При N=64, q=4 мкс, TOP=4999 период 20 мс. HIGH=(OCR+1)q: 1 мс → 2 мс с ближайшего BOTTOM. Реальные углы и питание сервопривода зависят от его спецификации."}
+];
+function validate(c){
+if(!M[c.mode]||![1,8,64,256,1024].includes(c.n))throw Error("Некорректный режим/делитель");
+for(const [v,a,b,k] of [[c.top,3,65535,"TOP"],[c.ocr,0,65535,"OCR"],[c.duration,32,160000,"горизонт"]])if(!Number.isInteger(v)||v<a||v>b)throw Error(k+": допустимо "+a+"…"+b);
+if(c.mode===5&&c.top!==255)throw Error("WGM5: TOP=255");
+if(c.ocr>=c.top|| (M[c.mode].dual&&c.ocr===0))throw Error("Исходный OCR должен быть меньше TOP; в двухскатном режиме больше 0");
+let ts=new Set();
+for(const w of c.writes){if(!["ocr","top"].includes(w.r)||!Number.isInteger(w.t)||w.t<1||w.t>=c.duration||ts.has(w.t))throw Error("Записи: разные целые такты внутри горизонта");ts.add(w.t);if(!Number.isInteger(w.v)||w.v<(w.r==="top"?3:0)||w.v>65535)throw Error("Недопустимое значение записи");if(w.r==="top"&&c.mode===5)throw Error("Фиксированный TOP нельзя изменить");if(M[c.mode].dual&&w.r==="ocr"&&w.v===0)throw Error("В двухскатном режиме крайний OCR=0 вне модели");}
+}
+function simulate(c){
+validate(c);const m=M[c.mode],L=c.duration+1,q=c.n/16;
+const cnt=new Uint16Array(L),top=new Uint16Array(L),ocr=new Uint16Array(L),bt=new Uint16Array(L),bo=new Uint16Array(L),dir=new Int8Array(L),oc=new Int8Array(L),bad=new Uint8Array(L);
+const events=[],periodStarts=[0],wraps=[],tops=[],bottoms=[0],transfers=[],warnings=new Set();
+let x=0,A=c.top,B=c.ocr,BA=A,BB=B,d=1,y=1,miss=false,inval=false;const by=new Map(c.writes.map(w=>[w.t,w]));
+const event=(t,type,msg)=>events.push({t,type,msg});
+const transfer=(t,at)=>{let changes=[];if(m.source==="ocr"&&A!==BA){changes.push("TOP "+A+"→"+BA);A=BA;}if(B!==BB){changes.push("OCR "+B+"→"+BB);B=BB;}if(changes.length){event(t,"TRANSFER",at+": "+changes.join("; "));transfers.push(t);}};
+const check=(t)=>{const invalid=B>A||(m.dual&&(B===0||B===A));if(invalid&&!inval){event(t,"INVALID","OCR="+B+", TOP="+A+" — сравнение/крайний режим вне области");warnings.add("Активная конфигурация OCR/TOP вне области: OC показан неизвестным до следующего допустимого цикла.");}return invalid;};
+for(let t=0;t<L;t++){
+ if(t>0){
+ if(!m.dual){
+  if(x===A){x=0;miss=false;bottoms.push(t);periodStarts.push(t);transfer(t,"BOTTOM");y=1;event(t,"BOTTOM","TCNT1=0");inval=false;}
+  else if(x===65535){x=0;wraps.push(t);event(t,"MAX WRAP","0xFFFF → 0; не нормальный TOP");}
+  else {if(!miss&&!inval&&x===B)y=0;x++;}
+ }else{
+  x+=d;
+  if(d===1){
+   if(x===B&&!inval)y=0;
+   if(x===A){tops.push(t);event(t,"TOP","вершина "+x+", направление вниз");if(m.phase==="top"){periodStarts.push(t);transfer(t,"TOP");inval=false;}d=-1;}
+  }else{
+   if(x===B&&!inval)y=1;
+   if(x===0){bottoms.push(t);event(t,"BOTTOM","направление вверх");if(m.phase==="bottom"){periodStarts.push(t);transfer(t,"BOTTOM");inval=false;}d=1;}
+  }
+ }
+ }
+ const w=by.get(t);
+ if(w){
+  if(w.r==="ocr"){BB=c.mode===5?w.v&255:w.v;event(t,"WRITE","OCR1B buffer ← "+BB+(BB!==w.v?" (маска 8 бит)":""));}
+  else if(m.source==="icr"){A=BA=w.v;event(t,"WRITE","ICR1 active ← "+A);if(x>A){miss=true;event(t,"MISS TOP","TCNT1="+x+" уже выше нового TOP="+A);warnings.add("ICR1: пропуск TOP. TCNT1 доходит до MAX; OC1B в аномальном окне не моделируется.");}}
+  else {BA=w.v;event(t,"WRITE","OCR1A buffer ← "+BA);}
+ }
+ inval=check(t)||inval;
+ cnt[t]=x;top[t]=A;ocr[t]=B;bt[t]=BA;bo[t]=BB;dir[t]=d;oc[t]=miss||inval?-1:y;bad[t]=(miss?1:0)|(inval?2:0);
+}
+const cycles=[];
+if(m.phase==="top"&&m.dual)periodStarts.shift();
+for(let i=1;i<periodStarts.length;i++){let a=periodStarts[i-1],b=periodStarts[i],h=0,unknown=false;for(let t=a;t<b;t++){if(oc[t]===-1)unknown=true;else h+=oc[t];}cycles.push({a,b,T:b-a,H:unknown?null:h,us:(b-a)*q});}
+return{c,q,cnt,top,ocr,bt,bo,dir,oc,bad,events,cycles,wraps,tops,bottoms,transfers,warnings:[...warnings]};
+}
+function selfTest(){
+let checks=0;const eq=(a,b,msg)=>{checks++;if(JSON.stringify(a)!==JSON.stringify(b))throw Error(msg+": "+JSON.stringify(a)+" != "+JSON.stringify(b));};
+let all=P.map(simulate),s=all[0];eq(s.ocr[30],63,"P1 active");eq(s.bo[30],191,"P1 buffer");eq(s.oc[63],1,"P1 first high");eq(s.oc[64],0,"P1 fall");eq(s.ocr[256],191,"P1 transfer");eq(s.cycles.map(r=>r.H),[64,192,192],"P1 widths");eq([...all[0].oc],[...all[1].oc],"P1/P2 equality");
+s=all[2];eq(s.bo[25],74,"P3 first");eq(s.bo[60],49,"P3 last");eq(s.ocr[100],49,"P3 transfer");eq(s.cycles.map(r=>r.H),[25,50,50],"P3 width");
+s=all[3];eq(s.top[140],199,"P4 active");eq(s.bt[140],99,"P4 buffer");eq(s.bottoms,[0,200,300,400,500],"P4 boundaries");
+s=all[4];eq(s.top[99],100,"P5 before");eq(s.top[100],60,"P5 transfer");eq(s.cnt[100],100,"P5 old apex");eq(s.tops,[100,260,380],"P5 peaks");eq(s.cycles.map(r=>r.T),[160,120],"P5 duration");
+s=all[5];eq(s.top[199],100,"P6 before");eq(s.top[200],60,"P6 transfer");eq(s.bottoms,[0,200,320,440],"P6 bottoms");eq(s.cycles.map(r=>r.T),[200,120,120],"P6 duration");
+s=all[6];eq(s.top[40],99,"P7 immediate");eq(s.bottoms,[0,100,200,300,400],"P7 boundaries");
+s=all[7];eq(s.cnt[65535],65535,"P8 MAX");eq(s.wraps,[65536],"P8 wrap");eq(s.bottoms,[0,65636,65736,65836],"P8 recovery");eq(s.oc[140],-1,"P8 uncertainty");eq(s.oc[65636],1,"P8 known");eq(s.cycles[0].H,null,"P8 invalid cycle");
+s=all[8];eq(s.ocr[200],149,"P9 old OCR");eq(s.top[200],99,"P9 new TOP");eq(s.oc[201],-1,"P9 unknown");eq(s.ocr[300],49,"P9 restored");eq(s.cycles.map(r=>r.H),[150,null,50,50],"P9 cycles");
+let fixed=simulate({...P[8],writes:[W(140,"top",99),W(190,"ocr",49)]});eq(fixed.warnings,[],"P9 fix");eq(fixed.cycles.map(r=>r.H),[150,50,50,50],"P9 safe");
+s=all[9];eq(s.cycles.map(r=>r.T),[5000,5000,5000],"P10 period");eq(s.cycles.map(r=>r.H),[250,500,500],"P10 width");
+for(let mode of [5,15,14,11,9])for(let n of [1,8,64,256,1024])for(let o of [1,12,30,99,199]){
+ let a=mode===5?255:250,m=M[mode],T=m.dual?2*a:a+1,z=simulate({mode,n,top:a,ocr:o,duration:4*T,writes:[]});
+ for(const r of z.cycles){eq(r.T,T,"stationary period");eq(r.H,m.dual?2*o:o+1,"stationary high");eq(r.us,T*n/16,"stationary time");}
+}
+return checks;
+}
+if(typeof module!=="undefined")module.exports={P,M,simulate,selfTest,validate};
+</script>
+<script id="tooltips">
+"use strict";
+const TP=Object.freeze({
+chip:["ATmega328PB","8-битный AVR-микроконтроллер с пятью аппаратными таймерами. Здесь изучается его 16-битный Timer1."],
+clock:["Тактирование","Номинальная частота CPU и периферии 16 МГц. Предделитель N определяет отдельную частоту счётчика."],
+PWM:["PWM · широтно-импульсная модуляция","Периодическая последовательность импульсов с управляемой шириной. Частоту и ширину формирует аппаратный таймер без постоянного участия CPU."],
+timer:["Timer1 · аппаратный таймер","16-битный счётчик TCNT1 с двумя каналами сравнения. В этой работе используется OC1B, а OCR1A может задавать TOP."],
+CPU:["CPU · Central Processing Unit","Процессор выполняет запись регистра. В PWM запись OCR сначала изменяет буфер; сравнение использует активное значение до границы переноса."],
+WGM:["WGM · Waveform Generation Mode","Код режима формирования сигнала. Определяет форму счёта, источник TOP и момент переноса буфера. Например 15 — Fast PWM с OCR1A, 14 — с ICR1."],
+N:["N · предделитель","Делит частоту 16 МГц перед таймером. При N=64 один такт длится 4 мкс. Timer1 поддерживает 1, 8, 64, 256 и 1024."],
+TOP:["TOP · верхняя граница","Активный верхний код цикла. В Fast после него следует BOTTOM, в двухскатных режимах счётчик разворачивается. OCR1A буферизуется; ICR1 в WGM 14 — нет."],
+BOTTOM:["BOTTOM · нижняя граница","Код TCNT1=0. В Fast PWM и Phase & Frequency Correct здесь переносится ожидающий OCR из буфера в активный регистр."],
+TCNT1:["TCNT1 · Timer/Counter Register","Текущее 16-битное значение счётчика от 0 до 65535. Сравнивается с активными TOP и OCR1B, а не с ожидающей записью CPU."],
+OCR1A:["OCR1A · Output Compare Register A","В WGM 15, 11 и 9 задаёт TOP. Новое значение сначала попадает в буфер, затем переносится на BOTTOM (15/9) или TOP (11)."],
+OCR1B:["OCR1B · Output Compare Register B","Порог сравнения канала B. CPU изменяет буфер, а активный порог меняется на границе выбранного режима. В Fast при обычных кодах HIGH=(OCR1B+1) тактов."],
+OCR:["OCR · Output Compare Register","Регистр сравнения. В данной лабораторной OCR1B задаёт ширину, а OCR1A в некоторых режимах задаёт TOP; оба имеют двойную буферизацию."],
+ICR1:["ICR1 · Input Capture Register","В WGM 14 определяет TOP без двойного буфера. Снижение ICR1 ниже текущего TCNT1 может пропустить TOP: счётчик дойдёт до 0xFFFF и переполнится."],
+OC1B:["OC1B · Output Compare B","Внутренний сигнал канала B таймера 1. На нашем стенде это PB2 / D10 / CH3. DDRB2=1 разрешает вывод; при аномальном участке модель помечает уровень знаком ?."],
+COM:["COM1B · Compare Output Mode","Биты управления выходом канала B. COM1B=2 — неинверсный PWM. В этой модели полярность фиксирована."],
+TCCR1A:["TCCR1A · Control Register A","Адрес данных 0x80. Содержит COM1A/COM1B и младшие WGM11:10. Здесь COM1B=2."],
+TCCR1B:["TCCR1B · Control Register B","Адрес данных 0x81. Содержит старшие WGM13:12 и CS12:10 — выбор тактирования и предделителя."],
+DDR:["DDRB2 · Data Direction Register","Бит 2 регистра направления порта B. Единица разрешает вывод OC1B (PB2) на физическом контакте."],
+pin:["PB2 / D10 / CH3","PB2 — бит 2 порта B ATmega328PB; D10 — маркировка Arduino Nano; CH3 — вход логического анализатора в нашем стенде."],
+Fast:["Fast PWM · односкатный счёт","TCNT1 растёт от 0 до TOP; затем обнуляется. Перенос OCR происходит на BOTTOM, период равен TOP+1 тактов."],
+PC:["Phase Correct PWM · двухскатный счёт","Счёт вверх и вниз, перенос OCR на TOP. При изменении TOP переходный интервал TOP–TOP может содержать неодинаковые склоны старого и нового значения."],
+PFC:["Phase & Frequency Correct PWM","Двухскатный счёт, перенос OCR на BOTTOM. При постоянном TOP период 2×TOP. Изменение буферизованного TOP сохраняет равенство склонов BOTTOM–BOTTOM."],
+buffer:["Буфер OCR · двойная буферизация","CPU записывает ожидающее значение, аппаратное сравнение пока использует отдельное активное значение. Дополнительная запись до переноса заменяет предыдущую; очередь не образуется."],
+active:["Активное значение","Внутреннее значение, которое действительно использует аппаратный компаратор или блок TOP. Оно может не совпадать с видимой CPU записью в буфере."],
+transfer:["TRANSFER / LATCH · перенос","Момент аппаратного копирования ожидающих данных OCR в активные. Fast и PFC — на BOTTOM, PC — на TOP. ICR1 в WGM14 не ждёт такого переноса."],
+write:["WRITE · запись CPU","Изменение программно доступного регистра после выбранного такта, до следующего такта таймера. Для OCR это запись в буфер, для ICR1 в WGM14 — непосредственно в TOP."],
+match:["Compare Match · совпадение","Аппаратный компаратор обнаруживает равенство TCNT1 и активного OCR. Правило изменения OC зависит от WGM, направления счёта и COM."],
+edge:["Фронт / спад","Фронт — переход 0→1, спад — переход 1→0. На диаграмме можно увидеть, в каком такте изменилась линия OC1B."],
+MAX:["MAX · максимум 16-битного счётчика","0xFFFF = 65535. Это физический предел TCNT1, не обязательно заданный TOP."],
+miss:["MISS TOP · пропуск TOP","При немедленном уменьшении ICR1 ниже текущего TCNT1 сравнение с новым TOP уже пройдено. В Fast счётчик продолжает до MAX и переполняется; этот участок требует аппаратной проверки."],
+wrap:["MAX WRAP · переполнение","TCNT1 переходит из 65535 в 0. В опыте P8 это переполнение из-за пропущенного TOP, а не нормальный момент завершения заданного цикла."],
+invalid:["INVALID · несогласованная конфигурация","OCR превышает TOP либо выбран крайний код вне области данной модели. Сравнение может не наступить; здесь неизвестный уровень отмечается знаком ?."],
+unknown:["OC ? · выход вне области модели","Расчёт счётчика сохраняется, но уровень OC1B на этом участке намеренно не предсказывается. Это не измеренное состояние и не утверждение о случайном уровне на выводе."],
+HIGH:["HIGH / LOW · логические уровни","HIGH — 1, LOW — 0. В таблице HIGH означает суммарную длительность уровня 1 внутри завершённого интервала, а ? — неопределённость модели."],
+tick:["Такт таймера","Один шаг аппаратного счётчика; его длительность q=N/16 микросекунд. Номер t — целый индекс такта модели."],
+q:["q · длительность такта","q=N/16 мкс при номинальных 16 МГц. Умножьте число тактов на q для получения времени в микросекундах."],
+t:["t · номер такта","Отсчёт от начала расчётного опыта. Запись в t выполняется после состояния счётчика этого такта и до следующего такта."],
+period:["T · период или переходный интервал","Fast/PFC: от BOTTOM до BOTTOM; PC: от TOP до TOP. В установившемся Fast T=TOP+1, PC/PFC T=2×TOP тактов. В переходе длина может отличаться."],
+freq:["Частота f","Число периодов в секунду. В установившемся режиме f=1/T, где T в секундах. Переходные интервалы могут иметь другую длительность."],
+units:["Гц / мкс / мс","Гц — периоды в секунду, МГц — миллионы герц. 1 мс = 1000 мкс, 1 с = 1000 мс."],
+servo:["Servo · управляющий PWM-сигнал","В примере 50 Гц (20 мс), высокий импульс 1–2 мс. Это расчёт управляющего сигнала, не фактического угла; диапазон и питание зависят от сервопривода."],
+IRQ:["IRQ · Interrupt Request","Запрос прерывания. Обработчик может записывать OCR, но момент его исполнения зависит от CPU; здесь эта задержка не моделируется."],
+JSON:["JSON · JavaScript Object Notation","Локальный текстовый файл с настройками, событиями, состояниями счётчика и расчётными интервалами. Маркировка MODEL_NOT_MEASUREMENT отличает модель от захвата Logic 2."],
+hex:["HEX · шестнадцатеричное число","Префикс 0x обозначает основание 16. Например 0xFFFF = 65535, 0x80 — адрес TCCR1A в пространстве данных."],
+horizon:["Горизонт расчёта","Число тактов, которые имитатор рассчитывает. Для P8 нужен длинный горизонт, чтобы увидеть переполнение 16-битного счётчика."],
+direction:["Направление счёта","Вверх — TCNT увеличивается, вниз — уменьшается. Двухскатные режимы меняют направление при достижении границы."],
+zoom:["Масштаб диаграммы","Весь опыт показывает полный расчёт. Около записи — её окрестность; около курсора — текущий такт; около MAX — переход 65535→0. Масштаб не меняет модель."],
+prev:["Предыдущий такт","Перемещает курсор на один такт назад, не изменяя рассчитанные события."],
+next:["Следующий такт","Перемещает курсор на один такт вперёд. Сравните значения до и после записи или переноса."],
+nextEvent:["Следующее событие","Переносит курсор на ближайшую последующую границу цикла, запись CPU, перенос или особое событие."],
+play:["Автоматическое воспроизведение","Курсор движется по рассчитанной диаграмме. Скорость анимации не соответствует реальному времени микроконтроллера."],
+compare:["Зафиксировать сравнение","Сохраняет текущую конфигурацию и первые расчётные интервалы для сравнения с другим опытом или изменёнными параметрами."],
+clearCompare:["Очистить сравнение","Удаляет только сохранённую опорную конфигурацию. Текущий опыт не изменяется."],
+selftest:["Самопроверка модели","Проверяет 10 исходных сценариев и стационарные инварианты математической модели. Не заменяет физические захваты."],
+apply:["Пересчитать","Запускает расчёт с текущими полями и двумя последовательными записями CPU. Не обращается к Arduino или логическому анализатору."],
+reset:["Исходный опыт","Восстанавливает все начальные параметры выбранного P-опыта. Сохранённое сравнение остаётся."],
+answer:["Контрольный ответ","Открывает объяснение штатного сценария. Если параметры изменены, результат надо проверять по диаграмме и журналу."]
+});
+/* Longest terms first; explicit ASCII boundaries avoid OCR1A being split into OCR or PC matched inside PFC. */
+const TD=[
+ ["chip","ATmega328PB"],["clock","16\\s*МГц"],["PFC","Phase\\s*(?:&|and)\\s*Frequency\\s+Correct"],["PC","Phase\\s+Correct"],["Fast","Fast(?:\\s+PWM)?"],["timer","Timer1|[Тт]аймер(?:а|е|ом|ы|ов)?"],
+ ["miss","MISS TOP|MISS|[Пп]ропуск(?:е|а|ом)?\\s+TOP|TOP пропущен"],["wrap","MAX WRAP|[Пп]ереполнени[еяию]"],["unknown","OC \\?"],["invalid","INVALID"],
+ ["transfer","TRANSFER|LATCH|[Пп]еренос(?:а|е|ом|ы|ов)?|Передача"],["write","WRITE"],["buffer","[Bb]uffer|[Дд]войная буферизация|[Дд]войного буфера|[Бб]уфериз(?:ованн[а-я]+|аци[яию]|уется)|[Бб]уфер(?:а|е|ом|ы|ов)?"],["active","[Aa]ctive|[Аа]ктивн(?:ый|ое|ая|ые|ого|ых|ому|ыми|ым)"],
+ ["TCNT1","TCNT1|TCNT"],["OCR1A","OCR1A"],["OCR1B","OCR1B"],["OCR","OCR"],["ICR1","ICR1|ICR"],["OC1B","OC1B|OC"],["TCCR1A","TCCR1A"],["TCCR1B","TCCR1B"],["COM","COM1B|COM"],["DDR","DDRB2|DDRB|DDR"],["pin","PB2|D10|CH3"],["WGM","WGM(?:5|9|11|14|15)?"],["BOTTOM","BOTTOM"],["TOP","TOP"],["MAX","MAX"],["CPU","CPU"],["PWM","PWM|ШИМ"],["PFC","PFC"],["PC","PC"],["IRQ","IRQ"],["servo","[Ss]ervo|[Сс]ервопривод(?:а|ом|ы)?"],["HIGH","HIGH|LOW"],["JSON","JSON"],
+ ["N","N|[Дд]елитель|[Пп]редделител(?:ь|я|ем)"],["q","q"],["t","t"],["period","T/H|[Пп]ериод(?:а|е|ом|ы|ов)?"],["freq","[Чч]астот(?:а|ы|у|е|ой)"],["tick","[Тт]акт(?:ов|ами|а|е|ы|ом)?|[Тт]актам"],["units","МГц|кГц|Гц|мкс|мс"],["match","[Сс]овпадени[еяию]|[Сс]равнени[еяию]"],["edge","[Фф]ронт(?:а|ы|ов|е)?|[Сс]пад(?:а|е|ы|ов)?"],["direction","[Нн]аправлени[еяию]|↑ вверх|↓ вниз"],["hex","0x[0-9A-Fa-f]+"]
+];
+// Unicode-aware boundaries cover both Russian and Latin terms; digits/underscores do not split identifiers.
+const TR=new RegExp("(?<![\\p{L}\\p{N}_])(?:"+TD.map(([,p],i)=>"(?<k"+i+">"+p+")").join("|")+")(?![\\p{L}\\p{N}_])","gu");
+function parts(s){
+ const out=[];let at=0;
+ for(const m of String(s).matchAll(TR)){if(m.index>at)out.push([String(s).slice(at,m.index),null]);const k=Object.keys(m.groups).find(k=>m.groups[k]!==undefined);out.push([m[0],TD[+k.slice(1)][0]]);at=m.index+m[0].length;}
+ if(at<String(s).length)out.push([String(s).slice(at),null]);return out;
+}
+function tipSpan(text,key){const x=document.createElement("span");x.textContent=text;x.dataset.tip=key;x.tabIndex=0;return x;}
+function richFragment(s){const f=document.createDocumentFragment();for(const [t,k] of parts(s))f.append(k?tipSpan(t,k):document.createTextNode(t));return f;}
+function rich(el,s){if(el.matches("button,select,input,[data-tip]"))el.textContent=s;else{if(tipAnchor&&el.contains(tipAnchor))hideTip();el.replaceChildren(richFragment(s));}}
+function decorateStatic(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];let n;
+ while(n=walker.nextNode()){const a=n.parentElement;if(!a||a.closest("script,style,button,select,option,input,a,summary,[data-tip],#tip,footer")||!n.data.trim())continue;if(parts(n.data).some(([,k])=>k))nodes.push(n);}
+ for(const n of nodes)n.replaceWith(richFragment(n.data));
+}
+let tipAnchor=null,touchAnchor=null;
+function hideTip(){
+ if(tipAnchor){tipAnchor.removeAttribute("aria-describedby");tipAnchor=null;}
+ touchAnchor=null;const box=document.getElementById("tip");box.hidden=true;
+}
+function showTip(el,source="mouse"){
+ if(!el||!TP[el.dataset.tip])return;if(el===tipAnchor&&!document.getElementById("tip").hidden){if(source==="touch")touchAnchor=el;return;}
+ hideTip();tipAnchor=el;if(source==="touch")touchAnchor=el;
+ const box=document.getElementById("tip"),[title,description]=TP[el.dataset.tip],strong=document.createElement("strong");
+ strong.textContent=title;box.replaceChildren(strong,document.createTextNode(description));box.hidden=false;el.setAttribute("aria-describedby","tip");
+ const r=el.getBoundingClientRect(),width=box.offsetWidth,height=box.offsetHeight,margin=9,vw=window.innerWidth,vh=window.innerHeight;
+ const left=Math.max(margin,Math.min(vw-width-margin,r.left+r.width/2-width/2));
+ const below=r.bottom+8+height<=vh-margin,top=below?r.bottom+8:Math.max(margin,r.top-height-8);
+ box.style.left=left+"px";box.style.top=top+"px";box.dataset.side=below?"below":"above";
+ box.style.setProperty("--arrow",Math.max(14,Math.min(width-14,r.left+r.width/2-left))+"px");
+}
+function from(target){return target instanceof Element?target.closest("[data-tip]"):null;}
+document.addEventListener("pointerover",e=>{if(e.pointerType==="mouse"){let el=from(e.target);if(el&&el!==from(e.relatedTarget))showTip(el);}});
+document.addEventListener("pointerout",e=>{if(e.pointerType==="mouse"&&from(e.target)===tipAnchor&&from(e.relatedTarget)!==tipAnchor)hideTip();});
+document.addEventListener("focusin",e=>{const el=from(e.target);if(el&&el.matches(":focus-visible"))showTip(el,"keyboard");});
+document.addEventListener("focusout",e=>{if(from(e.target)===tipAnchor&&!touchAnchor)hideTip();});
+document.addEventListener("pointerdown",e=>{const el=from(e.target);if(e.pointerType!=="mouse"&&el){if(el===touchAnchor)hideTip();else showTip(el,"touch");}else if(el!==tipAnchor)hideTip();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip();});
+window.addEventListener("scroll",hideTip,true);window.addEventListener("resize",hideTip);
+</script>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let idx=0,S,cursor=0,custom=false,snapshot=null,playing=null,range=[0,1];
+const fmt=v=>Number(v).toLocaleString("ru-RU",{maximumFractionDigits:4});
+function txt(id,v){rich($(id),v);}
+function put(tag,text,cls){let a=document.createElement(tag);rich(a,String(text));if(cls)a.className=cls;return a;}
+function load(i){
+ hideTip();stop();idx=i;const p=P[i];custom=false;let all=$("tabs").querySelectorAll("button");all.forEach((b,j)=>b.setAttribute("aria-pressed",j===i?"true":"false"));
+ txt("caseTitle",p.title);txt("prompt",p.prompt);txt("task",p.task);txt("answer",p.answer);$("answer").hidden=true;txt("showAnswer","Показать ответ");
+ for(const k of ["mode","n","top","ocr","duration"])$(k).value=p[k];
+ for(let j=0;j<2;j++){let w=p.writes[j];$("r"+j).value=w?w.r:"none";$("t"+j).value=w?w.t:"";$("v"+j).value=w?w.v:"";}
+ $("zoom").value=i===7?"write":"all";modeView();S=simulate(p);cursor=p.focus;refresh();
+}
+function modeView(){
+ let mode=+$("mode").value,m=M[mode];$("top").disabled=mode===5;if(mode===5)$("top").value=255;
+ txt("route",m.name+" · TOP="+(m.source==="fixed"?"0xFF (фикс.)":m.source==="ocr"?"OCR1A (буфер)":"ICR1 (сразу)")+" · перенос OCR: "+m.phase.toUpperCase()+" · OC1B / PB2 / D10 / CH3");
+}
+function getConfig(){
+ let out={mode:+$("mode").value,n:+$("n").value,top:+$("top").value,ocr:+$("ocr").value,duration:+$("duration").value,writes:[]};
+ for(let j=0;j<2;j++){let r=$("r"+j).value;if(r!=="none"){if($("t"+j).value===""||$("v"+j).value==="")throw Error("Заполните такт и значение записи "+(j+1));out.writes.push(W(+$("t"+j).value,r,+$("v"+j).value));}}
+ return out;
+}
+function apply(){
+ try{stop();let c=getConfig();let s=simulate(c);S=s;custom=true;cursor=Math.min(cursor,c.duration);$("error").hidden=true;refresh();}
+ catch(e){txt("error",e.message);$("error").hidden=false;}
+}
+function refresh(){
+ $("error").hidden=true;let w=S.warnings;txt("warning",w.join(" "));$("warning").hidden=!w.length;
+ $("cursorRange").max=$("cursor").max=S.c.duration;
+ txt("clock","q = "+fmt(S.q)+" мкс/такт · N="+S.c.n+(custom?" · изменённый опыт":""));
+ eventTable();cycleTable();reg();comparison();setCursor(cursor);
+}
+function setCursor(t){
+ cursor=Math.max(0,Math.min(S.c.duration,Math.round(Number(t)||0)));
+ $("cursor").value=$("cursorRange").value=cursor;txt("time",fmt(cursor*S.q)+" мкс · t="+cursor);
+ let m=$("metrics");if(tipAnchor&&m.contains(tipAnchor))hideTip();m.replaceChildren();
+ let data=[["TCNT1",S.cnt[cursor],S.dir[cursor]===1?"↑ вверх":"↓ вниз"],["TOP",S.top[cursor],M[S.c.mode].source==="ocr"?"буфер: "+S.bt[cursor]:M[S.c.mode].source==="icr"?"ICR1 без буфера":"фиксирован"],["OCR1B",S.ocr[cursor],"буфер: "+S.bo[cursor]],["OC1B",S.oc[cursor]===-1?"?":S.oc[cursor]?"HIGH":"LOW",S.oc[cursor]===-1?"вне области модели":"D10 · CH3"],["Передача",M[S.c.mode].phase.toUpperCase(),S.bad[cursor]&1?"TOP пропущен":S.bad[cursor]&2?"OCR вне области":"активное состояние"]];
+ for(let [label,val,note] of data){let a=put("div","","metric");a.append(put("small",label),put("b",val),put("em",note));m.append(a);}
+ let e=S.events.filter(e=>e.t===cursor).map(e=>e.type+": "+e.msg);
+ let pending=S.top[cursor]!==S.bt[cursor]||S.ocr[cursor]!==S.bo[cursor];
+ txt("readout",e.length?e.join(" · "):pending?"В буфере новое значение; активные регистры пока не изменились.":S.oc[cursor]===-1?"Выход вне области модели: смотрите предупреждение и события.":"Буфер и активные регистры совпадают.");
+ for(let tr of $("events").rows)tr.classList.toggle("current",+tr.dataset.t===cursor);
+ for(let tr of $("periods").rows)tr.classList.toggle("current",cursor>=+tr.dataset.a&&cursor<+tr.dataset.b);
+ draw();
+}
+function eventTable(){
+ let body=$("events");if(tipAnchor&&body.contains(tipAnchor))hideTip();body.replaceChildren();let events=S.events;
+ // Long custom runs can contain thousands of periodic boundaries: preserve all in JSON, limit visible rows.
+ let shown=events.length>600?[...events.filter(e=>!["TOP","BOTTOM"].includes(e.type)),...events.filter(e=>["TOP","BOTTOM"].includes(e.type)).slice(0,500)].sort((a,b)=>a.t-b.t):events;
+ for(let e of shown){let tr=put("tr","");tr.dataset.t=e.t;let td=put("td","");let b=put("button",e.t,"smallBtn");b.title="Перейти к такту "+e.t;b.addEventListener("click",()=>{stop();setCursor(e.t)});td.append(b);tr.append(td,put("td",e.type),put("td",e.msg,"wraptext"));body.append(tr);}
+ if(shown.length<events.length){let tr=put("tr",""),td=put("td","Показаны ключевые события и первые 500 границ; полный журнал — JSON.");td.colSpan=3;tr.append(td);body.append(tr);}
+}
+function cycleTable(){
+ let body=$("periods");if(tipAnchor&&body.contains(tipAnchor))hideTip();body.replaceChildren();txt("periodNote",(S.c.mode===11?"TOP → TOP (PC)": "BOTTOM → BOTTOM")+" · только завершённые интервалы; ? означает вне области");
+ for(let r of S.cycles.slice(0,500)){let tr=put("tr","");tr.dataset.a=r.a;tr.dataset.b=r.b;let td=put("td",""),b=put("button",r.a,"smallBtn");b.addEventListener("click",()=>{stop();setCursor(r.a)});td.append(b);tr.append(td,put("td",r.b),put("td",r.T),put("td",r.H===null?"?":r.H),put("td",fmt(r.us)));body.append(tr);}
+ if(S.cycles.length>500){let tr=put("tr",""),td=put("td","Первые 500 циклов; все "+S.cycles.length+" доступны в JSON.");td.colSpan=5;tr.append(td);body.append(tr);}
+}
+function reg(){
+ let c=S.c,w=c.mode,cs=[1,8,64,256,1024].indexOf(c.n)+1,a=0x20|(w&3),b=((w&12)<<1)|cs;
+ txt("reg","TCCR1A [0x80] = 0x"+a.toString(16).toUpperCase().padStart(2,"0")+" · TCCR1B [0x81] = 0x"+b.toString(16).toUpperCase().padStart(2,"0")+" · OCR1B [0x8A/0x8B] · "+(M[w].source==="icr"?"ICR1 [0x86/0x87]":M[w].source==="ocr"?"OCR1A [0x88/0x89]":"TOP=255")+" · DDRB2=1");
+}
+function computeRange(){
+ let d=S.c.duration,zoom=$("zoom").value,span=Math.max(40,Math.min(d,Math.round((S.c.top+1)*(M[S.c.mode].dual?4:2.4))));
+ if(zoom==="all")return[0,d];let center=zoom==="write"?(S.c.writes[0]?.t??cursor):zoom==="wrap"?(S.wraps[0]??cursor):cursor;
+ let a=Math.max(0,Math.min(d-span,Math.floor(center-span/2)));return[a,Math.min(d,a+span)];
+}
+function draw(){
+ let canvas=$("scope");if(!canvas.clientWidth)return;let r=canvas.getBoundingClientRect(),D=window.devicePixelRatio||1,W=r.width,H=r.height;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);
+ let g=canvas.getContext("2d");g.scale(D,D);g.clearRect(0,0,W,H);g.fillStyle="#fbfdff";g.fillRect(0,0,W,H);
+ let [lo,hi]=range=computeRange(),left=W<550?62:86,right=W-15,dx=right-left;let X=t=>left+(t-lo)*dx/(hi-lo);
+ let y0=18,y1=Math.round(H*.49),y2=Math.round(H*.75),y3=H-34, max=3;
+ for(let t=lo;t<=hi;t++)max=Math.max(max,S.cnt[t],S.top[t],S.ocr[t],S.bt[t],S.bo[t]);
+ let Y=v=>y1-10-v*(y1-y0-19)/max;let V=v=>y2-8-v*(y2-y1-23)/max;
+ function label(text,x,y,col="#50677b"){g.fillStyle=col;g.font="12px Segoe UI, sans-serif";g.fillText(text,x,y);}
+ g.fillStyle="#eef4f8";g.fillRect(left,y0,dx,y1-y0);g.fillStyle="#f1f5f9";g.fillRect(left,y1+4,dx,y2-y1-4);g.fillStyle="#eaf4f1";g.fillRect(left,y2+4,dx,y3-y2-4);
+ label("Счётчик",6,y0+12);label("Код "+max,6,y0+29);label("0",6,y1-9);label("CPU",6,y1+18);label("TOP/OCR",6,y1+32);label("OC1B",6,y2+19);
+ g.strokeStyle="#d7e1ea";g.lineWidth=1;let grid=W<550?4:8;
+ for(let i=0;i<=grid;i++){let t=Math.round(lo+(hi-lo)*i/grid),x=X(t);g.beginPath();g.moveTo(x,y0);g.lineTo(x,y3);g.stroke();let z=String(t);let tw=g.measureText(z).width;label(z,Math.min(W-2-tw,Math.max(left-6,x-tw/2)),H-17);}
+ label("такт таймера",left,H-3);
+ function trace(arr,Y,col,dashed=false){g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash(dashed?[5,4]:[]);g.beginPath();g.moveTo(X(lo),Y(arr[lo]));for(let t=lo+1;t<=hi;t++){if(arr[t]!==arr[t-1]){g.lineTo(X(t),Y(arr[t-1]));g.lineTo(X(t),Y(arr[t]));}}g.lineTo(X(hi),Y(arr[hi]));g.stroke();g.setLineDash([]);}
+ trace(S.cnt,Y,"#195dba");trace(S.top,Y,"#d98125",true);trace(S.ocr,Y,"#9e58d4",true);
+ trace(S.bt,V,"#d98125");trace(S.bo,V,"#9e58d4");
+ const O=v=>v===-1?(y2+y3)/2:v?y2+10:y3-6;
+ trace(S.oc,O,"#007b72"); let start=null;
+ for(let t=lo;t<=hi+1;t++){let unk=t<=hi&&S.oc[t]===-1;if(unk&&start===null)start=t;if(!unk&&start!==null){g.fillStyle="#ffedd1bb";g.fillRect(X(start),y2+4,Math.max(1,X(Math.min(t,hi))-X(start)),y3-y2-4);if(X(Math.min(t,hi))-X(start)>45)label("OC ?",X(start)+5,y2+19,"#a64e04");start=null;}}
+ let marks=S.events.filter(e=>e.t>=lo&&e.t<=hi&&["WRITE","TRANSFER","MISS TOP","MAX WRAP"].includes(e.type)),last=-100;
+ for(let e of marks){let x=X(e.t);g.strokeStyle=e.type==="TRANSFER"?"#078578":"#c87922";g.setLineDash([3,3]);g.beginPath();g.moveTo(x,y0);g.lineTo(x,y3);g.stroke();g.setLineDash([]);if(x-last>66){let s=e.type==="WRITE"?"WRITE":e.type==="TRANSFER"?"LATCH":e.type==="MISS TOP"?"MISS":"MAX";label(s,Math.min(right-40,x+3),11,e.type==="TRANSFER"?"#007b72":"#a64e04");last=x;}}
+ if(cursor>=lo&&cursor<=hi){let x=X(cursor);g.strokeStyle="#19364b";g.lineWidth=1.6;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y3);g.stroke();g.fillStyle="#19364b";g.beginPath();g.arc(x,Y(S.cnt[cursor]),3.5,0,Math.PI*2);g.fill();}
+ canvas.dataset.left=left;canvas.dataset.right=right;
+}
+function nextEvent(){let e=S.events.find(e=>e.t>cursor);setCursor(e?e.t:S.c.duration)}
+function stop(){if(playing!==null){clearInterval(playing);playing=null;}txt("play","▶ Пуск");}
+function play(){if(playing!==null){stop();return;}if(cursor>=S.c.duration)setCursor(0);txt("play","❚❚ Пауза");playing=setInterval(()=>{let step=Math.max(1,Math.floor(S.c.duration/200));setCursor(Math.min(S.c.duration,cursor+step));if(cursor>=S.c.duration)stop();},65);}
+function comparison(){
+ let el=$("compareBox");el.hidden=!snapshot;$("clearCompare").hidden=!snapshot;
+ if(snapshot){let a=snapshot,now=S.cycles.slice(0,5).map(r=>r.T+"/"+(r.H??"?")).join(", ");txt("compareBox","Сохранено: "+a.title+" · "+a.mode+" · T/H (такты): "+a.cycles+" · q="+fmt(a.q)+" мкс. Сейчас: "+(custom?"изменённый "+P[idx].title:P[idx].title)+" · T/H: "+now+" · q="+fmt(S.q)+" мкс.");}
+}
+function exportJson(){
+ let a={origin:"MODEL_NOT_MEASUREMENT",version:"1.0.1",scenario:"P"+(idx+1),custom,config:S.c,cursor,tick_us:S.q,events:S.events,cycles:S.cycles,warnings:S.warnings,states:Array.from(S.cnt,(counter,t)=>[counter,S.top[t],S.ocr[t],S.bt[t],S.bo[t],S.dir[t],S.oc[t],S.bad[t]]),stateColumns:["TCNT1","TOP_active","OCR1B_active","TOP_CPU","OCR1B_CPU","direction","OC1B(-1=unknown)","invalid_mask"],comparison:snapshot};
+ let url=URL.createObjectURL(new Blob([JSON.stringify(a)],{type:"application/json"})),link=document.createElement("a");link.href=url;link.download="NANO-05.4-P"+(idx+1)+(custom?"-custom":"")+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+P.forEach((p,i)=>{let b=put("button",p.short);b.dataset.tip=["OCR","edge","buffer","TOP","PC","PFC","ICR1","MAX","invalid","servo"][i];b.setAttribute("aria-label",p.title);b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>load(i));$("tabs").append(b);});
+$("showAnswer").onclick=()=>{$("answer").hidden=!$("answer").hidden;txt("showAnswer",$("answer").hidden?"Показать ответ":"Скрыть ответ");};
+$("reset").onclick=()=>load(idx);$("mode").onchange=modeView;$("apply").onclick=apply;$("cursorRange").oninput=e=>{stop();setCursor(e.target.value)};$("cursor").onchange=e=>{stop();setCursor(e.target.value)};$("prev").onclick=()=>{stop();setCursor(cursor-1)};$("next").onclick=()=>{stop();setCursor(cursor+1)};$("nextEvent").onclick=()=>{stop();nextEvent()};$("play").onclick=play;$("zoom").onchange=draw;
+$("scope").addEventListener("click",e=>{stop();let a=$("scope"),b=a.getBoundingClientRect(),x=e.clientX-b.left,lo=+a.dataset.left,hi=+a.dataset.right;setCursor(range[0]+(x-lo)/(hi-lo)*(range[1]-range[0]));});
+$("scope").addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stop();setCursor(cursor+(e.key==="ArrowRight"?1:-1));}});
+$("compare").onclick=()=>{snapshot={title:P[idx].title,mode:M[S.c.mode].name,q:S.q,cycles:S.cycles.slice(0,5).map(r=>r.T+"/"+(r.H??"?")).join(", ")};comparison()};
+$("clearCompare").onclick=()=>{snapshot=null;comparison()};$("export").onclick=exportJson;
+$("test").onclick=()=>{try{txt("testResult","MODEL PASS · "+selfTest()+" проверок (10 сценариев и стационарная регрессия)");}catch(e){txt("testResult","MODEL FAIL · "+e.message);}};
+window.addEventListener("resize",()=>{if(S)draw()});
+decorateStatic();load(0);
+</script>
+</body></html>
