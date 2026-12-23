@@ -20,8 +20,10 @@
 
 [Настройка Arduino IDE и MiniCore](../../../docs/Arduino-IDE.md).
 
-Состояние: P00.4 — три GUI работают по сообщению пользователя; карта соединений стенда ещё не завершена.
+Состояние: P00.4 — три GUI и P00.5 — Processing работают по сообщению пользователя; карта соединений стенда ещё не завершена.
 
 ## P00 — подготовка и управление
 
 - [P00.4 Blink Control — Python, C# и C++ Qt](P00/Blink-Control/README.md) · [инструкция воспроизведения](P00/Blink-Control/REPRODUCE.md) · [видео](https://youtu.be/ofwgdxQf_5w). Статус: GUI WORKS (подтверждено пользователем).
+
+- [P00.5 Processing — временная диаграмма UART](P00/Blink-Control/Processing/README.md) · [результаты](P00/Blink-Control/Processing/TEST-STATUS.md) · [видео](https://youtu.be/vwhD4zshabo). Статус: GUI WORKS (подтверждено пользователем).
