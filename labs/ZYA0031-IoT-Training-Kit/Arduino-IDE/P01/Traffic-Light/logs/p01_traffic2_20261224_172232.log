@@ -1,0 +1,299 @@
+# Лог автоматической проверки NANO-P01 (TRAFFIC/2)
+# Дата/время   : 2026-12-24 17:22:40 +03:00
+# PowerShell   : 7.6.11
+# Скетч        : NANO_P01_TrafficUnified
+# Порт / Baud  : COM4 / 115200 8N1
+# Нормализация порта: '4' -> 'COM4'
+# FQBN         : MiniCore:avr:328:variant=modelPB,clock=16MHz_external,BOD=2v7,eeprom=keep,LTO=Os_flto,bootloader=uart0,baudrate=115200
+# Флаг -SkipFlash  : False
+# Флаг -SkipButton : False
+# Примечание   : физические фронты Saleae Logic 2 (D2/D4/D7/D8) этим скриптом не измеряются (NOT RUN).
+# Файл лога    : p01_traffic2_20261224_172232.log
+
+============================================================================
+## Шаг 0. Инструменты, сборка и прошивка (arduino-cli)
+#  Фиксируем версию CLI и точные значения Flash/SRAM в журнале.
+============================================================================
+# arduino-cli Версия: 1.5.2-rc.1 Коммит: fef6e48df Дата: 2026-07-23T11:13:25Z
+>> arduino-cli compile --fqbn <FQBN> .
+  Скетч использует 10392 байт (32%) памяти устройства. Всего доступно 32384 байт.
+  Глобальные переменные используют 687 байт (33%) динамической памяти, оставляя 1361 байт для локальных переменных. Максимум: 2048 байт.
+[PASS] Компиляция arduino-cli — exit code = 0
+>> arduino-cli upload -p COM4 --fqbn <FQBN> .
+  Warning: no eeprom data found in Intel Hex file %USERPROFILE%\AppData\Local\arduino\sketches\499684C2C6A836541CCDBFB7AEDDB985/NANO_P01_TrafficUnified.ino.eep
+  Новый порт загрузки: COM4 (serial)
+[PASS] Загрузка на COM4 — exit code = 0
+
+============================================================================
+## Шаг 1. Старт TRAFFIC/2 и проверка регистров после сброса
+#  Проверяем баннер, конфигурацию Timer1 (/256 CTC), Timer2 (/64 OCR2A=249 = 1.000 мс) и INT0 (FALLING).
+============================================================================
+  < TRAFFIC/2
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=0
+  < REGS TCCR1A=0x00 TCCR1B=0x0C TCNT1=0x0115 OCR1A=0xF423 TIMSK1=0x02 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+  < EV GREEN 001 STEP=0/4 OCR1A=62499 T=0
+[PASS] Баннер TRAFFIC/2 — получен
+[PASS] Стартовый STATE (TICK AUTO GREEN) — STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=0
+[PASS] Регистры старта (Timer1/Timer2/INT0) — REGS TCCR1A=0x00 TCCR1B=0x0C TCNT1=0x0115 OCR1A=0xF423 TIMSK1=0x02 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+# Примечание: TIFR2=0x04 = флаг OCF2B (OCR2B=0 после сброса совпал с TCNT2=0 при старте). Безвредно (OCIE2B=0).
+
+============================================================================
+## Шаг 2. ENGINE TICK — пропорция 4:2:2:1, GREEN_BLINK и трассировка счётчика
+#  Timer1 CTC /256 (OCR1A=15624 для 250 мс и 24999 для мигания 400 мс). Полный цикл = 4650 мс.
+============================================================================
+  > BASE 250
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=488
+  > BLINK 1 3 400
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=488
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=504
+  > TRACE 1
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=504
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=520
+  > RATIO 4 2 2 1
+  < TICK GREEN 0/4 OCR1A=15624 T=524
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=536
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=536
+  < TICK GREEN 1/4 OCR1A=15624 T=786
+  < TICK GREEN 2/4 OCR1A=15624 T=1036
+  < TICK GREEN 3/4 OCR1A=15624 T=1286
+  < EV GREEN_BLINK 000 STEP=0/6 OCR1A=24999 T=1536
+  < EV GREEN_BLINK 001 STEP=1/6 OCR1A=24999 T=1936
+  < EV GREEN_BLINK 000 STEP=2/6 OCR1A=24999 T=2336
+  < EV GREEN_BLINK 001 STEP=3/6 OCR1A=24999 T=2736
+  < EV GREEN_BLINK 000 STEP=4/6 OCR1A=24999 T=3136
+  < EV GREEN_BLINK 001 STEP=5/6 OCR1A=24999 T=3536
+  < EV YELLOW 010 STEP=0/2 OCR1A=15624 T=3936
+  < TICK YELLOW 0/2 OCR1A=15624 T=3937
+  < TICK YELLOW 1/2 OCR1A=15624 T=4186
+  < EV RED 100 STEP=0/2 OCR1A=15624 T=4436
+  < TICK RED 0/2 OCR1A=15624 T=4437
+  < TICK RED 1/2 OCR1A=15624 T=4686
+  < EV RED_YELLOW 110 STEP=0/1 OCR1A=15624 T=4936
+  < TICK RED_YELLOW 0/1 OCR1A=15624 T=4937
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=5186
+  < TICK GREEN 0/4 OCR1A=15624 T=5187
+  < TICK GREEN 1/4 OCR1A=15624 T=5436
+  < TICK GREEN 2/4 OCR1A=15624 T=5686
+[PASS] Трассировка TICK cur/tgt — получено строк TICK: 12
+[PASS] TICK 4:2:2:1 — GREEN — dt=1000 мс (ожид. 1000 +/-3), OCR1A=15624 (ожид. 15624) -> GREEN_BLINK
+[PASS] TICK 4:2:2:1 — YELLOW — dt=500 мс (ожид. 500 +/-3), OCR1A=15624 (ожид. 15624) -> RED
+[PASS] TICK 4:2:2:1 — RED — dt=500 мс (ожид. 500 +/-3), OCR1A=15624 (ожид. 15624) -> RED_YELLOW
+[PASS] TICK 4:2:2:1 — RED_YELLOW — dt=250 мс (ожид. 250 +/-3), OCR1A=15624 (ожид. 15624) -> GREEN
+[PASS] TICK GREEN_BLINK (6 шагов, OCR1A=24999) — событий GREEN_BLINK=6
+  > TRACE 0
+  < TICK GREEN 3/4 OCR1A=15624 T=5936
+  < STATE TICK AUTO GREEN 001 CNT=3/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=5955
+
+============================================================================
+## Шаг 3. ENGINE TICK — обратное соотношение 2:1:4:1 (BLINK 0)
+#  Красный в 2 раза длиннее зелёного: G=500, Y=250, R=1000, RY=250 мс (цикл 2000 мс).
+============================================================================
+  > BLINK 0
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=5977
+  > RATIO 2 1 4 1
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=5977
+  < STATE TICK AUTO GREEN 001 CNT=0/2 OCR1A=15624 BASE=250 R=2:1:4:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=5993
+  < EV GREEN 001 STEP=0/2 OCR1A=15624 T=5992
+  < EV YELLOW 010 STEP=0/1 OCR1A=15624 T=6492
+  < EV RED 100 STEP=0/4 OCR1A=15624 T=6742
+  < EV RED_YELLOW 110 STEP=0/1 OCR1A=15624 T=7742
+  < EV GREEN 001 STEP=0/2 OCR1A=15624 T=7992
+  < EV YELLOW 010 STEP=0/1 OCR1A=15624 T=8492
+[PASS] TICK 2:1:4:1 — GREEN — dt=500 мс (ожид. 500 +/-3), OCR1A=15624 (ожид. 15624) -> YELLOW
+[PASS] TICK 2:1:4:1 — YELLOW — dt=250 мс (ожид. 250 +/-3), OCR1A=15624 (ожид. 15624) -> RED
+[PASS] TICK 2:1:4:1 — RED — dt=1000 мс (ожид. 1000 +/-3), OCR1A=15624 (ожид. 15624) -> RED_YELLOW
+[PASS] TICK 2:1:4:1 — RED_YELLOW — dt=250 мс (ожид. 250 +/-3), OCR1A=15624 (ожид. 15624) -> GREEN
+
+============================================================================
+## Шаг 4. ENGINE DIRECT — динамический OCR1A без счётчика (/1024, TCCR1B=0x0D)
+#  Ожидаем STEP=0/1 и смену OCR1A по фазам: G=7812 (500.032 мс), Y=3905 (249.984 мс), R=15624 (1000 мс), RY=3905.
+============================================================================
+  > ENGINE DIRECT
+  < STATE DIRECT AUTO GREEN 001 CNT=0/1 OCR1A=7812 BASE=250 R=2:1:4:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=8516
+  < EV GREEN 001 STEP=0/1 OCR1A=7812 T=8516
+  > REGS
+  < REGS TCCR1A=0x00 TCCR1B=0x0D TCNT1=0x0111 OCR1A=0x1E84 TIMSK1=0x02 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+  < EV YELLOW 010 STEP=0/1 OCR1A=3905 T=9016
+  < EV RED 100 STEP=0/1 OCR1A=15624 T=9266
+  < EV RED_YELLOW 110 STEP=0/1 OCR1A=3905 T=10266
+  < EV GREEN 001 STEP=0/1 OCR1A=7812 T=10516
+  < EV YELLOW 010 STEP=0/1 OCR1A=3905 T=11016
+[PASS] ENGINE DIRECT: TCCR1B=0x0D (/1024 CTC) — REGS TCCR1A=0x00 TCCR1B=0x0D TCNT1=0x0111 OCR1A=0x1E84 TIMSK1=0x02 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+[PASS] ENGINE DIRECT: отсутствие субсчётчика (TGT=1) — проверено событий EV: 6
+[PASS] DIRECT 2:1:4:1 — GREEN — dt=500 мс (ожид. 500 +/-3), OCR1A=7812 (ожид. 7812) -> YELLOW
+[PASS] DIRECT 2:1:4:1 — YELLOW — dt=250 мс (ожид. 250 +/-3), OCR1A=3905 (ожид. 3905) -> RED
+[PASS] DIRECT 2:1:4:1 — RED — dt=1000 мс (ожид. 1000 +/-3), OCR1A=15624 (ожид. 15624) -> RED_YELLOW
+[PASS] DIRECT 2:1:4:1 — RED_YELLOW — dt=250 мс (ожид. 250 +/-3), OCR1A=3905 (ожид. 3905) -> GREEN
+
+============================================================================
+## Шаг 5. Защита 16-битного предела ENGINE DIRECT (<= 4194 мс)
+#  При BASE=1000 (валидный максимум 4000 мс) попытка задать RATIO 8 4 4 2 (8000 мс) должна быть отклонена.
+============================================================================
+  > BASE 1000
+  < STATE DIRECT AUTO GREEN 001 CNT=0/1 OCR1A=31249 BASE=1000 R=2:1:4:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=11253
+[PASS] DIRECT BASE 1000 при R=2:1:4:1 (макс. 4000 мс) — принято без ошибки
+  > RATIO 8 4 4 2
+  < EV GREEN 001 STEP=0/1 OCR1A=31249 T=11253
+  < ERR RANGE_OR_DIRECT_MAX_4194MS
+[PASS] DIRECT защита от переполнения (8000 мс) — EV GREEN 001 STEP=0/1 OCR1A=31249 T=11253 | ERR RANGE_OR_DIRECT_MAX_4194MS
+
+============================================================================
+## Шаг 6. Автономность при блокировке CPU (STALL 3000)
+#  BASE=250, RATIO=4:2:2:1, BLINK=0 (цикл 2250 мс). Замирает только loop(); прерывания Timer1/Timer2 продолжают работать.
+============================================================================
+  > BASE 250
+  < STATE DIRECT AUTO GREEN 001 CNT=0/1 OCR1A=7812 BASE=250 R=2:1:4:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=11286
+  > RATIO 4 2 2 1
+  < EV GREEN 001 STEP=0/1 OCR1A=7812 T=11286
+  < STATE DIRECT AUTO GREEN 001 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=11302
+  < EV GREEN 001 STEP=0/1 OCR1A=15624 T=11302
+  > STALL 3000
+  < STALL BEGIN 3000
+  < STALL END
+  < EV YELLOW 010 STEP=0/1 OCR1A=7812 T=12302
+  < EV RED 100 STEP=0/1 OCR1A=7812 T=12802
+  < EV RED_YELLOW 110 STEP=0/1 OCR1A=3905 T=13302
+  < EV GREEN 001 STEP=0/1 OCR1A=15624 T=13552
+  < EV YELLOW 010 STEP=0/1 OCR1A=7812 T=14552
+  < EV RED 100 STEP=0/1 OCR1A=7812 T=15052
+  > GET
+  < STATE DIRECT AUTO RED 100 CNT=0/1 OCR1A=7812 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=15276
+[PASS] STALL 3000 выполнен (BEGIN/END) — BEGIN=True, END=True
+[PASS] Буфер событий после STALL (EV >= 4 и DROP=0) — EV=6, STATE=STATE DIRECT AUTO RED 100 CNT=0/1 OCR1A=7812 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=15276
+
+============================================================================
+## Шаг 7. Режимы NIGHT, FAULT, MANUAL, команды NEXT и BTN
+#  Возврат в ENGINE TICK для проверки точных OCR1A NIGHT (31249 = 500 мс), FAULT (15624 = 250 мс) и останова Timer1 в MANUAL (TCCR1B=0x00).
+============================================================================
+  > ENGINE TICK
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=15305
+  > MODE NIGHT
+  < EV GREEN 001 STEP=0/4 OCR1A=15624 T=15304
+  < STATE TICK NIGHT NIGHT_ON 010 CNT=0/1 OCR1A=31249 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=15321
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=15321
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=15821
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=16321
+[PASS] NIGHT полупериод (ON -> OFF) — dt=500 мс (ожид. 500 +/-3), OCR1A=31249 (ожид. 31249) -> NIGHT_OFF
+  > MODE FAULT
+  < STATE TICK FAULT FAULT_ON 100 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=16549
+  < EV FAULT_ON 100 STEP=0/1 OCR1A=15624 T=16549
+  < EV FAULT_OFF 000 STEP=0/1 OCR1A=15624 T=16799
+  < EV FAULT_ON 100 STEP=0/1 OCR1A=15624 T=17049
+  < EV FAULT_OFF 000 STEP=0/1 OCR1A=15624 T=17299
+[PASS] FAULT полупериод (ON -> OFF) — dt=250 мс (ожид. 250 +/-3), OCR1A=15624 (ожид. 15624) -> FAULT_OFF
+  > MODE MANUAL
+  < STATE TICK MANUAL RED 100 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17517
+  > REGS
+  < EV RED 100 STEP=0/1 OCR1A=15624 T=17517
+  < REGS TCCR1A=0x00 TCCR1B=0x00 TCNT1=0x0000 OCR1A=0x3D08 TIMSK1=0x00 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+[PASS] MANUAL: Timer1 остановлен (TCCR1B=0x00) — REGS TCCR1A=0x00 TCCR1B=0x00 TCNT1=0x0000 OCR1A=0x3D08 TIMSK1=0x00 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+  > NEXT
+  < STATE TICK MANUAL RED_YELLOW 110 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17554
+[PASS] MANUAL: NEXT переводит RED -> RED_YELLOW — STATE TICK MANUAL RED_YELLOW 110 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17554
+  > BTN
+  < EV RED_YELLOW 110 STEP=0/1 OCR1A=15624 T=17554
+  < BTN ACC 1 17571
+  < STATE TICK MANUAL GREEN 001 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=1 DROP=0 T=17571
+[PASS] MANUAL: программный BTN переводит RED_YELLOW -> GREEN — STATE TICK MANUAL GREEN 001 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=1 DROP=0 T=17571
+
+============================================================================
+## Шаг 8. Граничные условия и защита UART-парсера
+#  Проверяем, что некорректный ввод возвращает ожидаемый ERR и не ломает автомат.
+============================================================================
+  > BASE 5
+  < EV GREEN 001 STEP=0/1 OCR1A=15624 T=17571
+  < ERR RANGE_10_1000
+[PASS] Парсер: BASE ниже минимума — ожид. ERR RANGE_10_1000, получено: EV GREEN 001 STEP=0/1 OCR1A=15624 T=17571 | ERR RANGE_10_1000
+  > RATIO 0 1 1 1
+  < ERR RANGE_1_255
+[PASS] Парсер: RATIO с нулём — ожид. ERR RANGE_1_255, получено: ERR RANGE_1_255
+  > MODE XYZ
+  < ERR MODE
+[PASS] Парсер: Неизвестный MODE — ожид. ERR MODE, получено: ERR MODE
+  > INPUT XYZ
+  < ERR INPUT
+[PASS] Парсер: Неизвестный INPUT — ожид. ERR INPUT, получено: ERR INPUT
+  > ENGINE XYZ
+  < ERR ENGINE
+[PASS] Парсер: Неизвестный ENGINE — ожид. ERR ENGINE, получено: ERR ENGINE
+  > BLINK 2
+  < ERR BLINK_FMT
+[PASS] Парсер: Неверный BLINK — ожид. ERR BLINK_FMT, получено: ERR BLINK_FMT
+  > BLINK 1 3 50
+  < ERR BLINK_RANGE
+[PASS] Парсер: BLINK ms < 100 — ожид. ERR BLINK_RANGE, получено: ERR BLINK_RANGE
+  > STALL 5000
+  < ERR RANGE_0_3000
+[PASS] Парсер: STALL > 3000 — ожид. ERR RANGE_0_3000, получено: ERR RANGE_0_3000
+  > BADCMD
+  < ERR COMMAND
+[PASS] Парсер: Неизвестная команда — ожид. ERR COMMAND, получено: ERR COMMAND
+  > <70 символов 'A'>
+  < ERR LONG_LINE
+[PASS] Парсер: Строка 70 байт (>63) — ожид. ERR LONG_LINE, получено: ERR LONG_LINE
+
+============================================================================
+## Шаг 9. Проверка физической кнопки SW1 (дребезг и BTN REL)
+#  Включаем штатный профиль и ловим BTN ACC, BTN REL и BOUNCE RAW/IGN/DT.
+============================================================================
+  > RESETCNT
+  < STATE TICK MANUAL GREEN 001 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17697
+  > INPUT IRQ
+  < STATE TICK MANUAL GREEN 001 CNT=0/1 OCR1A=15624 BASE=250 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17712
+  > BASE 1000
+  < STATE TICK MANUAL RED 100 CNT=0/1 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17727
+  > RATIO 4 2 2 1
+  < EV RED 100 STEP=0/1 OCR1A=62499 T=17727
+  < STATE TICK MANUAL RED 100 CNT=0/1 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=0x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17746
+  > BLINK 1 3 400
+  < EV RED 100 STEP=0/1 OCR1A=62499 T=17746
+  < STATE TICK MANUAL RED 100 CNT=0/1 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17761
+  > MODE AUTO
+  < EV RED 100 STEP=0/1 OCR1A=62499 T=17761
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=0 IGN=0 ACC=0 DROP=0 T=17777
+# Начато интерактивное ожидание SW1 (до 12 с).
+  < EV GREEN 001 STEP=0/4 OCR1A=62499 T=17777
+  < BTN ACC 1 21631
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=21631
+  < BTN REL 21914
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=22131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=22631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=23131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=23631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=24131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=24631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=25131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=25631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=26131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=26631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=27131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=27631
+  < EV NIGHT_OFF 000 STEP=0/1 OCR1A=31249 T=28131
+  < EV NIGHT_ON 010 STEP=0/1 OCR1A=31249 T=28631
+  < BTN ACC 2 28974
+  < EV FAULT_ON 100 STEP=0/1 OCR1A=15624 T=28975
+  < EV FAULT_OFF 000 STEP=0/1 OCR1A=15624 T=29225
+  < BTN REL 29273
+  < EV FAULT_ON 100 STEP=0/1 OCR1A=15624 T=29475
+  < EV FAULT_OFF 000 STEP=0/1 OCR1A=15624 T=29725
+# Итого по SW1: BTN ACC=2, BTN REL=2, строк BOUNCE=0
+[PASS] SW1: зафиксированы нажатия и отпускания — ACC=2, REL=2, BOUNCE=0
+
+============================================================================
+## Шаг 10. Финальный снимок (штатное состояние AUTO TICK 4:2:2:1)
+#  Оставляем плату в предсказуемом режиме для дальнейших опытов.
+============================================================================
+  > MODE AUTO
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=2 IGN=0 ACC=2 DROP=0 T=29952
+  > GET
+  < EV GREEN 001 STEP=0/4 OCR1A=62499 T=29952
+  < STATE TICK AUTO GREEN 001 CNT=0/4 OCR1A=62499 BASE=1000 R=4:2:2:1 BLINK=3x400 IRQ RAW=2 IGN=0 ACC=2 DROP=0 T=29967
+  > REGS
+  < REGS TCCR1A=0x00 TCCR1B=0x0C TCNT1=0x0817 OCR1A=0xF423 TIMSK1=0x02 TIFR1=0x00 | TCCR2A=0x02 TCCR2B=0x04 OCR2A=249 TIMSK2=0x02 TIFR2=0x04 | EICRA=0x02 EIMSK=0x01 EIFR=0x00
+
+============================================================================
+## Итоговая сводка
+#  Физическая проверка Saleae Logic 2 (D2/D4/D7/D8) этим скриптом не выполнялась (NOT RUN).
+============================================================================
+# PASS=41 | FAIL=0 | SKIP=0
+# Файл лога завершён: p01_traffic2_20261224_172232.log

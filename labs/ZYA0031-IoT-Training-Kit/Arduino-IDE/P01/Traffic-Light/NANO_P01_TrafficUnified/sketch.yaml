@@ -1,0 +1,9 @@
+# Arduino CLI default board profile for NANO-P01 (ATmega328PB, MiniCore, 16 MHz, Urboot UART0 115200)
+# Install core once:
+#   arduino-cli config add board_manager.additional_urls https://mcudude.github.io/MiniCore/package_MCUdude_MiniCore_index.json
+#   arduino-cli core update-index
+#   arduino-cli core install MiniCore:avr
+# Then compile/upload from this directory without passing --fqbn:
+#   arduino-cli compile .
+#   arduino-cli upload -p COM4 .
+default_fqbn: MiniCore:avr:328:variant=modelPB,clock=16MHz_external,BOD=2v7,eeprom=keep,LTO=Os_flto,bootloader=uart0,baudrate=115200
