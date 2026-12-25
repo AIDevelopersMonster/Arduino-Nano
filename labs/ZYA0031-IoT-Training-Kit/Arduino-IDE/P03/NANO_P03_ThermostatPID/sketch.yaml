@@ -1,0 +1,2 @@
+# Arduino CLI default board profile for NANO-P03 (ATmega328PB, MiniCore, 16 MHz, Urboot UART0 115200)
+default_fqbn: MiniCore:avr:328:variant=modelPB,clock=16MHz_external,BOD=2v7,eeprom=keep,LTO=Os_flto,bootloader=uart0,baudrate=115200

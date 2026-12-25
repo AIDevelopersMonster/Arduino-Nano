@@ -1,0 +1,5 @@
+$port = "COM4"
+$baud = 115200
+$fqbn = "MiniCore:avr:328:variant=modelPB,clock=16MHz_external,BOD=2v7,eeprom=keep,LTO=Os_flto,bootloader=uart0,baudrate=$baud"
+
+arduino-cli compile -u -p $port -b $fqbn . && arduino-cli monitor -p $port -c "baudrate=$baud"
