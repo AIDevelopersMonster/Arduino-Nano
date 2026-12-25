@@ -1,6 +1,6 @@
 /*
  * Автор: А. А. Малачевский · KONTAKTS · ORCID 0009-0008-6009-3196
- * Работа: NANO-P03 (протокол THERM/1, v0.3) — Универсальный термостат и PID-регулятор
+ * Работа: NANO-P03 (протокол THERM/1, v0.4) — Универсальный термостат и PID-регулятор
  * Платформа: ZYA0031 IoT Training Kit + Nano ATmega328PB (MiniCore, 16 MHz)
  *
  * Задействованные подсистемы ATmega328PB (впервые все 4 пользовательских таймера!):
@@ -9,7 +9,7 @@
  *        - OC1B (D10 / PB2) -> OUT2 (Охлаждение / Ступень 2, зелёный LED2 на JP12-1)
  *   2. Timer2 (8-бит CTC, /64, OCR2A=249 -> ровно 1.000 мс):
  *        - Системные часы g_ms, задержки защиты, антидребезг SW1, мигание статуса D8.
- *   3. Timer3 (16-бит CTC, ЭКСКЛЮЗИВ ATmega328PB, /256 -> шаг 16 мкс):
+ *   3. Timer3 (16-бит CTC, ЭКСКЛЮЗИВ ATmega328PB, /1024 -> шаг 64 мкс):
  *        - Жёсткий аппаратный период дискретизации контура регулирования Ts (100..2000 мс).
  *   4. Timer4 (16-бит CTC, ЭКСКЛЮЗИВ ATmega328PB, /64, OCR4A=2499 -> ровно 10.000 мс):
  *        - Аппаратная сетка временно-пропорционального ШИМ (SLOW_PWM, окно 1..30 с).
@@ -203,7 +203,7 @@ static volatile uint8_t  g_relStable = 0;
 static volatile bool     g_btnArmed = true;
 static volatile uint32_t g_lastPressMs = 0;
 static volatile uint8_t  g_btnPending = 0;
-static volatile bool     g_pidTick = false;
+static volatile uint8_t  g_pidPending = 0;
 static volatile uint16_t g_slowTick10ms = 0; // 0 .. slowWinS*100 - 1
 
 static bool      g_runEn = true;
@@ -249,7 +249,7 @@ static uint16_t  g_physOut1 = 0; // 0..1000
 static uint16_t  g_physOut2 = 0; // 0..1000
 static ChannelGuard g_ch1 = {false, 0, false};
 static ChannelGuard g_ch2 = {false, 0, false};
-static uint8_t   g_lastActiveCh = 0; // 0=none, 1=OUT1, 2=OUT2
+static uint8_t   g_lastActiveCh = 0; // 0=none, 1=OUT1, 2=OUT2, 3=both (2ST)
 static uint32_t  g_lastAnyOffMs = 0;
 static bool      g_onoffState1 = false;
 static bool      g_onoffState2 = false;
@@ -262,6 +262,7 @@ static float     g_runawayStartT = 0.0f;
 // Программы времени (SOAK / RAMP)
 static bool      g_soakInBand = false;
 static uint32_t  g_soakRemainMs = 0;
+static uint32_t  g_soakLastMs = 0;
 static uint8_t   g_rampIdx = 0;
 static bool      g_rampHolding = false;
 static uint32_t  g_rampHoldRemMs = 0;
@@ -559,12 +560,13 @@ static void initTimer1Pwm() {
 static void applyHardwareOutputs(uint16_t d1, uint16_t d2) {
   if (d1 > 1000) d1 = 1000;
   if (d2 > 1000) d2 = 1000;
-  // Аппаратная защита от одновременного включения в 2HC
-  if (g_cfg.topology == TOP_2HC && d1 > 0 && d2 > 0) {
-    d2 = 0;
+  // Break-before-make: предыдущий физический выход должен уже быть выключен.
+  const uint16_t prev1 = g_physOut1, prev2 = g_physOut2;
+  if (g_cfg.topology == TOP_2HC) {
+    if (prev1) d2 = 0;
+    if (prev2) d1 = 0;
+    if (d1 && d2) d2 = 0;
   }
-  g_physOut1 = d1;
-  g_physOut2 = d2;
 
   uint8_t s = SREG; cli();
   // Канал 1: D9 (OC1A / PB1)
@@ -590,6 +592,17 @@ static void applyHardwareOutputs(uint16_t d1, uint16_t d2) {
     TCCR1A  = (uint8_t)((TCCR1A & ~_BV(COM1B0)) | _BV(COM1B1));
   }
   SREG = s;
+
+  // Отсчёт защитных пауз только после записи физических выходов.
+  const uint32_t now = readMsAtomic();
+  if ((prev1 && !d1) || (prev2 && !d2)) g_lastAnyOffMs = now;
+  if (d1 || d2) g_lastActiveCh = d1 ? (d2 ? 3 : 1) : 2;
+  if ((prev1 != 0) != (d1 != 0)) g_ch1.lastChangeMs = now;
+  if ((prev2 != 0) != (d2 != 0)) g_ch2.lastChangeMs = now;
+  g_ch1.physOn = d1 != 0;
+  g_ch2.physOn = d2 != 0;
+  g_physOut1 = d1;
+  g_physOut2 = d2;
 }
 
 // Timer2: ровно 1.000 мс системный тик
@@ -614,6 +627,8 @@ static void configureTimer3Ts(uint16_t tsMs) {
   uint16_t ocr = (uint16_t)(ticks - 1UL);
 
   uint8_t s = SREG; cli();
+  g_pidPending = 0;
+  g_soakInBand = false;
 #ifdef TCCR3A
   TCCR3A = 0;
   TCCR3B = 0;
@@ -688,7 +703,7 @@ ISR(TIMER2_COMPA_vect) {
 
 #ifdef TIMER3_COMPA_vect
 ISR(TIMER3_COMPA_vect) {
-  g_pidTick = true;
+  if (g_pidPending < 255) ++g_pidPending;
 }
 #endif
 
@@ -866,7 +881,6 @@ static bool guardChannel(ChannelGuard &ch, bool wantOn, uint8_t chId, uint32_t n
     if (ch.physOn) {
       ch.physOn = false;
       ch.lastChangeMs = nowMs;
-      g_lastAnyOffMs = nowMs;
     }
     return false;
   }
@@ -880,12 +894,13 @@ static bool guardChannel(ChannelGuard &ch, bool wantOn, uint8_t chId, uint32_t n
   }
 
   // Interlock между нагревом и охлаждением в 2HC
-  if (wantOn && !ch.physOn && g_cfg.topology == TOP_2HC && g_cfg.interlockS > 0) {
-    if (g_lastActiveCh != 0 && g_lastActiveCh != chId) {
-      if ((uint32_t)(nowMs - g_lastAnyOffMs) < (uint32_t)g_cfg.interlockS * 1000UL) {
-        ch.blocked = true;
-        return false;
-      }
+  if (wantOn && !ch.physOn && g_cfg.topology == TOP_2HC) {
+    const bool otherOn = chId == 1 ? (g_ch2.physOn || g_physOut2) : (g_ch1.physOn || g_physOut1);
+    const bool wait = g_lastActiveCh != 0 && g_lastActiveCh != chId &&
+        (uint32_t)(nowMs - g_lastAnyOffMs) < (uint32_t)g_cfg.interlockS * 1000UL;
+    if (otherOn || wait) {
+      ch.blocked = true;
+      return false;
     }
   }
 
@@ -907,11 +922,6 @@ static bool guardChannel(ChannelGuard &ch, bool wantOn, uint8_t chId, uint32_t n
   if (wantOn != ch.physOn) {
     ch.physOn = wantOn;
     ch.lastChangeMs = nowMs;
-    if (wantOn) {
-      g_lastActiveCh = chId;
-    } else {
-      g_lastAnyOffMs = nowMs;
-    }
   }
   return ch.physOn;
 }
@@ -919,6 +929,7 @@ static bool guardChannel(ChannelGuard &ch, bool wantOn, uint8_t chId, uint32_t n
 // Преобразование командной мощности (0..100%) в физический выход (0..1000) с учётом OUTTYPE и защит
 static void driveOutputsFromCmd(uint32_t nowMs) {
   if (!g_runEn || g_fault != FLT_NONE) {
+    g_soakInBand = false;
     guardChannel(g_ch1, false, 1, nowMs);
     guardChannel(g_ch2, false, 2, nowMs);
     applyHardwareOutputs(0, 0);
@@ -932,8 +943,8 @@ static void driveOutputsFromCmd(uint32_t nowMs) {
     bool req2 = (g_cmdOut2 >= 0.5f);
     bool en1  = guardChannel(g_ch1, req1, 1, nowMs);
     bool en2  = guardChannel(g_ch2, req2, 2, nowMs);
-    d1 = en1 ? (uint16_t)clampf(g_cmdOut1 * 10.0f + 0.5f, 0.0f, 1000.0f) : 0;
-    d2 = en2 ? (uint16_t)clampf(g_cmdOut2 * 10.0f + 0.5f, 0.0f, 1000.0f) : 0;
+    d1 = en1 ? (req1 ? (uint16_t)clampf(g_cmdOut1 * 10.0f + 0.5f, 0.0f, 1000.0f) : g_physOut1) : 0;
+    d2 = en2 ? (req2 ? (uint16_t)clampf(g_cmdOut2 * 10.0f + 0.5f, 0.0f, 1000.0f) : g_physOut2) : 0;
   } else if (g_cfg.outType == OUT_RELAY) {
     bool req1 = (g_cmdOut1 >= 50.0f);
     bool req2 = (g_cmdOut2 >= 50.0f);
@@ -944,7 +955,8 @@ static void driveOutputsFromCmd(uint32_t nowMs) {
   } else { // OUT_SLOW (Timer4 10 ms grid)
     uint16_t winTicks = (uint16_t)(g_cfg.slowWinS * 100U);
     if (winTicks < 100) winTicks = 100;
-    uint16_t minTicks = (uint16_t)(g_cfg.minPulseMs / 10U);
+    uint16_t minTicks = (uint16_t)((g_cfg.minPulseMs + 9U) / 10U);
+    if (minTicks > winTicks) minTicks = winTicks;
     uint16_t curTick  = readSlowTickAtomic();
 
     uint16_t on1 = (uint16_t)((g_cmdOut1 * (float)winTicks) / 100.0f + 0.5f);
@@ -1087,15 +1099,21 @@ static void stepProgramMode(uint32_t dtMs, uint32_t nowMs) {
 
   if (g_cfg.progMode == PROG_SOAK) {
     g_activeSp = g_cfg.soakSp;
-    if (!g_soakInBand) {
-      if (fabsf(g_tempC - g_cfg.soakSp) <= g_cfg.soakBand) {
-        g_soakInBand = true;
-        Serial.print(F("EV SOAK_START SP=")); Serial.print(g_cfg.soakSp, 1);
-        Serial.print(F(" SEC=")); Serial.println(g_cfg.soakSec);
-      }
+    const uint32_t elapsed = nowMs - g_soakLastMs;
+    // Нельзя засчитывать пропущенные измерения или выход за пределы полосы.
+    if (!(fabsf(g_tempC - g_cfg.soakSp) <= g_cfg.soakBand)) {
+      if (g_soakInBand) Serial.println(F("EV SOAK_RESET"));
+      g_soakInBand = false;
+      return;
+    }
+    if (!g_soakInBand || elapsed > 2UL * g_cfg.tsMs) {
+      g_soakInBand = true;
+      g_soakRemainMs = (uint32_t)g_cfg.soakSec * 1000UL;
+      Serial.print(F("EV SOAK_START SP=")); Serial.print(g_cfg.soakSp, 1);
+      Serial.print(F(" SEC=")); Serial.println(g_cfg.soakSec);
     } else {
-      if (g_soakRemainMs > dtMs) {
-        g_soakRemainMs -= dtMs;
+      if (g_soakRemainMs > elapsed) {
+        g_soakRemainMs -= elapsed;
       } else {
         g_soakRemainMs = 0;
         g_runEn = false;
@@ -1104,6 +1122,7 @@ static void stepProgramMode(uint32_t dtMs, uint32_t nowMs) {
         chirpOptional(150);
       }
     }
+    g_soakLastMs = nowMs;
     return;
   }
 
@@ -1174,6 +1193,7 @@ static void stepProgramMode(uint32_t dtMs, uint32_t nowMs) {
 static void triggerFault(FaultCode f, uint32_t nowMs) {
   if (g_fault == f) return;
   g_fault = f;
+  g_soakInBand = false;
   g_atActive = false;
   g_cmdOut1 = 0.0f;
   g_cmdOut2 = 0.0f;
@@ -1545,6 +1565,8 @@ static void handleCommand(char *line) {
     else if (!strcmp(a, "2HC")) g_cfg.topology = TOP_2HC;
     else if (!strcmp(a, "2ST")) g_cfg.topology = TOP_2ST;
     else { Serial.println(F("ERR TOPOLOGY")); return; }
+    applyHardwareOutputs(0, 0);
+    g_cmdOut1 = g_cmdOut2 = 0.0f;
     g_pidI = 0.0f; g_pidInit = false;
     reportState();
   } else if (!strcmp(cmd, "OUTTYPE")) {
@@ -1814,6 +1836,8 @@ static void handleCommand(char *line) {
       Serial.println(F("OK EEPROM_SAVE"));
     } else if (!strcmp(sub, "LOAD")) {
       if (loadConfigEeprom()) {
+        applyHardwareOutputs(0, 0);
+        g_cmdOut1 = g_cmdOut2 = 0.0f;
         configureTimer3Ts(g_cfg.tsMs);
         g_activeSp = g_cfg.spC;
         Serial.println(F("OK EEPROM_LOAD"));
@@ -1822,6 +1846,8 @@ static void handleCommand(char *line) {
       }
     } else if (!strcmp(sub, "DEFAULTS")) {
       loadDefaultConfig();
+      applyHardwareOutputs(0, 0);
+      g_cmdOut1 = g_cmdOut2 = 0.0f;
       configureTimer3Ts(g_cfg.tsMs);
       g_activeSp = g_cfg.spC;
       Serial.println(F("OK DEFAULTS"));
@@ -1967,12 +1993,18 @@ void loop() {
   uint32_t now = readMsAtomic();
 
   // Тик контура регулирования от 16-битного Timer3 (ATmega328PB)
-  bool doStep = false;
+  uint8_t pending;
   uint8_t s = SREG; cli();
-  if (g_pidTick) { g_pidTick = false; doStep = true; }
+  pending = g_pidPending;
+  g_pidPending = 0;
   SREG = s;
 
-  if (doStep) {
+  if (pending) {
+    if (pending > 1) {
+      g_soakInBand = false;
+      g_pidInit = false;
+      Serial.println(F("EV CONTROL_GAP"));
+    }
     stepControlLoop(now);
   } else if (g_cfg.outType == OUT_SLOW) {
     // В SLOW_PWM обновляем выходы по 10-мс сетке Timer4 между шагами PID

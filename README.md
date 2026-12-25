@@ -43,7 +43,7 @@
 
 ## NANO-P — ATmega328PB на практике
 
-[Прикладной курс на ZYA0031 IoT Training Kit](labs/ZYA0031-IoT-Training-Kit/README.md) — практическое продолжение теоретического NANO; одна задача в Arduino IDE/MiniCore и Atmel Studio/AVR-GCC, независимая аппаратная проверка. [Программа P00–P12](labs/ZYA0031-IoT-Training-Kit/COURSE.md) · [производитель и исходный курс](labs/ZYA0031-IoT-Training-Kit/SOURCES.md). [NANO-P00.5 — Processing: UART и временная диаграмма](labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/Processing/README.md) · [видео](https://youtu.be/vwhD4zshabo). Статус программы: PLAN; четыре GUI P00 подтверждены пользователем.
+[Прикладной курс на ZYA0031 IoT Training Kit](labs/ZYA0031-IoT-Training-Kit/README.md) — практическое продолжение теоретического NANO; одна задача в Arduino IDE/MiniCore и Atmel Studio/AVR-GCC, независимая аппаратная проверка. [Программа P00–P12](labs/ZYA0031-IoT-Training-Kit/COURSE.md) · [производитель и исходный курс](labs/ZYA0031-IoT-Training-Kit/SOURCES.md). [NANO-P00.5 — Processing: UART и временная диаграмма](labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/Processing/README.md) · [видео](https://youtu.be/vwhD4zshabo). Публикации Arduino IDE: [P01 — светофор](labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P01/README.md) (v0.2: 41/41 PASS), [P02 — энергосбережение](labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P02/README.md) (v0.6: повторный аппаратный прогон не опубликован), [P03 — термостат/PID](labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P03/README.md) (v0.3: 24/24 PASS; v0.4: host PASS, аппаратная проверка NOT RUN). P04–P12 и маршрут Atmel Studio — PLAN.
 
 ## Видеокурс NANO — экспериментальная микроархитектура ATmega328PB
 

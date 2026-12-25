@@ -20,10 +20,17 @@
 
 [Настройка Arduino IDE и MiniCore](../../../docs/Arduino-IDE.md).
 
-Состояние: P00.4 — три GUI и P00.5 — Processing работают по сообщению пользователя; карта соединений стенда ещё не завершена.
+Состояние: P00–P03 опубликованы; проверка конкретных версий приведена ниже. Карта соединений стенда ещё не завершена.
 
 ## P00 — подготовка и управление
 
 - [P00.4 Blink Control — Python, C# и C++ Qt](P00/Blink-Control/README.md) · [инструкция воспроизведения](P00/Blink-Control/REPRODUCE.md) · [видео](https://youtu.be/ofwgdxQf_5w). Статус: GUI WORKS (подтверждено пользователем).
 
 - [P00.5 Processing — временная диаграмма UART](P00/Blink-Control/Processing/README.md) · [результаты](P00/Blink-Control/Processing/TEST-STATUS.md) · [видео](https://youtu.be/vwhD4zshabo). Статус: GUI WORKS (подтверждено пользователем).
+
+## P01–P03 — прикладные работы
+
+- [P01 — Светофор и кнопка (TRAFFIC/2)](P01/README.md): v0.2, аппаратный UART-автотест [41/41 PASS](P01/Traffic-Light/RESULTS.md).
+- [P02 — Ночной энергосберегающий светофор (NIGHT/1)](P02/README.md): v0.5 проверена на стенде, v0.6 — статические/модульные проверки; финальный аппаратный прогон v0.6 не опубликован. [Результаты](P02/RESULTS.md).
+- [P03 — Универсальный термостат и PID-регулятор (THERM/1)](P03/README.md): v0.3 [24/24 PASS](P03/RESULTS.md); v0.4 [host PASS, аппаратная проверка NOT RUN](P03/V04-REGRESSION.md).
+- [Обзорная методичка курса](P02/docs/NANO-P_ATmega328PB_Course_Showcase.md) — опубликованный обзор; актуальные статусы см. выше.

@@ -1,5 +1,7 @@
 # NANO-P03 — Универсальный термостат и PID-регулятор (`ZYA0031`, ATmega328PB, `THERM/1`)
 
+**Редакция v0.4 (26.12.2026) — кандидат на аппаратную проверку.** Исходники исправлены; регрессионные тесты на ПК пройдены. AVR-сборка и повторный аппаратный прогон ещё не выполнены. Результаты 24/24, Flash/SRAM и DOCX относятся к исторической v0.3. См. [изменения и критерии приёмки](V04-REGRESSION.md).
+
 Практическая работа раздела **P03** курса `ZYA0031 IoT Training Kit` (`Arduino-Nano`, **ATmega328PB**, `16 МГц`, MiniCore, Urboot `UART0 115200`).  
 Впервые одновременно задействует **все 4 пользовательских таймера `ATmega328PB`** (`Timer1`, `Timer2`, **`Timer3`**, **`Timer4`**), `ADC1` (`RN1 10K/NTC`), самодиагностику (`VCC` через `1.1 В Bandgap` + температуру кристалла `ADC8`), `EEPROM` с `CRC8`, часы `DS1307Z` (`TWI0`) и сторожевой `WDT` Fail-Safe (`2 с`).
 
@@ -10,11 +12,13 @@
 ```text
 P03/
 ├── README.md                                  # этот обзор, карта перемычек ZYA0031 и статус
-├── PROTOCOL.md                                # полная спецификация протокола THERM/1 (v0.3)
+├── PROTOCOL.md                                # полная спецификация протокола THERM/1 (v0.4)
 ├── REPRODUCE.md                               # воспроизведение любым тулчейном (IDE / CLI / PlatformIO / Make / CMake / .NET / Python)
 ├── RESULTS.md                                 # журнал результатов (24/24 PASS), хронология отладки v0.1 → v0.3 и чек-лист Saleae
 ├── USER_GUIDE.md                              # руководство пользователя (Python GUI, кнопки, 7 примеров, ограничения v0.3)
 ├── PROGRAMMER_GUIDE.md                        # руководство программиста (архитектура 328PB, T1..T4, ADC8/AREF, PID/AUTOTUNE)
+├── V04-REGRESSION.md                          # изменения, host-тест и повторная аппаратная проверка
+├── tests/test_control_logic.py                 # тест функций прошивки на ПК
 ├── .gitignore
 ├── docs/
 │   ├── NANO-P03_USER_GUIDE.docx               # руководство пользователя (Word A4)
@@ -24,7 +28,7 @@ P03/
 │   ├── p03_therm1_20261225_162958.log         # прогон v0.2 (оптимизация Flash, EEPROM + SW1 PASS)
 │   └── p03_therm1_20261225_182635.log         # финальный прогон v0.3 (PASS=24 | FAIL=0 | SKIP=0)
 ├── NANO_P03_ThermostatPID/
-│   ├── NANO_P03_ThermostatPID.ino             # единый скетч THERM/1 v0.3 (30080 Б Flash, 1219 Б SRAM)
+│   ├── NANO_P03_ThermostatPID.ino             # единый скетч THERM/1 v0.4 (AVR-сборка NOT RUN)
 │   ├── sketch.yaml                            # профиль arduino-cli (default_fqbn)
 │   ├── platformio.ini                         # сборка в PlatformIO (UART + USBasp)
 │   ├── Makefile                               # сборка/прошивка через arduino-cli + avrdude

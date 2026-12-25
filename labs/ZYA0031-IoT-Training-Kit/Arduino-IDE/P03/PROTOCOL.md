@@ -1,4 +1,6 @@
-# Спецификация протокола `THERM/1` (NANO-P03, v0.3)
+# Спецификация протокола `THERM/1` (NANO-P03, v0.4)
+
+**Редакция v0.4 (26.12.2026) — кандидат на аппаратную проверку.** Исходники исправлены; регрессионные тесты на ПК пройдены. AVR-сборка и повторный аппаратный прогон ещё не выполнены. Результаты 24/24, Flash/SRAM и DOCX относятся к исторической v0.3. См. [изменения и критерии приёмки](V04-REGRESSION.md).
 
 ASCII-протокол (`UART0`, `115200 8N1`, `LF`/`CRLF`, длина строки `<= 79` байт) для универсального термостата и PID-регулятора `NANO_P03_ThermostatPID.ino` (`ATmega328PB`, `16 МГц`).
 
@@ -21,7 +23,7 @@ ASCII-протокол (`UART0`, `115200 8N1`, `LF`/`CRLF`, длина стро�
 | `AUTOTUNE START [amp] [hyst]` | `20..100`, `0.1..5.0` | Релейная автонастройка Острёма–Хегглунда (3 цикла → `EV ATUNE_DONE Ku Tu ZN TL`) |
 | `AUTOTUNE STOP` / `APPLY [ZN\|TL]` | — / `ZN` \| `TL` | Остановка автотюнера / применение рассчитанных коэффициентов Зиглера–Никольса или Tyreus–Luyben |
 | `PROG OFF` | — | Обычное постоянное поддержание уставки `SP` |
-| `PROG SOAK <sp> <sec> <band>` | `-45..150`, `1..36000`, `0.1..10` | Гарантированная выдержка (таймер стартует только внутри `±band`, по окончании `RUN=0` + `BEEP`) |
+| `PROG SOAK <sp> <sec> <band>` | `-45..150`, `1..36000`, `0.1..10` | Гарантированная выдержка (таймер стартует только внутри `±band`, в v0.4 сбрасывается при выходе, STOP, аварии или пропущенном измерении, по окончании `RUN=0` + `BEEP`) |
 | `PROG RAMP` / `RAMPSTEP <i 0..3> <t> <rate> <hold>` | шаги `0..3`, °C, °C/мин, с | Запуск и настройка 4-шагового термопрофиля `RAMP / SOAK` |
 | `PROG SCHED <hDay> <hNight> <spD> <spN>` | `0..23`, `0..23`, °C, °C | Суточное расписание уставок по часам `DS1307Z` |
 | `SENSOR <S>` | `NTC` \| `PLANT` \| `SIM` | Реальный термистор `A1` / встроенная 2-порядковая тепловая модель / ручная симуляция |
@@ -44,4 +46,4 @@ ASCII-протокол (`UART0`, `115200 8N1`, `LF`/`CRLF`, длина стро�
   DIAG VCC=<mV>mV MCUT=<c>C ADC8=<raw> ADC1=<raw> B=<beta> R0=<r0> KP=<v> KI=<v> KD=<v> TS=<ms> WIN=<s> DEL=<st>/<moff>/<mon>/<ilk> RTC=<HH:MM:SS|HALTED|ABSENT> STEPS=<n>
   ```
   *(Примечание `v0.3`: поля `HYST`, `DEADBAND` и `BOOST` в `DIAG` не возвращаются — см. раздел ограничений в [`USER_GUIDE.md`](USER_GUIDE.md).)*
-* **`EV`:** `EV ATUNE_START ...`, `EV ATUNE_DONE Ku=<v> Tu=<s> ZN=<kp>/<ki>/<kd> TL=<kp>/<ki>/<kd>`, `EV SOAK_START ...`, `EV SOAK_DONE T=<ms>`, `EV RAMP_HOLD ...`, `EV RAMP_STEP <i>`, `EV RAMP_DONE T=<ms>`, `EV FAULT <CODE> T=<ms>`, `EV BTN_RUN <0|1> T=<ms>`, `EV BTN_ACK T=<ms>`.
+* **`EV`:** `EV ATUNE_START ...`, `EV ATUNE_DONE Ku=<v> Tu=<s> ZN=<kp>/<ki>/<kd> TL=<kp>/<ki>/<kd>`, `EV SOAK_START ...`, `EV SOAK_RESET`, `EV CONTROL_GAP` (v0.4), `EV SOAK_DONE T=<ms>`, `EV RAMP_HOLD ...`, `EV RAMP_STEP <i>`, `EV RAMP_DONE T=<ms>`, `EV FAULT <CODE> T=<ms>`, `EV BTN_RUN <0|1> T=<ms>`, `EV BTN_ACK T=<ms>`.

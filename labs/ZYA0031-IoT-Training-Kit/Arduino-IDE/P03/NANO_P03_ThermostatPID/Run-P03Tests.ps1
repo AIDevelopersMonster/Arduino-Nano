@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Автоматический прогон проверок NANO_P03_ThermostatPID (протокол THERM/1, v0.3)
+    Автоматический прогон проверок NANO_P03_ThermostatPID (протокол THERM/1, v0.4)
     с сохранением подробного .log-файла.
 #>
 [CmdletBinding()]
@@ -80,7 +80,7 @@ $Port = $Port.Trim()
 if ($Port -match '^\d+$') { $Port = "COM" + $Port }
 elseif ($Port -match '^(?i)com(\d+)$') { $Port = "COM" + $matches[1] }
 
-Write-Log "# Лог автоматической проверки NANO-P03 (THERM/1 v0.3)" "White"
+Write-Log "# Лог автоматической проверки NANO-P03 (THERM/1 v0.4)" "White"
 Write-Log ("# Дата/время : " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"))
 Write-Log ("# Порт / Baud: " + $Port + " / " + $Baud + " 8N1")
 Write-Log ("# FQBN       : " + $Fqbn)
@@ -278,10 +278,13 @@ try {
         }
     }
 
-    $null = Send-Cmd "RUN 1" -WaitMs 250 -StopRegex '^STATE '
+    $null = Send-Cmd "RUN 0" -WaitMs 250 -StopRegex '^STATE '
 
 } finally {
-    if ($sp.IsOpen) { $sp.Close() }
+    if ($sp.IsOpen) {
+        try { $null = Send-Cmd "RUN 0" -WaitMs 250 -StopRegex '^STATE ' } catch { Write-Warning "STOP not confirmed; check outputs" }
+        $sp.Close()
+    }
     $sp.Dispose()
 }
 
