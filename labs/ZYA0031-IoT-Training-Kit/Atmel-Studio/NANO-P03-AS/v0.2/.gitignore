@@ -1,0 +1,11 @@
+build/
+Debug/
+Release/
+.vs/
+*.atsuo
+*.user
+*.elf
+*.hex
+*.map
+*.o
+p03_therm1_*.log

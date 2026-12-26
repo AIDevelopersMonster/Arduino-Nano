@@ -8,14 +8,14 @@
 
 ## 1. Что требуется
 
-- Nano ATmega328PB с уже работающей прошивкой [NANO_P00_4_BlinkControl.ino](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/NANO_P00_4_BlinkControl/NANO_P00_4_BlinkControl.ino).
+- Nano ATmega328PB с уже работающей прошивкой [NANO_P00_4_BlinkControl.ino](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/NANO_P00_4_BlinkControl/NANO_P00_4_BlinkControl.ino).
 - Рабочий USB–UART и его существующий драйвер. Внешнее питание для отдельной Nano не требуется.
 - [Processing 4](https://processing.org/download), Java Mode, штатная библиотека Serial. Дополнительные библиотеки GUI не требуются. Рекомендуемый первый тест — Windows x64 с уже установленным Processing 4.5.8; другие ОС и версии отдельно не проверялись.
 - Окно 1080 × 720 (желательно не менее 1100 × 760 доступного рабочего пространства).
 
 ## 2. Первый запуск (Windows / любой путь)
 
-1. Получите [репозиторий](https://github.com/AIDevelopersMonster/Arduino-Nano) через Code → Download ZIP или Git, затем перейдите в `labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/Processing`. Если у вас отдельный ранее выданный ZIP P00.5, распакуйте его в любой каталог, сохранив его структуру. Важно: папка `BlinkControlProcessing` и главный файл `BlinkControlProcessing.pde` должны называться одинаково. Файл `BlinkProtocol.java` должен оставаться рядом с PDE.
+1. Получите [репозиторий](https://github.com/AIDevelopersMonster/Arduino-Nano) через Code → Download ZIP или Git, затем перейдите в `examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/Processing`. Если у вас отдельный ранее выданный ZIP P00.5, распакуйте его в любой каталог, сохранив его структуру. Важно: папка `BlinkControlProcessing` и главный файл `BlinkControlProcessing.pde` должны называться одинаково. Файл `BlinkProtocol.java` должен оставаться рядом с PDE.
 2. Закройте другие приложения, занявшие порт: Serial Monitor, терминал, Python/C#/Qt GUI.
 3. Откройте Processing → Java Mode → File → Open… → `BlinkControlProcessing/BlinkControlProcessing.pde`. Вторая вкладка `BlinkProtocol.java` должна быть видна. Нажмите Run (треугольник).
 4. Если import processing.serial не находится, проверьте наличие штатной Serial через Sketch → Import Library… (при необходимости установите Serial через менеджер библиотек); не устанавливайте случайные DLL.
@@ -90,8 +90,8 @@ java tests/RunHeadless.java .
 
 ## 7. Источники
 
-- [Исходная лаборатория Blink Control](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/main/labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control).
-- [Воспроизведение P00.4](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/REPRODUCE.md).
+- [Исходная лаборатория Blink Control](https://github.com/AIDevelopersMonster/Arduino-Nano/tree/main/examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control).
+- [Воспроизведение P00.4](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/REPRODUCE.md).
 - [Видео трёх ранее проверенных GUI](https://youtu.be/ofwgdxQf_5w).
 - [Processing Serial reference](https://processing.org/reference/libraries/serial/Serial).
 - [Processing Serial library](https://processing.org/reference/libraries/serial/).

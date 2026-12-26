@@ -1,7 +1,7 @@
 # Протокол BLINKCTRL/1 — совместимость P00.4 → P00.5
 
 Источник: опубликованный файл NANO_P00_4_BlinkControl.ino, Git blob SHA 61f275a4d1b982f4c0151cc976d5e6931c145254 (main на момент проверки). README blob SHA 7332c1fee427d3a42a7f213d97e411311dea65b6. 
-[Оригинал](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/NANO_P00_4_BlinkControl/NANO_P00_4_BlinkControl.ino).
+[Оригинал](https://github.com/AIDevelopersMonster/Arduino-Nano/blob/main/examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control/NANO_P00_4_BlinkControl/NANO_P00_4_BlinkControl.ino).
 
 UART0: ASCII, 115200, 8N1, без flow control в приложении. Отправка LF, приём LF/CRLF. Длительности целые, 100–60000 мс. Регистр символов важен.
 

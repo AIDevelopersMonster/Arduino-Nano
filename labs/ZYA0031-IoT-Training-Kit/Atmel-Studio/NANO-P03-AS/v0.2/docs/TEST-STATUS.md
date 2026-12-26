@@ -1,0 +1,8 @@
+# NANO-P03-AS v0.2 — статус приёмки
+Актуализация после испытаний 26.12.2026.
+- v0.1: AVR Flash 27084/32384, static SRAM 996/2048, HEX SHA256 32CC9695889D779D191B10A0BF6873B33EA9084F5ED7C0EEE761DE8316A67CCA; hardware 23 PASS, 0 FAIL, 0 SKIP (лог BASELINE-v0.1.log). Эти цифры не относятся к v0.2.
+- v0.2: host C++17 69 PASS (51 первоначальная + 18 новых), TWI register mock PASS, UBSan 69 PASS. Проверены golden vector 48 bytes, float и uint32 little-endian, отрицательный D, отдельная Applied, корректный период/ошибки, переключение в текст и обратно, переполнение счётчика ms. ConfigData 167 bytes (CRC прежний).
+- v0.2: на ПК пользователя AVR-GCC 15.1.0 CLI/IDE BUILD PASS, HEX SHA256 8AFBF2BCD868E3A80810EB119DF8B0D73511C6E0585488619472597587AC772D (27692 B данных); static SRAM 1004 B по avr-size; FLASH/VERIFY PASS 27904 B с заполнением. Test-DVStream: 6 кадров, T=1703..2703 с шагом 200 мс, TEMP=25.5, SP=35, APPLIED=0/0, ADC=558, FAULT=0. Data Visualizer GUI — график не подтверждён. Processing GUI v0.1 с THERM/1 — наблюдение на стенде NTC/ONOFF, не полный тест всех функций. HEX не включён.
+- Изменения firmware/main.cpp ограничены номером ID, HELP, DVSTREAM (команда, счётчик интервала, сериализация, периодическая выдача, взаимное выключение STREAM/DVSTREAM). UART/TWI/early reset, алгоритмы, конфигурация EEPROM, таймеры и драйверы сохранены.
+- Граница Urboot 0x7E80 и запас SRAM проверяются при сборке. Не путать размер статической SRAM с измерением максимального стека.
+- Отложенные проверки перечислены в [общем README](../../README.md). Данные NTC и внутреннего ADC не являются калиброванными измерениями.

@@ -6,15 +6,15 @@
 
 ## 1. Получить проект
 
-В GitHub можно скачать архив репозитория (Code → Download ZIP), распаковать его в выбранный каталог и перейти к `labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control`.
+В GitHub можно скачать архив репозитория (Code → Download ZIP), распаковать его в выбранный каталог и перейти к `examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control`.
 
 Если установлен Git, из **любого выбранного рабочего каталога** можно получить только нужную часть репозитория:
 
 ```powershell
 git clone --filter=blob:none --sparse https://github.com/AIDevelopersMonster/Arduino-Nano.git
 Set-Location Arduino-Nano
-git sparse-checkout set labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control
-Set-Location labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control
+git sparse-checkout set examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control
+Set-Location examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P00/Blink-Control
 ```
 
 Все дальнейшие команды выполняются из этой папки, если не указано иначе. Не требуется путь Desktop, конкретное имя пользователя или диск. Путь Qt задаётся отдельно. При закрытии PowerShell переменные следует задать снова.

@@ -17,7 +17,7 @@
 
 ## Размещение в репозитории
 
-Ожидаемый путь: `labs/ZYA0031-IoT-Training-Kit/Arduino-IDE/P01/GUI/`.
+Ожидаемый путь: `examples/ZYA0031-IoT-Training-Kit/Arduino-IDE/P01/GUI/`.
 Все клиенты автоматически ищут `NANO_P01_TrafficUnified/NANO_P01_TrafficUnified.ino` вверх по дереву каталогов без жёстких локальных путей.
 
 ## Что НЕ коммитить в Git

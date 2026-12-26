@@ -1,0 +1,38 @@
+PASS 40 real STATE rows from v0.1 hardware regression
+PASS applied permille, requested percent, signed D, uint32
+PASS reject NaN
+PASS reject invalid ADC
+PASS reject invalid applied output
+PASS reject duplicate key
+PASS reject omitted key
+PASS comma decimal normalized
+PASS integer normalization
+PASS signed physical value
+PASS integer guard
+PASS reject exponent
+PASS AVR three fractional digits
+PASS range guard
+PASS reject command injection
+PASS identify v0.2
+PASS reject wrong target
+PASS split byte-by-byte CRLF
+PASS binary line discarded
+PASS oversized line discarded
+PASS framing recovery after corrupt line
+PASS MCU wrap
+PASS MCU reset clears epoch
+PASS offline controls disabled
+PASS mock port 115200 DTR/RTS
+PASS handshake and text mode recovery
+PASS ID then STOP before controls
+PASS STOP confirmed then DIAG
+PASS DIAG populates supported draft values
+PASS send setpoint command
+PASS old state not accepted as new setpoint
+PASS setpoint verified by STATE
+PASS MCU timestamp history
+PASS all six GUI tabs drawn against mock Processing API
+PASS CSV records actual STATE only
+PASS STOP priority
+PASS disconnect only after confirmed STOP
+HOST PASS 37 checks (Java and mock Processing API; not real Processing or COM)

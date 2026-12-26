@@ -1,0 +1,21 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Atmel Studio Solution File, Format Version 11.00
+VisualStudioVersion = 14.0.23107.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{E6FDF86B-F3D1-11D4-8576-0002A516ECE8}") = "NANO-P03-AS-G", "NANO-P03-AS-G\NANO-P03-AS-G.cproj", "{A3E031B4-7C2F-4F81-9E12-503A50300001}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|AVR = Debug|AVR
+		Release|AVR = Release|AVR
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A3E031B4-7C2F-4F81-9E12-503A50300001}.Debug|AVR.ActiveCfg = Debug|AVR
+		{A3E031B4-7C2F-4F81-9E12-503A50300001}.Debug|AVR.Build.0 = Debug|AVR
+		{A3E031B4-7C2F-4F81-9E12-503A50300001}.Release|AVR.ActiveCfg = Release|AVR
+		{A3E031B4-7C2F-4F81-9E12-503A50300001}.Release|AVR.Build.0 = Release|AVR
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
