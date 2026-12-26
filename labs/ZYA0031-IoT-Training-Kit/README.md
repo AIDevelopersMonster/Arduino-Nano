@@ -89,12 +89,23 @@ U4 и U5 питаются параллельно от VINT, не каскадн�
 - [Исходники и запуск](Arduino-IDE/P00/Blink-Control/Processing/README.md) · [результаты аппаратной проверки](Arduino-IDE/P00/Blink-Control/Processing/TEST-STATUS.md).
 - Четвёртый GUI работает с той же прошивкой. График строится по полученным UART-событиям; время приёма на ПК не равно измеренному времени физического фронта D13. GUI WORKS — подтверждено пользователем.
 
+<<<<<<< HEAD
 ## Опубликованные практические работы P01–P03
 
 - [P01 — Светофор и кнопка (TRAFFIC/2)](Arduino-IDE/P01/README.md): v0.2, аппаратный UART-автотест [41/41 PASS](Arduino-IDE/P01/Traffic-Light/RESULTS.md).
 - [P02 — Ночной энергосберегающий светофор (NIGHT/1)](Arduino-IDE/P02/README.md): v0.5 проверена на стенде, v0.6 — статические/модульные проверки; финальный аппаратный прогон v0.6 не опубликован. [Результаты](Arduino-IDE/P02/RESULTS.md).
 - [P03 — Универсальный термостат и PID-регулятор (THERM/1)](Arduino-IDE/P03/README.md): v0.3 [24/24 PASS](Arduino-IDE/P03/RESULTS.md); v0.4 [host PASS, аппаратная проверка NOT RUN](Arduino-IDE/P03/V04-REGRESSION.md).
 - [Обзорная методичка курса](Arduino-IDE/P02/docs/NANO-P_ATmega328PB_Course_Showcase.md) — опубликованный обзор; актуальные статусы см. выше.
+=======
+
+## NANO-P01.1 — светофор TRAFFIC/2: IDE, CLI, запуск `.cmd` и разбор лога
+
+- **[NANO-P01.1 — демонстрация проверки скрипта в IDE и CLI, запуск через командный файл и разбор лога (Shorts)](https://youtube.com/shorts/wa3_-ScBSR0)**.
+- [Материалы P01: единый скетч, описание, результаты](Arduino-IDE/P01/Traffic-Light/README.md) · [протокол](Arduino-IDE/P01/Traffic-Light/RESULTS.md).
+- Прогон `p01_traffic2_20261224_172232.log`: `PASS=41 | FAIL=0 | SKIP=0` (`arduino-cli 1.5.2-rc.1`, `PowerShell 7.6.11`, `Flash 10392 B / SRAM 687 B`). Физические фронты Saleae Logic 2 — `NOT RUN`.
+
+
+>>>>>>> 5f7b126 (Add NANO-P03-AS-G v0.1: bare-metal C99 thermostat & PID for Atmel Studio (26/26 PASS, -44% SRAM, shared THERM/1 GUI, comparison report))
 
 ## Учебная последовательность
 

@@ -1,0 +1,21 @@
+# Atmel Studio / Microchip Studio build outputs & user caches
+build/
+Debug/
+Release/
+.vs/
+*.o
+*.d
+*.elf
+*.hex
+*.eep
+*.lss
+*.map
+*.srec
+*.atsuo
+*.suo
+*.user
+*.zip
+*.7z
+
+# Temporary test logs in project root (curated logs belong in logs/)
+/*.log
