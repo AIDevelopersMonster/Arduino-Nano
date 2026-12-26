@@ -19,4 +19,9 @@
 
 [Настройка Microchip Studio](../../../docs/Microchip-Studio.md) · [Toolchain](../../../docs/Toolchain.md).
 
-Состояние: PLAN — исходные проекты будут добавляться после проверки конкретного стенда.
+## Опубликованные проекты P03
+
+- [NANO-P03-AS — C++ bare metal / Processing](NANO-P03-AS/README.md): v0.1 23/23 UART, v0.2 BUILD/FLASH/VERIFY PASS, GUI NTC/ONOFF на стенде; отложенные вопросы в README.
+- [NANO-P03-AS-G — C99 bare metal](NANO-P03-AS-G/README.md): отдельная реализация, собственные результаты.
+
+Остальные проекты — PLAN.

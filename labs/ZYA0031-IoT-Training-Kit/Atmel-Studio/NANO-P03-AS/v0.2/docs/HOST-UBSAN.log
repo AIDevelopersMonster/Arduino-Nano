@@ -1,0 +1,70 @@
+PASS boot banner, STOP, Timer3/4 registers
+PASS firmware identity
+PASS timer register values
+PASS DIAG synthetic ADC, absent RTC
+PASS ONOFF heating
+PASS ONOFF cooling direct transition
+PASS ONOFF deadband
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS PID on plant
+PASS autotune completes
+PASS autotune apply
+PASS SOAK resets out of band
+PASS SOAK no premature done
+PASS SOAK completes
+PASS fault OFF
+PASS ACK
+PASS EEPROM save
+PASS EEPROM load
+PASS EEPROM CRC negative
+PASS integer overflow rejected
+PASS parser negatives
+PASS long line rejected
+PASS UART decimal/hex formatting
+PASS RTC write mock
+PASS RTC read mock
+PASS reverse channel active
+PASS PWM MIN_ON retains previous duty
+PASS reverse interlock after MIN_ON
+PASS reverse interlock expires
+PASS RAMP hold and done
+PASS SCHED daytime
+PASS SCHED nighttime
+PASS missed control ticks reset SOAK
+PASS INT0 button toggles RUN
+PASS stream
+PASS RX overflow
+PASS RX resync
+PASS HELP lists binary stream
+PASS binary off by default
+PASS DV exact 48-byte little-endian frame including signed float and physical output
+PASS DV invalid period leaves text mode unchanged
+PASS DV upper bound
+PASS DV extra token rejected
+PASS DV selects exclusive periodic format
+PASS DV no early sample
+PASS DV scheduled frame
+PASS DV successive complete frames
+PASS ASCII command replies preserved while DV active
+PASS DV stop
+PASS DV no frames after stop
+PASS text STREAM switches off binary
+PASS THERM/1 stream after DV
+PASS STREAM 0 affects text only
+PASS DV wrap no early frame
+PASS DV wrap frame
+HOST PASS 69 checks; ConfigData=167 bytes

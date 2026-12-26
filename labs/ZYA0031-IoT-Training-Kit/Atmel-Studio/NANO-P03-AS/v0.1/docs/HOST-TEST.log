@@ -1,0 +1,60 @@
+NANO-P03-AS — host regression — 2026-12-26
+g++ (Debian 14.2.0-19) 14.2.0
+PASS boot banner, STOP, Timer3/4 registers
+PASS firmware identity
+PASS timer register values
+PASS DIAG synthetic ADC, absent RTC
+PASS ONOFF heating
+PASS ONOFF cooling direct transition
+PASS ONOFF deadband
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS manual heating
+PASS break before make
+PASS interlock holds
+PASS interlock expires
+PASS STOP overrides output
+PASS PID on plant
+PASS autotune completes
+PASS autotune apply
+PASS SOAK resets out of band
+PASS SOAK no premature done
+PASS SOAK completes
+PASS fault OFF
+PASS ACK
+PASS EEPROM save
+PASS EEPROM load
+PASS EEPROM CRC negative
+PASS integer overflow rejected
+PASS parser negatives
+PASS long line rejected
+PASS UART decimal/hex formatting
+PASS RTC write mock
+PASS RTC read mock
+PASS reverse channel active
+PASS PWM MIN_ON retains previous duty
+PASS reverse interlock after MIN_ON
+PASS reverse interlock expires
+PASS RAMP hold and done
+PASS SCHED daytime
+PASS SCHED nighttime
+PASS missed control ticks reset SOAK
+PASS INT0 button toggles RUN
+PASS stream
+PASS RX overflow
+PASS RX resync
+HOST PASS 51 checks; ConfigData=167 bytes
+TWI REGISTER HOST PASS: initialization, write, repeated-start read, NACK, timeout, stuck STOP
+UBSan:
+HOST PASS 51 checks; ConfigData=167 bytes
+PROJECT XML/PATHS PASS
+HEX checker accepts valid and rejects boot region
+PROVENANCE PASS: eight core algorithms unchanged except UART API renaming

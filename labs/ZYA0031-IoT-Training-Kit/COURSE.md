@@ -77,7 +77,7 @@ EEPROM, watchdog и сон добавляем в итоговую станцию
 - [P00.4 — Blink Control (Arduino CLI, Python, C#, C++ Qt)](Arduino-IDE/P00/Blink-Control/README.md) · [видео](https://youtu.be/ofwgdxQf_5w).
 - [P00.5 — Processing, управление и временная диаграмма реальных UART-событий](Arduino-IDE/P00/Blink-Control/Processing/README.md) · [аппаратная проверка](Arduino-IDE/P00/Blink-Control/Processing/TEST-STATUS.md) · [видео](https://youtu.be/vwhD4zshabo). GUI WORKS (подтверждено пользователем); физический тайминг D13 не измерялся.
 
-**Текущий статус:** P00–P03 опубликованы в Arduino IDE; см. статусы конкретных версий. P04–P12 и Atmel Studio — PLAN. Полная карта стенда и физические временные измерения остаются отдельными задачами.
+**Текущий статус:** P00–P03 опубликованы в Arduino IDE; P03 также опубликована в Atmel Studio: [AS C++ / Processing](Atmel-Studio/NANO-P03-AS/README.md) и [AS-G C99](Atmel-Studio/NANO-P03-AS-G/README.md). Статусы конкретных версий и отложенные вопросы раздельны. P04–P12 — PLAN. Полная карта стенда и физические временные измерения остаются отдельными задачами.
 
 - [P01 — Светофор и кнопка (TRAFFIC/2)](Arduino-IDE/P01/README.md): v0.2, аппаратный UART-автотест [41/41 PASS](Arduino-IDE/P01/Traffic-Light/RESULTS.md).
 - [P02 — Ночной энергосберегающий светофор (NIGHT/1)](Arduino-IDE/P02/README.md): v0.5 проверена на стенде, v0.6 — статические/модульные проверки; финальный аппаратный прогон v0.6 не опубликован. [Результаты](Arduino-IDE/P02/RESULTS.md).
